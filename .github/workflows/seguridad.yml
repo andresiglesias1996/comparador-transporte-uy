@@ -64,9 +64,9 @@ jobs:
     # Un solo job con nombre fijo: con "matrix" el check se llamaría "CodeQL (actions)" y no coincidiría con la protección de main.
     steps:
       - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
+      - uses: github/codeql-action/init@v4
         with:
           # "actions" analiza los workflows. Agregar ",javascript-typescript" cuando existan apps/ y packages/ (SPEC del esqueleto del monorepo).
           languages: actions
           queries: security-and-quality
-      - uses: github/codeql-action/analyze@v3
+      - uses: github/codeql-action/analyze@v4
