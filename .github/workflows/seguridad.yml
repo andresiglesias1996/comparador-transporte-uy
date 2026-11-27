@@ -49,7 +49,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # Bloquea el PR si agrega o actualiza una dependencia con vulnerabilidades conocidas o una licencia no permitida.
-      - uses: actions/dependency-review-action@v4
+      - uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: moderate
           comment-summary-in-pr: on-failure
