@@ -1,0 +1,26 @@
+# Dependabot: avisos de dependencias vulnerables y PRs de actualización.
+# Además activar en GitHub: Settings → Security → Dependabot alerts y security updates.
+
+version: 2
+updates:
+  # Las actions de los workflows (también son dependencias).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels: [dependencias]
+    commit-message:
+      prefix: "deps(actions)"
+
+  # Descomentar cuando exista package.json (SPEC del esqueleto del monorepo; con npm workspaces alcanza el directorio raíz).
+  # - package-ecosystem: npm
+  #   directory: /
+  #   schedule:
+  #     interval: weekly
+  #   labels: [dependencias]
+  #   open-pull-requests-limit: 5
+  #   groups:
+  #     desarrollo:
+  #       dependency-type: development
+  #   commit-message:
+  #     prefix: "deps(npm)"

@@ -1,0 +1,10 @@
+# Prettier solo formatea código y configuración del proyecto.
+vaults/
+specs/
+.claude/
+reports/
+coverage/
+.stryker-tmp/
+**/dist/
+package-lock.json
+*.md
