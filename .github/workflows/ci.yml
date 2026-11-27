@@ -43,7 +43,7 @@ jobs:
         run: |
           if [ -f package.json ]; then echo "hay=true" >> "$GITHUB_OUTPUT"; else echo "hay=false" >> "$GITHUB_OUTPUT"; echo "Todavía no hay package.json: nada que analizar."; fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.proyecto.outputs.hay == 'true'
         with:
           node-version: 22
@@ -78,7 +78,7 @@ jobs:
         run: |
           if [ -f package.json ]; then echo "hay=true" >> "$GITHUB_OUTPUT"; else echo "hay=false" >> "$GITHUB_OUTPUT"; echo "Todavía no hay package.json: nada que probar."; fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.proyecto.outputs.hay == 'true'
         with:
           node-version: 22
