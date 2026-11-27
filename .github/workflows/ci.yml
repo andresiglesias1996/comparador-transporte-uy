@@ -18,7 +18,7 @@ jobs:
     name: SPEC y wiki
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validar SPEC (estructura, plan de pruebas, evidencia, trazabilidad)
         shell: pwsh
@@ -35,7 +35,7 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: ¿Hay proyecto?
         id: proyecto
@@ -70,7 +70,7 @@ jobs:
     name: Tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: ¿Hay proyecto?
         id: proyecto

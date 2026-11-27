@@ -21,7 +21,7 @@ jobs:
     name: Secretos (Gitleaks)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0          # todo el historial: un secreto borrado en un commit posterior sigue expuesto
       - uses: gitleaks/gitleaks-action@v2
@@ -33,7 +33,7 @@ jobs:
     name: Workflows (actionlint)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Valida sintaxis de los workflows, expresiones ${{ }}, entradas de las actions y los scripts de run: (con shellcheck).
       # Imagen oficial con versión fija; actualizarla con el resto de las dependencias.
       - name: actionlint
@@ -47,7 +47,7 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Bloquea el PR si agrega o actualiza una dependencia con vulnerabilidades conocidas o una licencia no permitida.
       - uses: actions/dependency-review-action@v4
         with:
@@ -63,7 +63,7 @@ jobs:
       actions: read
     # Un solo job con nombre fijo: con "matrix" el check se llamaría "CodeQL (actions)" y no coincidiría con la protección de main.
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: github/codeql-action/init@v3
         with:
           # "actions" analiza los workflows. Agregar ",javascript-typescript" cuando existan apps/ y packages/ (SPEC del esqueleto del monorepo).
