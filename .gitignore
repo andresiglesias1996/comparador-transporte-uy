@@ -1,0 +1,9 @@
+# Estado local de Obsidian (cada persona tiene el suyo)
+vaults/*/.obsidian/workspace*.json
+vaults/*/.obsidian/cache
+.trash/
+
+# Informes generados por tests, cobertura y mutation testing (la evidencia va a la SPEC y al PR)
+reports/
+coverage/
+.stryker-tmp/

@@ -1,0 +1,19 @@
+{
+  "_estado": "propuesta: se confirma con la SPEC del esqueleto de la web (stack de tests: Vitest + Stryker en el monorepo; E2E con Playwright)",
+  "tests": {
+    "comando": "npx vitest run --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml",
+    "junit": "reports/junit.xml"
+  },
+  "cobertura": {
+    "comando": "npx vitest run --coverage --coverage.reporter=json-summary",
+    "resumen": "coverage/coverage-summary.json",
+    "umbral_lineas": 80,
+    "umbral_ramas": 75
+  },
+  "mutacion": {
+    "comando": "npx stryker run",
+    "reporte": "reports/mutation/mutation.json",
+    "umbral": 70,
+    "alcance": "packages/motor/src/**"
+  }
+}

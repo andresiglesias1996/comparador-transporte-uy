@@ -1,0 +1,91 @@
+name: Nuevo issue
+description: Una idea, problema, mejora o investigación. Puede estar incompleto; se prepara después con la skill "especificar".
+title: "[Tipo] "
+labels: ["estado:inicial"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Solo el **objetivo** es obligatorio. Lo demás se completa al preparar el issue.
+        Estados: `estado:inicial` → `estado:preparado` → `estado:aprobado` (lo aprueba una persona).
+
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo
+      options:
+        - Feature
+        - Bug
+        - Investigación
+        - Mejora técnica
+        - Documentación
+        - Deuda técnica
+    validations:
+      required: true
+
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: ¿Qué queremos conseguir? El resultado buscado, sin entrar necesariamente en cómo implementarlo.
+    validations:
+      required: true
+
+  - type: textarea
+    id: problema
+    attributes:
+      label: Descripción del problema
+      description: ¿Qué situación actual motiva este trabajo?
+      value: |
+        - Contexto:
+        - Problema o necesidad:
+        - Impacto:
+    validations:
+      required: false
+
+  - type: textarea
+    id: alcance
+    attributes:
+      label: Alcance
+      description: ¿Qué incluye este trabajo y qué queda fuera?
+      value: |
+        - Incluye:
+        - No incluye:
+    validations:
+      required: false
+
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      description: |
+        ¿Cómo verificamos que el objetivo se cumplió? Adaptalos al tipo:
+        Feature: la persona puede hacer X · Bug: el caso afectado da el resultado esperado ·
+        Investigación: fuentes, metodología, resultados y conclusiones documentados ·
+        Mejora técnica: se cumple sin regresiones · Documentación: la wiki refleja el comportamiento actual ·
+        Deuda técnica: se elimina el problema y pasan las pruebas.
+      value: |
+        - [ ] Criterio verificable 1.
+        - [ ] Criterio verificable 2.
+    validations:
+      required: false
+
+  - type: textarea
+    id: referencias
+    attributes:
+      label: Contexto y referencias
+      value: |
+        - Documentación relacionada (vaults):
+        - Investigaciones:
+        - Issues relacionados:
+        - Otros recursos:
+    validations:
+      required: false
+
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas adicionales
+      description: Restricciones, dudas, supuestos o consideraciones relevantes.
+    validations:
+      required: false

@@ -1,0 +1,105 @@
+# CI: corre en cada PR y en main (ver vaults/tecnica/decisiones/0008-controles-obligatorios-pr.md).
+# Los nombres de los jobs son los "required status checks" de la protección de main (lista en el ADR 0008).
+# Los jobs existen siempre y, mientras no haya código, pasan sin hacer nada: así la protección de rama no cambia
+# cuando aparezca el proyecto.
+
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  conocimiento:
+    name: SPEC y wiki
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validar SPEC (estructura, plan de pruebas, evidencia, trazabilidad)
+        shell: pwsh
+        run: |
+          if (Get-ChildItem specs/active, specs/archive -Filter 'SPEC-*.md' -ErrorAction SilentlyContinue) {
+            ./scripts/spec.ps1 validar
+          } else { 'No hay SPEC todavía.' }
+
+      - name: Enlaces de la wiki
+        shell: pwsh
+        run: ./.claude/skills/buscar-conocimiento/buscar.ps1 rotos
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ¿Hay proyecto?
+        id: proyecto
+        shell: bash
+        run: |
+          if [ -f package.json ]; then echo "hay=true" >> "$GITHUB_OUTPUT"; else echo "hay=false" >> "$GITHUB_OUTPUT"; echo "Todavía no hay package.json: nada que analizar."; fi
+
+      - uses: actions/setup-node@v4
+        if: steps.proyecto.outputs.hay == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        if: steps.proyecto.outputs.hay == 'true'
+        run: npm ci
+
+      # ADR 0010: ESLint con tipos, Prettier en modo verificación y chequeo de tipos de TypeScript.
+      - name: ESLint
+        if: steps.proyecto.outputs.hay == 'true'
+        run: npm run lint -- --max-warnings=0
+
+      - name: Formato (Prettier)
+        if: steps.proyecto.outputs.hay == 'true'
+        run: npm run format:check
+
+      - name: Tipos (TypeScript)
+        if: steps.proyecto.outputs.hay == 'true'
+        run: npm run typecheck
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ¿Hay proyecto?
+        id: proyecto
+        shell: bash
+        run: |
+          if [ -f package.json ]; then echo "hay=true" >> "$GITHUB_OUTPUT"; else echo "hay=false" >> "$GITHUB_OUTPUT"; echo "Todavía no hay package.json: nada que probar."; fi
+
+      - uses: actions/setup-node@v4
+        if: steps.proyecto.outputs.hay == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        if: steps.proyecto.outputs.hay == 'true'
+        run: npm ci
+
+      - name: Tests (unit, integración y regresión)
+        if: steps.proyecto.outputs.hay == 'true'
+        shell: pwsh
+        run: ./.claude/skills/testing/scripts/run-tests.ps1
+
+      - name: Validar tests contra el plan (SPEC del PR)
+        if: steps.proyecto.outputs.hay == 'true' && github.event_name == 'pull_request'
+        shell: pwsh
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          $spec = [regex]::Match("$env:PR_BODY", 'SPEC-\d{3}').Value
+          if (-not $spec) { 'El PR no menciona una SPEC: no hay plan que validar.'; exit 0 }
+          $cfg = Get-Content testing.config.json -Raw | ConvertFrom-Json
+          ./.claude/skills/validar-tests/validar.ps1 todo -Spec $spec -Comando $cfg.tests.comando -JUnit $cfg.tests.junit
