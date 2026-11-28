@@ -107,4 +107,4 @@ Las SPEC se manejan con `pwsh -NoProfile -File scripts/spec.ps1` (nueva, listar,
   validaciones del proyecto, actionlint sobre los workflows, con `main` y `develop` protegidas (ADR `0013-main-develop-branches`). Nunca escribas secretos en el código ni en notas (van en variables de entorno o secretos de GitHub).
   Si un control falla, se corrige la causa: no se desactiva el control ni se saltea el PR.
 - **La wiki describe el sistema real.** Lo planificado vive en la SPEC; pasa a la wiki solo cuando está implementado.
-- Escribí en español de Uruguay, claro y corto.
+- Escribí en español de Uruguay, claro y corto. Las skills (`.claude/skills/`) están en inglés, pero lo que producen para personas va en español (ver `conventions`).

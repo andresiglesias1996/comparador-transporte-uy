@@ -1,46 +1,46 @@
 ---
 name: dogfood
-description: Prueba la web como una persona que entra por primera vez, con un agente Haiku que maneja un navegador real (Playwright CLI); se pone un objetivo propio o persigue una intención que le pases, en celular y escritorio, y reporta lo que la traba. Corre en local (resultado en el chat), en el CI de cada PR (comentario en el PR) y en producción (issue de prioridad alta, solo si se confirma). Usala cuando la persona pida probar la web como usuario, hacer dogfooding o revisar el sitio publicado.
+description: Tests the web as a person who opens it for the first time, with a Haiku agent driving a real browser (Playwright CLI); it sets its own goal or pursues an intent you pass it, on mobile and desktop, and reports what gets in its way. Runs locally (result in the chat), in CI on every PR (PR comment) and in production (high-priority issue, only if confirmed). Use it when the person asks to test the web as a user, to dogfood, or to check the published site.
 ---
 
-# Dogfooding: un usuario nuevo prueba la web
+# Dogfooding: a new user tries the web
 
-Un trabajo con **Haiku** entra a la web como **una persona que nunca la vio**, con un navegador real (Playwright CLI), y anota lo que
-la traba, confunde o muestra mal (ADR 0016). Sigue [worker.md](worker.md) y deja un informe JSON.
-Por defecto se pone un objetivo propio; **si le pasás una intención** ("quiero saber si me conviene la bici eléctrica para ir a la facultad"),
-la persigue. Al final hace una pasada corta de explorador.
+A **Haiku** job opens the web as **a person who has never seen it**, with a real browser (Playwright CLI), and records what
+gets in their way, confuses them or shows wrong (ADR 0016). It follows [worker.md](worker.md) and leaves a JSON report.
+By default it sets its own goal; **if you pass it an intent** ("quiero saber si me conviene la bici eléctrica para ir a la facultad"),
+it pursues that one. At the end it does a short explorer pass. Talk to the person in Uruguayan Spanish; the report's text is in Spanish too.
 
-Complementa a los tests, no los reemplaza: los tests comprueban lo que define la SPEC, siempre igual; el dogfooder encuentra lo que nadie
-pensó, pero se equivoca seguido ([[2026-11-27-ai-dogfooder-synthesis]]). Por eso **nunca bloquea un PR**.
+It complements the tests, it does not replace them: tests check what the SPEC defines, always the same way; the dogfooder finds what
+nobody thought of, but it is often wrong ([[2026-11-27-ai-dogfooder-synthesis]]). That is why it **never blocks a PR**.
 
-| Modo | Dónde corre | Contra qué | Qué pasa con lo que encuentra |
+| Mode | Where it runs | Against what | What happens with its findings |
 | --- | --- | --- | --- |
-| `local` | Tu sesión (esta skill) | La web local u otra URL que indique la persona | Se lo mostrás en el chat |
-| `pr` | Action `dogfood` en cada PR | La web levantada dentro del CI | Un comentario en el PR, que se actualiza en cada push |
-| `prod` | Action `dogfood` todos los días y a mano | La web publicada (variable `PROD_URL`) | Una segunda corrida confirma los `critical` y `high`; los confirmados son issues con `priority:high` asignados a la persona; el resto va a un issue de resumen |
+| `local` | Your session (this skill) | The local web or another URL the person gives | You show them in the chat |
+| `pr` | Action `dogfood` on every PR | The web started inside CI | One comment on the PR, updated on every push |
+| `prod` | Action `dogfood` daily and by hand | The published web (variable `PROD_URL`) | A second run confirms `critical` and `high` ones; confirmed ones become `priority:high` issues assigned to the person; the rest goes to a summary issue |
 
-## Requisitos
+## Requirements
 
-- **Playwright CLI** con su skill: `npm install -g @playwright/cli@<versión>` (Node 20 o más nuevo) y, una vez por repo,
-  `playwright-cli install --skills`, que deja la skill en `.claude/skills/playwright-cli/` (se commitea).
-  La versión fija está en `testing.config.json` → `dogfood.playwright_cli`.
-- Que exista la web (`apps/web`). Si todavía no existe, no hay nada que probar: decíselo a la persona.
+- **Playwright CLI** with its skill: `npm install -g @playwright/cli@<version>` (Node 20 or newer) and, once per repo,
+  `playwright-cli install --skills`, which leaves the skill in `.claude/skills/playwright-cli/` (committed).
+  The pinned version is in `testing.config.json` → `dogfood.playwright_cli`.
+- The web must exist (`apps/web`). If it does not yet, there is nothing to test: tell the person.
 
-## Correrlo en local
+## Running it locally
 
-1. **URL:** si la persona no dio una, levantá la web con el comando de `testing.config.json` → `dogfood.servidor` (en segundo plano) y
-   usá `dogfood.url`.
-2. **Lanzá el trabajo:** una llamada al tool Agent con `subagent_type: "general-purpose"`, `model: "haiku"` y `run_in_background: true`.
+1. **URL:** if the person did not give one, start the web with the `testing.config.json` → `dogfood.servidor` command (in the background)
+   and use `dogfood.url`.
+2. **Launch the job:** one Agent tool call with `subagent_type: "general-purpose"`, `model: "haiku"` and `run_in_background: true`.
    Prompt: "Leé `.claude/skills/dogfood/worker.md` y seguilo. Modo: local. URL: <url>. Informe: `dogfood-report.json`."
-   Si la persona dio una intención, agregá "Intención: <texto>".
-3. **Cuando vuelve:** leé el informe y contale a la persona su primera impresión, si logró el objetivo y los hallazgos por severidad,
-   con sus pasos. Antes de dar por seguro un `critical` o `high`, reproducilo vos una vez con `playwright-cli`.
-4. **Issues:** en local no se crean solos. Si la persona quiere, proponé uno por hallazgo (`type:bug`, `source:dogfood` y la prioridad que ella
-   diga) y crealos solo con su OK.
-5. Borrá `dogfood-report.json` y `dogfood-output/` al terminar: no se commitean.
+   If the person gave an intent, add "Intención: <text>".
+3. **When it returns:** read the report and tell the person its first impression, whether it reached its goal and the findings by severity,
+   with their steps. Before calling a `critical` or `high` one certain, reproduce it yourself once with `playwright-cli`.
+4. **Issues:** locally they are not created automatically. If the person wants, propose one per finding (`type:bug`, `source:dogfood` and the
+   priority they choose) and create them only with their OK.
+5. Delete `dogfood-report.json` and `dogfood-output/` when done: they are not committed.
 
-## En el CI
+## In CI
 
-La Action `dogfood` (`.github/workflows/dogfood.yml`) hace lo mismo sin la persona, en dos jobs. Haiku navega en uno cuyo token solo puede
-leer el repo y escribe el informe. Comentar en el PR y crear issues lo hace el otro job, que no lee la página (así un texto malicioso en la web no
-puede usar al agente). Para correrlo a mano con una intención: Actions → dogfood → Run workflow, con URL, modo e intención.
+The `dogfood` Action (`.github/workflows/dogfood.yml`) does the same without the person, in two jobs. Haiku browses with `claude -p` in one
+whose token can only read the repo and writes the report. The other job, which never reads the page, comments on the PR or creates the issues
+(so malicious text on the web cannot use the agent). To run it by hand with an intent: Actions → dogfood → Run workflow, with URL, mode and intent.

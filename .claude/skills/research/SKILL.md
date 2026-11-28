@@ -1,57 +1,57 @@
 ---
 name: research
-description: Investiga un tema en la web con 3 trabajos en segundo plano (Haiku) en paralelo, cada uno por un camino distinto, y documenta los hallazgos con fuentes en la base de conocimiento. Usala cuando el usuario pida investigar, averiguar o buscar información nueva (precios, tarifas, normativa, tecnología, competencia).
+description: Researches a topic on the web with 3 background jobs (Haiku) in parallel, each along a different path, and documents the findings with sources in the knowledge base. Use it when the person asks to research, find out or look up new information (prices, tariffs, regulations, technology, competitors).
 ---
 
-# Investigar un tema con 3 trabajos en paralelo
+# Research a topic with 3 parallel jobs
 
-La usás en tu sesión principal. Cada investigación corre en **segundo plano**, con su propio contexto, y sigue
-las instrucciones de [worker.md](worker.md). A tu sesión solo vuelven los resúmenes; las notas quedan en la wiki.
+Use it in your main session. Each research job runs **in the background**, with its own context, and follows
+[worker.md](worker.md). Only the summaries come back to your session; the notes stay in the wiki.
+The notes are written in Uruguayan Spanish, like the rest of the vaults.
 
-## 1. Revisar qué ya sabemos
+## 1. Check what we already know
 
-Antes de investigar, buscá en la base:
+Before researching, search the knowledge base:
 `pwsh -NoProfile -File .claude/skills/search-knowledge/search.ps1 "<tema>"`.
-Así los trabajos no repiten lo que ya está y apuntan a lo que falta.
+That way the jobs do not repeat what is already there and aim at what is missing.
 
-## 2. Elegir 3 caminos distintos
+## 2. Pick 3 different paths
 
-Definí 3 ángulos que no se pisen, dentro del contexto del proyecto (país, moneda) que define `AGENTS.md`. Por defecto:
+Define 3 angles that do not overlap, within the project context (country, currency) defined in `AGENTS.md`. By default:
 
-| Trabajo | Camino |
+| Job | Path |
 | --- | --- |
-| A · Oficial (`official`) | Fuentes primarias: organismos, normativa, cuadros tarifarios, fabricantes |
-| B · Datos (`data`) | Números y mercado: precios, estadísticas de ventas, comparativas |
-| C · Práctica (`practice`) | Experiencia real: usuarios, prensa local, especialistas, problemas y críticas |
+| A · Official (`official`) | Primary sources: government bodies, regulations, tariff tables, manufacturers |
+| B · Data (`data`) | Numbers and market: prices, sales statistics, comparisons |
+| C · Practice (`practice`) | Real experience: users, local press, specialists, problems and criticism |
 
-Adaptalos al tema si hace falta (por ejemplo: técnico, económico, regulatorio).
+Adapt them to the topic if needed (for example: technical, economic, regulatory).
 
-## 3. Lanzar los 3 en paralelo
+## 3. Launch the 3 in parallel
 
-En **un solo mensaje**, tres llamadas al tool Agent con `subagent_type: "general-purpose"`, `model: "haiku"` y `run_in_background: true`.
-El prompt empieza con "Leé `.claude/skills/research/worker.md` y seguilo" y además incluye:
+In **a single message**, three Agent tool calls with `subagent_type: "general-purpose"`, `model: "haiku"` and `run_in_background: true`.
+The prompt starts with "Leé `.claude/skills/research/worker.md` y seguilo" and also includes:
 
+- **Topic** and **angle** (and what it must NOT cover: the other two angles).
+- **Context** of what the knowledge base already knows (step 1), in 2-3 lines.
+- **Output file**: `vaults/<vault>/research/<YYYY-MM-DD>-<topic>/<YYYY-MM-DD>-<topic>-<angle>.md`, with the angle in English (`official`, `data`, `practice`)
+  (vault `business` for problem-domain topics; `technical` for software topics). Folder and file names in English, lowercase with hyphens.
+- **Date** of today and the name of the synthesis note: `<YYYY-MM-DD>-<topic>-synthesis`.
 
-- **Tema** y **ángulo** (con qué NO debe cubrir: los otros dos ángulos).
-- **Contexto** de lo que ya sabe la base (paso 1), en 2-3 líneas.
-- **Archivo de salida**: `vaults/<vault>/research/<AAAA-MM-DD>-<topic>/<AAAA-MM-DD>-<topic>-<angulo>.md`, con el ángulo en inglés (`official`, `data`, `practice`)
-  (vault `business` para temas del problema; `technical` para temas de software).
-- **Fecha** de hoy y el nombre de la nota de síntesis: `<AAAA-MM-DD>-<topic>-synthesis`.
+## 4. Synthesize
 
-## 4. Sintetizar
+When the 3 finish, review each file and create the synthesis in the same folder
+(`<YYYY-MM-DD>-<topic>-synthesis.md`, `tipo: investigacion`), in Spanish:
 
-Cuando terminen los 3, revisá cada archivo escrito y creá la síntesis en la misma carpeta
-(`<AAAA-MM-DD>-<topic>-synthesis.md`, `tipo: investigacion`):
+- Answer to the topic in 3-5 lines.
+- What the sources agree on, what contradicts and what is missing.
+- `[[...]]` links to the 3 notes.
+- A single source table (no duplicates).
+- Proposed changes to the knowledge base (e.g. new values for `current-values`), **not applied** until the person approves.
 
-- Respuesta al tema en 3-5 líneas.
-- Qué coinciden las fuentes, qué se contradice y qué falta.
-- Enlaces `[[...]]` a las 3 notas.
-- Tabla única de fuentes (sin duplicados).
-- Propuestas de cambio en la base (ej. valores nuevos para `current-values`), **sin aplicarlas** hasta que el usuario apruebe.
-
-Sumá la síntesis a la nota de inicio de la vault y corré:
+Add the synthesis to the vault's home note and run:
 `pwsh -NoProfile -File .claude/skills/search-knowledge/search.ps1 broken`.
 
-## 5. Informar
+## 5. Report
 
-Al usuario: la respuesta corta, el enlace a la síntesis y qué no se pudo verificar.
+To the person: the short answer, the link to the synthesis and what could not be verified.

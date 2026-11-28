@@ -1,87 +1,88 @@
 ---
 name: develop
-description: Implementa una SPEC aprobada con TDD y dos trabajos en segundo plano (Sonnet, en la misma carpeta y la rama de la SPEC) que corren uno después del otro; primero uno escribe los tests y comprueba que fallen; después otro implementa hasta que pasen, sin tocar los tests. Al terminar valida y se lo presenta a la persona. Usala cuando la persona pida desarrollar una SPEC en estado "aprobada" (fase 2 del flujo SPEC → desarrollo → documentación).
+description: Implements an approved SPEC with TDD and two background jobs (Sonnet, in the same folder and on the SPEC branch) that run one after the other; first one writes the tests and checks that they fail; then another implements until they pass, without touching the tests. When done it validates and presents the result to the person. Use it when the person asks to develop a SPEC in state "aprobada" (phase 2 of the SPEC → development → documentation flow).
 ---
 
-# Desarrollar una SPEC (TDD)
+# Develop a SPEC (TDD)
 
-La usás en tu sesión principal. El trabajo pesado corre en **segundo plano**, en esta misma carpeta y sobre la rama de la SPEC
-(ADR 0013), repartido en **dos trabajos con roles separados** (ADR 0014):
+Use it in your main session. The heavy work runs **in the background**, in this same folder and on the SPEC branch
+(ADR 0013), split into **two jobs with separate roles** (ADR 0014):
 
-| Trabajo | Instrucciones | Hace | Nunca hace |
+| Job | Instructions | Does | Never does |
 | --- | --- | --- | --- |
-| Tests | [tests-worker.md](tests-worker.md) | Escribe los tests del plan **antes** del código y comprueba que fallen; después mide con mutation testing, los fortalece y completa la evidencia | Implementar lógica |
-| Desarrollo | [worker.md](worker.md) | Implementa la SPEC hasta que los tests pasen | Crear o cambiar tests |
+| Tests | [tests-worker.md](tests-worker.md) | Writes the plan's tests **before** the code and checks that they fail; afterwards measures with mutation testing, strengthens them and fills in the evidence | Implement logic |
+| Development | [worker.md](worker.md) | Implements the SPEC until the tests pass | Create or change tests |
 
-Corren de a uno: nunca dos trabajos a la vez en la carpeta. A tu sesión vuelven solo los informes.
+They run one at a time: never two jobs in the folder at once. Only their reports come back to your session.
+Talk to the person in Uruguayan Spanish; the SPEC, commits and PR text are in Spanish too.
 
-## 1. Verificar que se puede desarrollar
+## 1. Check that it can be developed
 
 ```powershell
 pwsh -NoProfile -File scripts/spec.ps1 list
 pwsh -NoProfile -File scripts/spec.ps1 validate SPEC-NNN
 ```
 
-- La SPEC tiene que estar en `aprobada`, con su **plan de pruebas y su análisis de impacto** (se cerraron al final del diseño, en `specify`).
-  Si no, **pará** y decíselo a la persona: sin aprobación no hay desarrollo.
-- Tenés que estar en la rama de la SPEC (`spec/SPEC-NNN-<slug>`, creada desde `develop`) con **todo commiteado**.
-  Revisalo con `git status`; si falta, commiteá `docs(spec): aprueba SPEC-NNN`.
-- Si la SPEC es grande, proponé dividirla antes de empezar.
-- Los trabajos usan un modelo más chico (Sonnet) porque **la SPEC ya trae el diseño técnico y el plan de pruebas**. Si `validate` marca
-  huecos, volvé a `specify` antes de lanzar nada.
+- The SPEC must be in `aprobada`, with its **test plan and impact analysis** (closed at the end of design, in `specify`).
+  If not, **stop** and tell the person: no approval, no development.
+- You must be on the SPEC branch (`spec/SPEC-NNN-<slug>`, created from `develop`) with **everything committed**.
+  Check with `git status`; if something is missing, commit `docs(spec): aprueba SPEC-NNN`.
+- If the SPEC is large, propose splitting it before starting.
+- The jobs use a smaller model (Sonnet) because **the SPEC already has the technical design and the test plan**. If `validate` flags
+  gaps, go back to `specify` before launching anything.
 
-Pasá la SPEC a `en-desarrollo` (`spec.ps1 status SPEC-NNN en-desarrollo`) y commiteá ese cambio.
+Move the SPEC to `en-desarrollo` (`spec.ps1 status SPEC-NNN en-desarrollo`) and commit that change.
 
-**Mientras corre un trabajo, no toques la carpeta:** no edites archivos, no cambies de rama y no commitees. Podés conversar con la persona,
-buscar en la base o investigar.
+**While a job runs, do not touch the folder:** do not edit files, switch branches or commit. You can talk with the person,
+search the knowledge base or research.
 
-## 2. Tests en rojo
+## 2. Tests in red
 
-Una llamada al tool Agent: `subagent_type: "general-purpose"`, `model: "sonnet"`, `run_in_background: true`, sin `isolation`.
+One Agent tool call: `subagent_type: "general-purpose"`, `model: "sonnet"`, `run_in_background: true`, no `isolation`.
 Prompt: "Leé `.claude/skills/develop/tests-worker.md` y hacé la primera vuelta (rojo) para la SPEC-NNN (`specs/active/...`)".
 
-Cuando vuelve, revisá el rojo antes de seguir:
+When it returns, check the red before going on:
 
-1. Corré `run-tests.ps1` vos: los tests nuevos fallan, y fallan por la aserción o por `no implementado`, no por sintaxis, import o datos.
-2. "Evidencia de pruebas → Rojo" tiene un renglón por escenario. Los tests `screen` que ya pasan dicen `pasa: protege el prototipo`.
-3. Ningún test pasa sin código, salvo esos `screen`. Si alguno pasa, devolvéselo al mismo trabajo con `SendMessage`.
+1. Run `run-tests.ps1` yourself: the new tests fail, and fail on the assertion or on `no implementado`, not on syntax, imports or data.
+2. "Evidencia de pruebas → Rojo" has one row per scenario. `screen` tests that already pass say `pasa: protege el prototipo`.
+3. No test passes without code, except those `screen` tests. If one does, send it back to the same job with `SendMessage`.
 
-## 3. Implementar hasta verde
+## 3. Implement until green
 
-Otra llamada al tool Agent con los mismos parámetros. Prompt: "Leé `.claude/skills/develop/worker.md` y seguilo para la SPEC-NNN".
-Cuando vuelve, corré `run-tests.ps1`: todos tienen que pasar.
+Another Agent tool call with the same parameters. Prompt: "Leé `.claude/skills/develop/worker.md` y seguilo para la SPEC-NNN".
+When it returns, run `run-tests.ps1`: everything must pass.
 
-## 4. Mutación y evidencia
+## 4. Mutation and evidence
 
-Retomá el trabajo de tests con `SendMessage` (conserva su contexto): "Hacé la segunda vuelta (verde, mutación y evidencia)".
-Si agrega tests y alguno falla, retomá el trabajo de desarrollo con `SendMessage` para que corrija el código, y volvé a este paso.
+Resume the tests job with `SendMessage` (it keeps its context): "Hacé la segunda vuelta (verde, mutación y evidencia)".
+If it adds tests and one fails, resume the development job with `SendMessage` to fix the code, and repeat this step.
 
-## 5. Validar y abrir el PR
+## 5. Validate and open the PR
 
-1. **Validá con la skill `validate-tests`**: comprueba el plan, el rojo, el verde y que ningún test lo haya tocado el desarrollo.
-   - `rechazado`: devolvé cada punto al trabajo que corresponde (tests o desarrollo) con `SendMessage`, y validá de nuevo.
-   - `requiere-revision`: mostrale cada punto a la persona; si lo acepta, queda firmado en el informe.
-   - `aprobado`: seguí.
-2. Si hay desviaciones grandes o criterios sin cumplir, no abras el PR: mostráselo a la persona y decidan si se corrige o la SPEC vuelve a `en-revision`.
-3. **Abrir el PR hacia `develop`**, con el OK de la persona: `git push -u origin spec/SPEC-NNN-<slug>` y
-   `gh pr create --base develop` con el texto que preparó el desarrollo y la tabla de evidencia (menciona `SPEC-NNN` y `Refs #N`).
+1. **Validate with the `validate-tests` skill**: it checks the plan, the red, the green and that development did not touch any test.
+   - `rechazado`: send each point to the job that owns it (tests or development) with `SendMessage`, and validate again.
+   - `requiere-revision`: show the person each point; if they accept it, it is signed in the report.
+   - `aprobado`: go on.
+2. If there are large deviations or unmet criteria, do not open the PR: show the person and decide whether to fix it or send the SPEC back to `en-revision`.
+3. **Open the PR to `develop`**, with the person's OK: `git push -u origin spec/SPEC-NNN-<slug>` and
+   `gh pr create --base develop` with the text development prepared and the evidence table (mentions `SPEC-NNN` and `Refs #N`).
 
-## Si un trabajo devuelve un BLOQUEO
+## If a job returns a BLOQUEO
 
-Los trabajos en segundo plano no pueden preguntar y quedarse esperando: cuando les falta una decisión, se detienen y su informe empieza con
-`BLOQUEO SPEC-NNN`. Vos sos el puente con la persona.
+Background jobs cannot ask a question and wait: when a decision is missing they stop and their report starts with
+`BLOQUEO SPEC-NNN`. You are the bridge to the person.
 
-1. **Presentale a la persona** el problema, las alternativas y la recomendación. No decidas vos.
-2. **Esperá su decisión.**
-3. **Actualizá la SPEC antes de continuar** (el trabajo está detenido, así que podés editar):
+1. **Present to the person** the problem, the alternatives and the recommendation. Do not decide yourself.
+2. **Wait for their decision.**
+3. **Update the SPEC before continuing** (the job is stopped, so you may edit):
    - `spec.ps1 status SPEC-NNN en-revision`
-   - Ajustá diseño, requisitos, criterios o plan de pruebas según la decisión; en "Cambios durante el desarrollo" completá Decisión y "Aprobado por".
-   - Si es una regla de negocio nueva, agregala a la SPEC (con su `R-xx` propuesto). La wiki se actualiza recién en la fase de documentación.
-   - **La persona vuelve a aprobar:** `spec.ps1 status SPEC-NNN aprobada -By <nombre>` (falla si queda un cambio sin decidir).
-   - `spec.ps1 status SPEC-NNN en-desarrollo` y commiteá la SPEC actualizada.
-4. **Retomar:** si la decisión cambia algún test, primero el trabajo de tests (nuevo rojo); después el de desarrollo. Siempre con `SendMessage`.
+   - Adjust design, requirements, criteria or test plan per the decision; in "Cambios durante el desarrollo" fill in Decisión and "Aprobado por".
+   - If it is a new business rule, add it to the SPEC (with its proposed `R-xx`). The wiki is updated only in the documentation phase.
+   - **The person approves again:** `spec.ps1 status SPEC-NNN aprobada -By <name>` (fails if a change is left undecided).
+   - `spec.ps1 status SPEC-NNN en-desarrollo` and commit the updated SPEC.
+4. **Resume:** if the decision changes a test, first the tests job (new red); then development. Always with `SendMessage`.
 
-## 6. Presentar a la persona
+## 6. Present to the person
 
-Resumen del cambio, desviaciones y cómo probarlo. **La persona revisa y mergea el PR en `develop`.**
-Al mergear, la GitHub Action `document` actualiza la wiki sola (fase 3). A `main` llega después, con una rama `release/`.
+Summary of the change, deviations and how to try it. **The person reviews and merges the PR into `develop`.**
+On merge, the GitHub Action `document` updates the wiki on its own (phase 3). It reaches `main` later, through a `release/` branch.
