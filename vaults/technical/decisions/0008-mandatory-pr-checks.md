@@ -52,6 +52,7 @@ Cada job pide solo lo que usa; el valor por defecto del repo es **solo lectura**
 | Workflow · job | Permisos | Por qué |
 | --- | --- | --- |
 | `ci` (todos) | `contents: read` | Leer el código |
+| `security` · Gitleaks | `contents: read`, `pull-requests: read` | Listar los commits del PR para revisarlos |
 | `security` · dependencias | `contents: read`, `pull-requests: write` | Comentar el resumen si falla |
 | `security` · CodeQL | `contents: read`, `security-events: write`, `actions: read` | Subir los resultados del análisis |
 | `review` · analizar | `contents: read` | Claude lee el PR y escribe un archivo |

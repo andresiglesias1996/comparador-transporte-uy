@@ -20,6 +20,9 @@ jobs:
   secretos:
     name: Secretos (Gitleaks)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read   # gitleaks-action lista los commits del PR con la API
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

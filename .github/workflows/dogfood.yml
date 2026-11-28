@@ -87,9 +87,9 @@ jobs:
           PROD_URL: ${{ vars.PROD_URL }}
         run: |
           case "$EVENTO" in
-            pull_request) modo=pr; url=$(jq -r '.dogfood.url' testing.config.json) ;;
-            workflow_dispatch) modo=$MODO_MANUAL; url=${URL_MANUAL:-$PROD_URL} ;;
-            *) modo=prod; url=$PROD_URL ;;
+            pull_request) modo="pr"; url=$(jq -r '.dogfood.url' testing.config.json) ;;
+            workflow_dispatch) modo="$MODO_MANUAL"; url="${URL_MANUAL:-$PROD_URL}" ;;
+            *) modo="prod"; url="$PROD_URL" ;;
           esac
           correr=true
           if [ "$modo" = pr ] && [ ! -d apps/web ]; then echo "Todavía no hay web (apps/web): nada que probar."; correr=false; fi
