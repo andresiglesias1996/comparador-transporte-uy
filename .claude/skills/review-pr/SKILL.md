@@ -42,7 +42,7 @@ Useful commands: `git log --oneline origin/<base>..HEAD`, `git diff --stat origi
 ## Comment format
 
 ```markdown
-## Revisión automática del PR
+## Alfred · revisión del PR
 
 **En una línea:** …
 
@@ -64,7 +64,7 @@ Tests sin escenario: … (o "Ninguno")
 ### Para mirar en la revisión
 - Lo más riesgoso o dudoso, en orden de importancia.
 
-_Comentario generado por Claude (Action `review`). No aprueba ni reemplaza la revisión de una persona._
+_Alfred, el agente del repo (Claude, Action `review`). No aprueba ni reemplaza la revisión de una persona._
 ```
 
 ## Rules

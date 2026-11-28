@@ -46,7 +46,8 @@ After this step the SPEC is archived as a historical record and is never edited 
 11. **Prepare the PR and the traceability comment**, depending on where you run:
     - **In the `document` Action** (you cannot push: your token is read-only): write into `.docs-out/`
       - `publish.json`: `{ "branch": "docs/SPEC-NNN", "title": "docs: …", "issue": <N or null> }`;
-      - `pr.md`: the PR body, with the list of changed notes, the reason for each change and `Closes #<issue>`;
+      - `pr.md`: the PR body, with the list of changed notes, the reason for each change and `Closes #<issue>`,
+        ending with the line "_Alfred, el agente del repo (Claude, Action document)._";
       - `trazabilidad.md`: the issue comment, starting with `## Trazabilidad` and the same table, with `{{PR_DOCS}}`
         where the documentation PR number goes.
       The Action's next step pushes and opens the PR with the `DOCS_PR_TOKEN` secret (so the PR triggers CI) and comments on the issue.

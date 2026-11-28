@@ -59,6 +59,7 @@ y después se escribe una nota de síntesis.
 Todo cambio sigue tres fases, con aprobación humana entre cada una (ver ADR `0007-spec-wiki-agents-flow`).
 **Solo hay skills.** Tu sesión principal las usa; las que hacen trabajo pesado lo lanzan en segundo plano, con su propio
 contexto y las instrucciones que viven dentro de la skill (`worker.md`), para no cargar el contexto de la sesión.
+El agente que corre en las GitHub Actions se llama **Alfred**: firma como "Alfred" los comentarios, issues y PR que crean.
 
 | Fase | Skill | Quién trabaja | Produce | Aprueba |
 | --- | --- | --- | --- | --- |

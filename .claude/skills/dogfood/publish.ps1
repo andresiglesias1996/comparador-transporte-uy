@@ -67,9 +67,9 @@ switch ($Mode) {
 
   'pr' {
     if (-not $Pr) { throw 'Falta -Pr' }
-    $cuerpo = @('<!-- dogfood -->', '## Dogfooding: un usuario nuevo probó este PR', '', (Format-Resumen))
+    $cuerpo = @('<!-- dogfood -->', '## Alfred · dogfooding: un usuario nuevo probó este PR', '', (Format-Resumen))
     foreach ($f in $findings) { $cuerpo += ''; $cuerpo += (Format-Hallazgo $f) }
-    $cuerpo += ''; $cuerpo += '_Generado por Haiku (Action `dogfood`). Puede equivocarse: no bloquea el PR. Antes de corregir algo, reproducilo._'
+    $cuerpo += ''; $cuerpo += '_Alfred, el agente del repo (Claude Haiku, Action `dogfood`). Puede equivocarse: no bloquea el PR. Antes de corregir algo, reproducilo._'
     $archivo = New-TemporaryFile; [IO.File]::WriteAllText($archivo, ($cuerpo -join "`n"))
     $repo = $env:GH_REPO
     $id = if ($DryRun) { '' } else {
@@ -100,7 +100,7 @@ switch ($Mode) {
         continue
       }
       $cuerpo = @(
-        'Encontrado por el dogfooder en producción y **confirmado en una segunda corrida** (skill `dogfood`, ADR 0016).'
+        'Encontrado por Alfred (el dogfooder) en producción y **confirmado en una segunda corrida** (skill `dogfood`, ADR 0016).'
         '', (Format-Hallazgo $f), ''
         "Usuario nuevo: $($r.persona)"
         $(if ($RunUrl) { "Capturas: $RunUrl" })
@@ -116,7 +116,7 @@ switch ($Mode) {
 
     # Resumen único: lo no confirmado y lo de severidad media o baja, para revisar sin ruido
     $titulo = 'Dogfood: hallazgos de producción para revisar'
-    $cuerpo = @("Última corrida: $fecha. Se reemplaza en cada corrida; no son issues confirmados.", '', (Format-Resumen))
+    $cuerpo = @("Alfred (el dogfooder). Última corrida: $fecha. Se reemplaza en cada corrida; no son issues confirmados.", '', (Format-Resumen))
     foreach ($f in $resto) { $cuerpo += ''; $cuerpo += (Format-Hallazgo $f) }
     $archivo = New-TemporaryFile; [IO.File]::WriteAllText($archivo, ($cuerpo -join "`n"))
     $resumen = if ($DryRun) { '' } else {
