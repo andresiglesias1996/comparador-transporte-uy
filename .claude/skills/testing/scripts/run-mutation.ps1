@@ -2,19 +2,19 @@
 .SYNOPSIS
   Corre el mutation testing (comando de testing.config.json) y analiza el informe JSON
   (esquema mutation-testing-report-schema, el que generan Stryker y otras herramientas).
-  run-mutation.ps1 [-SoloLeer] [-Raiz <repo>]
+  run-mutation.ps1 [-ReadOnly] [-Root <repo>]
   Lista los mutantes sobrevivientes (los errores que ningún test detecta) y compara el score con el umbral.
   Exit 1 si el score queda debajo del umbral.
 #>
-param([switch]$SoloLeer, [string]$Raiz)
+param([switch]$ReadOnly, [string]$Root)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-. (Join-Path $PSScriptRoot 'comun.ps1')
-$Raiz = Get-Raiz $Raiz
-$cfg = Get-Config $Raiz
+. (Join-Path $PSScriptRoot 'common.ps1')
+$Root = Get-Root $Root
+$cfg = Get-Config $Root
 
-if (-not $SoloLeer) { "Ejecutando: $($cfg.mutacion.comando)"; Invoke-Comando $Raiz $cfg.mutacion.comando }
-$ruta = Join-Path $Raiz $cfg.mutacion.reporte
+if (-not $ReadOnly) { "Ejecutando: $($cfg.mutacion.comando)"; Invoke-ToolCommand $Root $cfg.mutacion.comando }
+$ruta = Join-Path $Root $cfg.mutacion.reporte
 if (-not (Test-Path $ruta)) { "No se generó el informe de mutación: $($cfg.mutacion.reporte)"; exit 1 }
 
 $r = Get-Content $ruta -Raw | ConvertFrom-Json

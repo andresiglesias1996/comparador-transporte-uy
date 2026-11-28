@@ -1,0 +1,56 @@
+# Corre Claude Code sin interfaz (claude -p) dentro de un job (ADR 0015). La usan review, dogfood y document.
+# Claude solo tiene las herramientas de allowed-tools y los permisos del token del job; no recibe ningún token de GitHub
+# salvo que el workflow se lo pase como GH_TOKEN. Deja en el resumen de la corrida los turnos y el costo.
+
+name: claude-run
+description: Instala Claude Code y corre claude -p con modelo, herramientas y turnos acotados
+
+inputs:
+  prompt:
+    description: La tarea
+    required: true
+  allowed-tools:
+    description: Herramientas permitidas (formato de --allowedTools)
+    required: true
+  model:
+    description: Modelo (vacío = el de Claude Code por defecto)
+    required: false
+    default: ''
+  max-turns:
+    description: Tope de turnos
+    required: false
+    default: '40'
+  anthropic-api-key:
+    description: Clave de la API de Anthropic
+    required: true
+  version:
+    description: Versión de @anthropic-ai/claude-code (fijarla, T17)
+    required: false
+    default: latest
+
+runs:
+  using: composite
+  steps:
+    - name: Instalar Claude Code
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: npm install -g "@anthropic-ai/claude-code@${VERSION}"
+
+    - name: Correr claude -p
+      shell: bash
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        PROMPT: ${{ inputs.prompt }}
+        TOOLS: ${{ inputs.allowed-tools }}
+        MODEL: ${{ inputs.model }}
+        TURNS: ${{ inputs.max-turns }}
+      run: |
+        args=(-p "$PROMPT" --allowedTools "$TOOLS" --max-turns "$TURNS" --output-format json)
+        if [ -n "$MODEL" ]; then args+=(--model "$MODEL"); fi
+        salida="$RUNNER_TEMP/claude-run.json"
+        estado=0
+        claude "${args[@]}" > "$salida" || estado=$?
+        jq -r '"Claude: \(.subtype // "?") · turnos \(.num_turns // "?") · costo USD \(.total_cost_usd // "?")"' "$salida" \
+          | tee -a "$GITHUB_STEP_SUMMARY" || true
+        exit "$estado"
