@@ -2,7 +2,9 @@
 # Dos jobs con permisos separados:
 #   analizar → Claude sigue la skill "review-pr" y escribe review-comment.md. Su token solo lee y no se guarda en la copia del repo.
 #              La configuración de Claude (.claude/, AGENTS.md) se toma de la rama base, para que el PR no cambie las reglas de su revisión.
-#   publicar → publica ese archivo como un único comentario en el PR (se actualiza en cada push). No lee el código del PR.
+#              También escribe review-findings.json: los hallazgos, cada uno con su archivo y línea.
+#   publicar → con publish.ps1 (de la rama base) publica el resumen como un comentario que se actualiza en cada push y los hallazgos
+#              nuevos como una review con un comentario en cada línea, como Copilot. No ejecuta código del PR.
 # Solo PR del mismo repo: los de forks no reciben secretos y se saltean. No es un check obligatorio: no bloquea el merge.
 # Requiere el secreto CLAUDE_CODE_OAUTH_TOKEN (suscripción, claude setup-token) o ANTHROPIC_API_KEY. Opcional: variable CLAUDE_CODE_VERSION (versión fija de Claude Code, T17).
 
@@ -83,12 +85,15 @@ jobs:
           allowed-tools: Read,Glob,Grep,Write,Bash(git log:*),Bash(git diff:*),Bash(git show:*)
           prompt: |
             Leé AGENTS.md y seguí la skill review-pr (.claude/skills/review-pr/SKILL.md) para el PR descripto en pr-context.md.
-            Escribí el comentario completo en review-comment.md, en la raíz del repo. No escribas otros archivos.
+            Escribí el resumen en review-comment.md y los hallazgos en review-findings.json, en la raíz del repo,
+            con el formato de la skill. No escribas otros archivos.
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: review-comment
-          path: review-comment.md
+          path: |
+            review-comment.md
+            review-findings.json
           if-no-files-found: warn
 
   publicar:
@@ -96,20 +101,35 @@ jobs:
     needs: analizar
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: write
     steps:
+      # publish.ps1 sale de la rama base: el código del PR nunca corre con permiso de escritura.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          sparse-checkout: .claude/skills/review-pr
+          persist-credentials: false
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true   # si Claude no escribió nada, no hay artefacto
         with:
           name: review-comment
 
-      - name: Publicar o actualizar el comentario
+      # Resumen en un comentario que se actualiza + review con un comentario por hallazgo en su línea (como Copilot).
+      - name: Publicar la revisión de Alfred
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ ! -s review-comment.md ]; then echo "::warning::Claude no generó review-comment.md."; exit 0; fi
+          if [ -f .claude/skills/review-pr/publish.ps1 ]; then
+            pwsh -NoProfile -File .claude/skills/review-pr/publish.ps1 -Pr "$PR_NUMBER" -RunUrl "$RUN_URL"
+            exit 0
+          fi
+          # La base todavía no tiene publish.ps1: solo el resumen, como antes.
           marca='<!-- review-pr -->'
           { echo "$marca"; cat review-comment.md; } > body.md
           id=$(gh api "repos/$GH_REPO/issues/$PR_NUMBER/comments" --paginate \
