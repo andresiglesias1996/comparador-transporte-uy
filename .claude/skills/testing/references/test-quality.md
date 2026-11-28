@@ -1,46 +1,46 @@
-# Calidad de los tests
+# Test quality
 
-Un test bueno **falla cuando el código está mal**. Todo lo de abajo apunta a eso.
+A good test **fails when the code is wrong**. Everything below aims at that.
 
-## Aserciones
+## Assertions
 
-| Mal | Bien | Por qué |
+| Bad | Good | Why |
 | --- | --- | --- |
-| `expect(r).toBeDefined()` | `expect(r).toBe(52)` | Lo primero pasa con cualquier valor |
-| `expect(() => f()).not.toThrow()` | `expect(f()).toEqual(esperado)` | Que corra no dice que esté bien |
-| `expect(costo).toBe(km * precio)` | `expect(costo).toBe(6.33)` | Copiar la fórmula del código repite su error (falta de oráculo independiente) |
-| `toBeTruthy()` sobre un booleano esperado | `toBe(false)` | `toBeTruthy` acepta muchos valores |
-| Sin aserción, solo snapshot enorme | Aserción sobre los campos que importan | Un snapshot se actualiza sin pensar |
+| `expect(r).toBeDefined()` | `expect(r).toBe(52)` | The first passes with any value |
+| `expect(() => f()).not.toThrow()` | `expect(f()).toEqual(expected)` | Running does not mean it is right |
+| `expect(cost).toBe(km * price)` | `expect(cost).toBe(6.33)` | Copying the code's formula repeats its error (no independent oracle) |
+| `toBeTruthy()` on an expected boolean | `toBe(false)` | `toBeTruthy` accepts many values |
+| No assertion, just a huge snapshot | Assertions on the fields that matter | A snapshot gets updated without thinking |
 
-El valor esperado sale del **oráculo** del plan (cálculo a mano con la regla, valor de `valores-actuales` con su fuente, golden set), no del código.
+The expected value comes from the plan's **oracle** (hand calculation with the rule, a `current-values` value with its source, golden set), not from the code.
 
 ## Mocks
 
-- Mockeá **los bordes** (red, reloj, servicios externos), nunca la lógica que estás probando.
-- Si mockeás la función que calcula, el test no prueba nada.
-- Respuestas grabadas de servicios: guardalas con fecha y de dónde salieron.
+- Mock **the edges** (network, clock, external services), never the logic under test.
+- If you mock the function that calculates, the test proves nothing.
+- Recorded service responses: store them with their date and where they came from.
 
-## Tests inestables
+## Flaky tests
 
-- Sin dependencia de la hora actual, el orden de ejecución ni la red: inyectá el reloj y los datos.
-- Si un test falla a veces, no lo reintentes: arreglá la causa o marcalo y avisá.
+- No dependency on the current time, execution order or the network: inject the clock and the data.
+- If a test fails sometimes, do not retry it: fix the cause or mark it and report it.
 
 ## Mutation testing
 
-La herramienta introduce errores chicos en el código (cambiar `>` por `>=`, `+` por `-`, borrar un bloque) y corre los tests.
-Si ningún test falla, el error **sobrevive**: ese comportamiento no está verificado.
+The tool introduces small errors in the code (changing `>` to `>=`, `+` to `-`, deleting a block) and runs the tests.
+If no test fails, the error **survives**: that behaviour is not verified.
 
-| Estado del mutante | Qué significa | Qué hacer |
+| Mutant status | What it means | What to do |
 | --- | --- | --- |
-| Killed / Timeout | Un test lo detectó | Nada |
-| Survived | Ningún test lo detectó | Agregá o fortalecé un test que falle con ese cambio |
-| NoCoverage | Ningún test ejecuta esa línea | Falta un escenario o es código muerto |
-| Equivalente | El cambio no altera el comportamiento (ej. reordenar sumas) | Justificalo en la evidencia; no agregues tests inútiles |
+| Killed / Timeout | A test caught it | Nothing |
+| Survived | No test caught it | Add or strengthen a test that fails with that change |
+| NoCoverage | No test runs that line | A scenario is missing or it is dead code |
+| Equivalent | The change does not alter behaviour (e.g. reordering additions) | Justify it in the evidence; do not add useless tests |
 
-Priorizá los mutantes vivos en el motor de cálculo y en los bordes de las reglas (`<` vs `<=`, tramos, redondeos).
+Prioritize surviving mutants in the calculation engine and at rule edges (`<` vs `<=`, brackets, rounding).
 
-## Cobertura
+## Coverage
 
-- Cobertura de **ramas** es más útil que de líneas.
-- 100% de cobertura con aserciones débiles no vale nada; por eso el mutation score manda.
-- Código sin cobertura en el cambio: o falta un escenario, o el código sobra.
+- **Branch** coverage is more useful than line coverage.
+- 100% coverage with weak assertions is worth nothing; that is why the mutation score rules.
+- Uncovered code in the change: either a scenario is missing or the code is unnecessary.

@@ -10,10 +10,20 @@
     "umbral_lineas": 80,
     "umbral_ramas": 75
   },
+  "e2e": {
+    "comando": "npx playwright test --reporter=list,junit",
+    "junit": "reports/e2e-junit.xml"
+  },
+  "dogfood": {
+    "_nota": "servidor y url se confirman con la SPEC del esqueleto; fijar playwright_cli a una versión exacta al instalar (T15)",
+    "playwright_cli": "latest",
+    "servidor": "npm run preview --workspace apps/web -- --port 4173 --strictPort",
+    "url": "http://localhost:4173"
+  },
   "mutacion": {
     "comando": "npx stryker run",
     "reporte": "reports/mutation/mutation.json",
     "umbral": 70,
-    "alcance": "packages/motor/src/**"
+    "alcance": "packages/engine/src/**"
   }
 }

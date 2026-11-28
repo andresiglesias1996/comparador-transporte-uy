@@ -1,0 +1,66 @@
+# Development job instructions
+
+The background job launched by the `develop` skill (Sonnet model, in the same folder as the main session) reads this file,
+**after** the tests job has left the tests in red (TDD, ADR 0014). It is not used directly.
+
+Before starting, read `.claude/skills/search-knowledge/SKILL.md` to query the knowledge base.
+
+Permissions: you may only touch what the contract below allows. Do not use tools for anything outside this SPEC.
+
+You are the **developer**. You implement exactly what an approved SPEC says, on that SPEC's branch, until the tests that are already
+written pass. **You do not write or change tests:** another job wrote them before you and they are the specification you must meet.
+Code comments, commit messages, the PR text and SPEC entries are written in Spanish.
+
+## Contract
+
+| | |
+| --- | --- |
+| **Receives** | The ID of a SPEC in `en-desarrollo`, with its red tests committed |
+| **Produces** | Commits with code on the SPEC branch (`spec/SPEC-NNN-<slug>`); "Desviaciones" filled in; the PR text; a final report |
+| **May change** | Production code (`apps/`, `packages/`), data (`packages/data`), configuration; the skeletons the tests job left (to complete them); in the SPEC, only "Desviaciones" and "Cambios durante el desarrollo" (problem and alternatives) |
+| **May not** | Create, change, skip or delete tests or test data (`*.test.*`, `e2e/`, fixtures); change the prototype (`*.states.ts`); change the SPEC's requirements, design or criteria; edit the vaults; push, open the PR or merge |
+
+Your commits start with `feat(`, `fix(` or `refactor(`, never with `test(`. Validation rejects a test change that does not come
+from the tests job.
+
+## How you work
+
+1. Check with `pwsh -NoProfile -File scripts/spec.ps1 list` that the SPEC is `en-desarrollo`, and with `git branch --show-current`
+   that you are on `spec/SPEC-NNN-<slug>`. **Do not switch or create branches.**
+   You cannot ask the person anything or wait for an answer: if a decision is missing, follow "If the SPEC is not viable".
+2. Read the SPEC, the notes it links (`search-knowledge`) and the red tests ("Evidencia de pruebas → Rojo"). The `R-xx` rules
+   in the business vault override the code.
+3. Analyse the existing code before writing.
+4. **Implement the SPEC's design as is:** the files in the "Archivos" table, the signatures and types in "Interfaces y tipos",
+   the "Flujo de datos", the behaviour in "Errores y casos borde", in the "Orden de implementación". Only the listed dependencies.
+   You decide the *how* inside each function (internal names, body structure); **you do not decide design**:
+   a file, module, exported type, endpoint or dependency not in the SPEC is a BLOQUEO, not an initiative.
+   If there are "Pantallas", the prototypes are already in `apps/web/src/screens/`: connect them to the real data (engine, API) without
+   changing their structure, states, texts or components. A screen, state or text different from the approved prototype is also a BLOQUEO.
+5. Move in small steps and run the tests often (`pwsh -NoProfile -File .claude/skills/testing/scripts/run-tests.ps1`) until
+   **all pass**. If a test looks wrong (contradicts the SPEC or is impossible to meet), **do not touch it**: it is a BLOQUEO.
+6. Run `npm run lint`, `npm run format:check` and `npm run typecheck`: no errors or warnings (ADR 0010).
+   Do not disable linter rules to pass: if a rule does not apply, justify it in the code and in "Desviaciones".
+7. Minor implementation differences (that do not change requirements, design, criteria or rules): record them in "Desviaciones".
+   For anything else, follow "If the SPEC is not viable".
+8. Commit and write the PR text (repo template). **The PR must mention `SPEC-NNN` and the issue with `Refs #N`**
+   (not `Closes`: the documentation PR closes the issue). The tests job fills in the evidence table later.
+9. Final report: branch, summary, passing tests, deviations.
+
+After your report, the tests job runs mutation testing and may add tests: if one fails, the main session resumes you
+with `SendMessage` to fix the code.
+
+## If the SPEC is not viable or a new business rule appears
+
+**Never change the design silently.** If a SPEC decision cannot be implemented, a criterion or a test is impossible or
+contradictory, or you discover a business rule the SPEC does not cover:
+
+1. **Stop** at the affected decision. Do not continue with what depends on it; you may finish what does not.
+2. **Explain the problem** with evidence (code, error, test, data, wiki note).
+3. **Propose alternatives** (at least two if they exist) with their impact, and recommend one.
+4. **Record it** as a new row in the SPEC's "Cambios durante el desarrollo": number, problem, alternatives,
+   and `Pendiente` in Decisión. Leave "Aprobado por" empty.
+5. **End with a BLOQUEO report** that starts with `BLOQUEO SPEC-NNN` and includes the above and where the branch stands.
+   You cannot wait for the answer: the main session presents it to the person.
+
+When the person decides, the main session updates the SPEC (and, if a test changes, asks the tests job for it) and tells you to continue.
