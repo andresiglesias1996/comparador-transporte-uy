@@ -1,25 +1,26 @@
 ---
 name: search-knowledge
-description: Base de conocimiento del proyecto (vaults business y technical de la web que compara medios de transporte en Uruguay). Usala SIEMPRE antes de responder o implementar algo sobre el proyecto, sus factores, reglas de cálculo, datos, arquitectura, testing o agentes.
+description: The project's knowledge base (the business and technical vaults of the web that compares transport modes in Uruguay). ALWAYS use it before answering or implementing anything about the project, its factors, calculation rules, data, architecture, testing or agents.
 ---
 
-# Buscar en la base de conocimiento
+# Search the knowledge base
 
-Estos documentos son la base de conocimiento del proyecto. Buscá acá antes de responder o implementar.
+These notes are the project's knowledge base. Search here before answering or implementing.
+The notes are written in Spanish: search with Spanish words (the script strips accents and simple plurals).
 
-Pasale tu pregunta tal cual:
+Pass your question as is:
 
 ```powershell
 pwsh -NoProfile -File .claude/skills/search-knowledge/search.ps1 "<tu pregunta>"
 ```
 
-Devuelve la nota más relevante completa, las siguientes con un extracto y las notas vecinas.
-Para leer otra nota: `search.ps1 read <nota>`.
+It returns the most relevant note in full, the next ones with an excerpt, and the linked neighbour notes.
+To read another note: `search.ps1 read <note>`.
 
-Busca por palabras, no por significado: si no encontrás nada, reintentá con sinónimos (ej. cochera, garage, estacionamiento).
+It searches by words, not meaning: if you find nothing, retry with synonyms (e.g. cochera, garage, estacionamiento).
 
-## Si no está
+## If it is not there
 
-1. Si después de reintentar el dato no está o figura como `TODO`, **no lo inventes**.
-2. Usá la skill `research` para buscarlo en la web (avisale al usuario que vas a investigar).
-3. Con la investigación terminada, respondé citando la nota de síntesis.
+1. If after retrying the data is not there or appears as `TODO`, **do not make it up**.
+2. Use the `research` skill to look for it on the web (tell the person you are going to research).
+3. Once the research is done, answer citing the synthesis note.

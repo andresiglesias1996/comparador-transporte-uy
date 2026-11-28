@@ -1,65 +1,66 @@
 ---
 name: validate-tests
-description: Valida que los tests de una SPEC cumplan su plan de pruebas (trazabilidad, aserciones, oráculos y ejecución) y emite un veredicto aprobado / rechazado / requiere-revision con evidencia por escenario. Usala cuando el desarrollo y la segunda vuelta del trabajo de tests terminan, antes del PR. Quien escribió los tests nunca los certifica.
+description: Validates that a SPEC's tests meet its test plan (traceability, assertions, oracles, execution, TDD order) and issues an aprobado / rechazado / requiere-revision verdict with evidence per scenario. Use it when development and the tests job's second pass are done, before the PR. Whoever wrote the tests never certifies them.
 ---
 
-# Validar tests contra el plan de pruebas
+# Validate tests against the test plan
 
-El trabajo de tests escribe los tests antes del código, con la skill `testing` (que ayuda a **producir** tests de calidad);
-**esta skill comprueba que realmente cumplan su propósito**. La ejecuta la sesión principal (nunca un trabajo en segundo plano),
-en la rama de la SPEC cuando el trabajo de desarrollo termina (skill `develop`), y el CI corre la parte automática en cada PR.
-El informe `specs/validations/SPEC-NNN.md` se commitea en esa rama (`test(spec): validación de tests de SPEC-NNN`): `spec.ps1` lo exige
-para pasar la SPEC a `implementada`.
+The tests job writes the tests before the code, following the `testing` skill (which helps **produce** good tests);
+**this skill checks that they really do their job**. The main session runs it (never a background job), on the SPEC branch once
+the development job finishes (`develop` skill), and CI runs the automatic part on every PR.
+The report `specs/validations/SPEC-NNN.md` is committed on that branch (`test(spec): validación de tests de SPEC-NNN`): `spec.ps1`
+requires it to move the SPEC to `implementada`. Write the report's judgement sections in Uruguayan Spanish.
 
-## Tres veredictos
+## Three verdicts
 
-| Veredicto | Cuándo | Qué sigue |
+| Verdict | When | What follows |
 | --- | --- | --- |
-| `aprobado` | Todas las condiciones obligatorias se cumplen y no quedan observaciones bloqueantes | Se puede abrir o mergear el PR |
-| `rechazado` | Escenarios sin test, tests que fallan o incumplimientos comprobados | Vuelve al trabajo que corresponde (tests o desarrollo) con el informe |
-| `requiere-revision` | Algo necesita criterio humano: un oráculo sin justificación, aserciones débiles, un escenario `no aplica`, tests salteados | Decide la persona |
+| `aprobado` | Every mandatory condition is met and no blocking remarks remain | The PR can be opened or merged |
+| `rechazado` | Scenarios without tests, failing tests or proven violations | Back to the job that owns it (tests or development) with the report |
+| `requiere-revision` | Something needs human judgement: an unjustified oracle, weak assertions, a `no aplica` scenario, skipped tests | The person decides |
 
-## 1. Comprobaciones automáticas
+## 1. Automatic checks
 
 ```powershell
-pwsh -NoProfile -File .claude/skills/validate-tests/validate.ps1 all -Spec SPEC-NNN -Command "<comando de tests>" -JUnit <informe.xml>
+pwsh -NoProfile -File .claude/skills/validate-tests/validate.ps1 all -Spec SPEC-NNN -Command "<test command>" -JUnit <report.xml>
 ```
 
-| Acción | Comprueba |
+| Action | Checks |
 | --- | --- |
-| `traceability` | Cada escenario `E-n` del plan tiene uno o más tests que lo nombran |
-| `assertions` | Cada test tiene aserciones que comprueban el resultado (no solo que corre); aparece el resultado esperado del plan; el escenario tiene oráculo |
-| `run` | Corre los tests, lee el informe JUnit y registra pasa / falla / salteado por escenario |
-| `quality` | La evidencia informa cobertura y mutation score (generados con la skill `testing`) y alcanzan los umbrales de `testing.config.json` |
-| `tdd` | Desde el commit `docs(spec): aprueba SPEC-NNN`, los tests llegaron antes que el código y solo los cambiaron commits `test(` del trabajo de tests (ADR 0014). Compara contra `-Base` (por defecto `develop`) |
+| `traceability` | Every scenario `E-n` in the plan has one or more tests that name it |
+| `assertions` | Every test has assertions that check the result (not just that it runs); the plan's expected result appears; the scenario has an oracle |
+| `run` | Runs the tests, reads the JUnit report and records pass / fail / skipped per scenario |
+| `quality` | The evidence reports coverage and mutation score (produced with the `testing` skill) and they reach the `testing.config.json` thresholds |
+| `tdd` | Since the `docs(spec): aprueba SPEC-NNN` commit, tests arrived before the code and were only changed by `test(` commits from the tests job (ADR 0014). Compares against `-Base` (default `develop`) |
 
-Además, revisá a mano que "Evidencia de pruebas → Rojo" tenga cada escenario fallando por la razón correcta (la aserción o `no implementado`).
+Also check by hand that "Evidencia de pruebas → Rojo" has every scenario failing for the right reason (the assertion or `no implementado`).
 
-El comando de tests y la ruta del informe JUnit se definen con la SPEC del esqueleto de la web (ver `vaults/technical/testing/strategy.md`).
-El script escribe `specs/validations/SPEC-NNN.md`.
+The test command and JUnit report path are defined with the web skeleton SPEC (see `vaults/technical/testing/strategy.md`).
+The script writes `specs/validations/SPEC-NNN.md`.
 
-## 2. Revisión del criterio
+## 2. Judgement review
 
-Lo automático no ve todo. Leé cada test junto a su escenario y respondé, por escenario:
+The automatic part does not see everything. Read each test next to its scenario and answer, per scenario:
 
-- ¿La aserción comprueba **el resultado esperado del plan** o algo más débil? (Ej. el plan dice "no viable" y el test solo verifica que no lance error.)
-- ¿El test prueba el **comportamiento** o una copia de la implementación (por ejemplo, recalcula el valor con la misma fórmula del código)?
-- ¿Los mocks o datos de prueba vacían el escenario (si se mockea el cálculo, no se prueba nada)?
-- ¿Están los casos límite que pide el plan?
-- ¿El oráculo es legítimo? (Un valor de `current-values` con su fuente, un cálculo a mano con la regla `R-xx`, un caso del golden set.)
+- Does the assertion check **the plan's expected result** or something weaker? (E.g. the plan says "no viable" and the test only checks it does not throw.)
+- Does the test check **behaviour** or a copy of the implementation (for example, recomputing the value with the same formula as the code)?
+- Do mocks or test data empty the scenario (if the calculation is mocked, nothing is tested)?
+- Are the edge cases the plan asks for there?
+- Is the oracle legitimate? (A `current-values` value with its source, a hand calculation with rule `R-xx`, a golden-set case.)
 
-Escribí las respuestas en la sección "Revisión del criterio" del informe. **Podés bajar** un escenario de `aprobado` a `requiere-revision`
-o `rechazado` con fundamento. **No podés subir** un `rechazado`, ni pasar un `requiere-revision` a `aprobado`: eso lo decide la persona.
+Write the answers in the report's "Revisión del criterio" section. **You may lower** a scenario from `aprobado` to `requiere-revision`
+or `rechazado` with grounds. **You may not raise** a `rechazado`, nor turn a `requiere-revision` into `aprobado`: the person decides that.
 
-## 3. Cerrar el veredicto
+## 3. Close the verdict
 
-- **`rechazado`:** devolvé cada punto al trabajo que corresponde (tests si el problema es un test; desarrollo si es el código), con `SendMessage`, para que corrija; después validá de nuevo.
-- **`requiere-revision`:** mostrale a la persona cada punto. Si los acepta, escribí en el informe `Revisado por: <nombre>` y su justificación.
-- **`aprobado`:** seguí con el PR.
+- **`rechazado`:** send each point to the job that owns it (tests if the problem is a test; development if it is the code) with `SendMessage`,
+  so it fixes it; then validate again.
+- **`requiere-revision`:** show the person each point. If they accept them, write `Revisado por: <name>` and their reason in the report.
+- **`aprobado`:** go on with the PR.
 
-Copiá la tabla de resumen por escenario a "Evidencia de pruebas" de la SPEC y al PR.
+Copy the per-scenario summary table into the SPEC's "Evidencia de pruebas" and into the PR.
 
-## Reglas
+## Rules
 
-- No modifiques tests ni código: solo validás.
-- `spec.ps1` no deja pasar una SPEC a `implementada` sin un informe `aprobado`, o `requiere-revision` con `Revisado por`.
+- Do not change tests or code: you only validate.
+- `spec.ps1` does not let a SPEC reach `implementada` without an `aprobado` report, or a `requiere-revision` one with `Revisado por`.

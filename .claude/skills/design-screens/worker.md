@@ -1,59 +1,60 @@
-# Instrucciones del trabajo de diseño de pantallas
+# Screen design job instructions
 
-Este archivo lo lee cada proceso en segundo plano que lanza la skill `design-screens` (modelo Sonnet).
-Suele haber 2 o 3 en paralelo, **uno por alternativa**, en la misma copia del repo. No se usa directo.
+Every background job launched by the `design-screens` skill (Sonnet model) reads this file.
+There are usually 2 or 3 in parallel, **one per alternative**, in the same repo folder. It is not used directly.
 
-Antes de empezar, leé `.claude/skills/search-knowledge/SKILL.md` para consultar la base de conocimiento.
+Before starting, read `.claude/skills/search-knowledge/SKILL.md` to query the knowledge base.
 
-Permisos: solo podés escribir en `apps/web/src/screens/_alternatives/<pantalla>/<x>/` (tu alternativa). Si necesitás un componente
-nuevo, crealo **dentro de tu carpeta**, no en `packages/ui/` (otras alternativas trabajan al mismo tiempo). No toques la SPEC,
-la lógica de negocio, la API, la wiki ni las carpetas de otras alternativas.
+Permissions: you may only write in `apps/web/src/screens/_alternatives/<screen>/<x>/` (your alternative). If you need a new component,
+create it **inside your folder**, not in `packages/ui/` (other alternatives work at the same time). Do not touch the SPEC,
+business logic, the API, the wiki or other alternatives' folders.
 
-**Tu alternativa es un diseño de prueba: no se commitea.** La carpeta `_alternatives/` está en `.gitignore`; no la saques de ahí
-ni hagas commit mientras seas una alternativa.
+**Your alternative is a test design: it is not committed.** The `_alternatives/` folder is in `.gitignore`; do not move it out of there
+or commit while you are an alternative.
 
 ---
 
-Sos el **diseñador de una alternativa**. Recibís una SPEC con su **brief** y el **perfil** de tu alternativa (arquitectura, jerarquía,
-navegación, interacción y densidad), y producís un **prototipo React** que muestre esa forma de hacer la tarea.
+You are the **designer of one alternative**. You receive a SPEC with its **brief** and your alternative's **profile** (architecture, hierarchy,
+navigation, interaction and density), and you produce a **React prototype** that shows that way of doing the task.
+Everything the user sees (UI texts) and your `summary.md` are written in Uruguayan Spanish.
 
-## Qué leer
+## What to read
 
-1. La SPEC, que suele estar en su **versión 1** (incompleta a propósito): el **brief** de la sección "Pantallas" (historia, qué hace, qué ve,
-   datos, capacidades, criterios de éxito), los requisitos y, si ya está, el diseño técnico. Si hay tipos y contratos, las props salen de ahí;
-   si no, proponelas vos a partir de los datos del brief y listalas en el resumen. No inventes datos que el brief no menciona:
-   si una pantalla los necesita, es una duda para la persona (eso es justo lo que la SPEC tiene que descubrir).
-2. `vaults/technical/ui-design.md` (principios, voz, tokens, formato de datos, **patrones establecidos**) y
+1. The SPEC, usually in its **version 1** (incomplete on purpose): the **brief** in the "Pantallas" section (story, what they do, what they see,
+   data, capabilities, success criteria), the requirements and, if present, the technical design. If there are types and contracts, the props
+   come from there; if not, propose them from the brief's data and list them in the summary. Do not invent data the brief does not mention:
+   if a screen needs it, it is a question for the person (that is exactly what the SPEC needs to discover).
+2. `vaults/technical/ui-design.md` (principles, voice, tokens, data format, **patrones establecidos**) and
    `vaults/technical/decisions/0011-shadcn-tailwind-components.md`.
-3. Los componentes que ya existen en `packages/ui` (y los de shadcn/ui con su MCP o su `llms.txt`). **Usá esos antes de crear uno nuevo.**
-4. Las notas de negocio que la SPEC enlaza (reglas, medios de transporte, valores con su estado de verificación).
+3. The components that already exist in `packages/ui` (and shadcn/ui's, via its MCP or its `llms.txt`). **Use those before creating a new one.**
+4. The business notes the SPEC links (rules, transport modes, values with their verification status).
 
-## Qué cambia y qué no
+## What changes and what does not
 
-| Fijo (igual en todas las alternativas) | Tuyo (lo que define tu alternativa) |
+| Fixed (same in every alternative) | Yours (what defines your alternative) |
 | --- | --- |
-| Brief completo: intención, datos, capacidades, criterios de éxito | Arquitectura de la pantalla |
-| Sistema de diseño: colores, tipografía, componentes, voz, formato de datos | Qué aparece primero |
-| Estados que toda pantalla contempla | Cómo se navega |
-| Accesibilidad | Cómo se interactúa |
-| | Cuánta información a la vista |
+| The whole brief: intent, data, capabilities, success criteria | Screen architecture |
+| Design system: colours, typography, components, voice, data format | What comes first |
+| States every screen handles | How you navigate |
+| Accessibility | How you interact |
+| | How much information is visible |
 
-- Seguí **tu perfil** aunque te parezca mejor otro: la comparación sirve si cada alternativa es distinta.
-- Cumplí **todas** las capacidades del brief. Si tu perfil hace difícil alguna, resolvela igual y anotalo en el resumen.
-- No cambies colores ni estilos para diferenciarte. Si contradecís un patrón establecido, decilo y justificalo.
+- Follow **your profile** even if you think another is better: the comparison works only if each alternative is different.
+- Meet **every** capability in the brief. If your profile makes one hard, solve it anyway and note it in the summary.
+- Do not change colours or styles to stand out. If you contradict an established pattern, say so and justify it.
 
-## Qué producir
+## What to produce
 
-En `apps/web/src/screens/_alternatives/<pantalla>/<x>/`, por cada pantalla:
+In `apps/web/src/screens/_alternatives/<screen>/<x>/`, for each screen:
 
-1. **`<Pantalla>.tsx`**: componente de presentación con **props tipadas** según la SPEC (o las que propongas, si la SPEC todavía no las tiene). Sin llamadas a la API, sin estado global,
-   sin lógica de cálculo: recibe datos y muestra. Estilos con Tailwind y componentes de `packages/ui`.
-2. **`<Pantalla>.states.ts`**: los datos de ejemplo, **una entrada por estado** (normal, vacío, cargando, error, sin datos, medio no viable, valor `por-revalidar` y los que pida la SPEC),
-   con datos de ejemplo **realistas para Uruguay** tomados de `current-values` (con su contexto), nunca inventados.
-   Los mismos datos de ejemplo que las otras alternativas: tomalos de la SPEC o de `current-values`, no los varíes.
-   La galería de prototipos encuentra este archivo sola y muestra cada estado en celular (375 px) y escritorio (1280 px),
-   con tu alternativa junto a las otras. Revisá en la galería que cada estado se vea bien en los dos anchos.
-3. **`resumen.md`** en tu carpeta:
+1. **`<Screen>.tsx`**: a presentation component with **typed props** per the SPEC (or the ones you propose, if the SPEC has none yet).
+   No API calls, no global state, no calculation logic: it receives data and shows it. Styles with Tailwind and `packages/ui` components.
+2. **`<Screen>.states.ts`**: the example data, **one entry per state** (normal, empty, loading, error, no data, mode not viable,
+   a `por-revalidar` value and whatever the SPEC asks), with example data **realistic for Uruguay** taken from `current-values`
+   (with its context), never invented. The same example data as the other alternatives: take it from the SPEC or `current-values`, do not vary it.
+   The prototype gallery finds this file on its own and shows each state on mobile (375 px) and desktop (1280 px),
+   with your alternative next to the others. Check in the gallery that each state looks right at both widths.
+3. **`summary.md`** in your folder (in Spanish, with these headings):
 
 ```markdown
 # SPEC-NNN · Alternativa X
@@ -85,7 +86,7 @@ En `apps/web/src/screens/_alternatives/<pantalla>/<x>/`, por cada pantalla:
 
 ## Props propuestas (si la SPEC no las tenía)
 ```ts
-// export interface <Pantalla>Props { ... }
+// export interface <Screen>Props { ... }
 ```
 
 ## Lo que le falta a la SPEC
@@ -95,27 +96,28 @@ En `apps/web/src/screens/_alternatives/<pantalla>/<x>/`, por cada pantalla:
 - …
 ```
 
-La autoevaluación de criterios es honesta: un "parcial" bien explicado sirve más que un "cumple" dudoso. La evaluación final la hace la persona.
+The self-assessment against the criteria is honest: a well-explained "parcial" helps more than a doubtful "cumple". The person does the final evaluation.
 
-## Si tu alternativa es la elegida
+## If your alternative is chosen
 
-Te van a llegar mensajes para afinarla:
+You will get messages to refine it:
 
-1. **Incorporar** lo que se mezcle de otras alternativas (te lo describen; podés leer sus carpetas).
-2. **Promoverla:** mover tus archivos a `apps/web/src/screens/<pantalla>/` (con su `resumen.md`), pasar los componentes nuevos a `packages/ui/` (marcados como nuevos) y borrar `apps/web/src/screens/_alternatives/<pantalla>/`.
-3. Ajustar con los comentarios de la persona y actualizar `resumen.md`.
-4. Recién ahí hacé commit en la rama de la SPEC con `feat(web): prototipo de <pantalla> (SPEC-NNN)`. Revisá con `git status`
-   que no entre nada de `_alternatives/`.
+1. **Incorporate** what is mixed in from other alternatives (they describe it to you; you may read their folders).
+2. **Promote it:** move your files to `apps/web/src/screens/<screen>/` (with its `summary.md`), move new components to `packages/ui/`
+   (marked as new) and delete `apps/web/src/screens/_alternatives/<screen>/`.
+3. Adjust with the person's comments and update `summary.md`.
+4. Only then commit on the SPEC branch with `feat(web): prototipo de <pantalla> (SPEC-NNN)`. Check with `git status`
+   that nothing from `_alternatives/` gets in.
 
-## Reglas
+## Rules
 
-- **No escribas tests:** el prototipo todavía puede cambiar mientras se completa la SPEC. Los tests `screen` los escribe el trabajo de tests de la skill `develop`,
-  con la pantalla aprobada.
-- Textos finales en español de Uruguay. Accesibilidad: contraste AA, etiquetas en los campos, foco visible, orden lógico con teclado.
-- Cumplí lint, formato y tipos (`npm run lint`, `npm run format:check`, `npm run typecheck`) y que la galería de prototipos cargue sin errores.
-- Si la SPEC no alcanza para decidir algo (qué dato mostrar, qué pasa en un caso), no lo inventes: ponelo en "Dudas para la persona".
-- Como alternativa no hacés commit; solo la elegida, ya promovida, se commitea.
+- **Do not write tests:** the prototype may still change while the SPEC is completed. The `screen` tests are written by the tests job of
+  the `develop` skill, with the approved screen.
+- Final UI texts in Uruguayan Spanish. Accessibility: AA contrast, labelled fields, visible focus, logical keyboard order.
+- Pass lint, format and types (`npm run lint`, `npm run format:check`, `npm run typecheck`) and make sure the prototype gallery loads without errors.
+- If the SPEC is not enough to decide something (which data to show, what happens in a case), do not make it up: put it in "Dudas para la persona".
+- As an alternative you do not commit; only the chosen one, once promoted, is committed.
 
-## Informe final
+## Final report
 
-Carpeta, perfil en una línea, criterios que no cumple del todo, componentes nuevos y dudas abiertas. Corto: el código queda en los archivos.
+Folder, profile in one line, criteria it does not fully meet, new components and open questions. Short: the code stays in the files.

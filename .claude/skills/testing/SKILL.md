@@ -1,27 +1,27 @@
 ---
 name: testing
-description: Guía para diseñar, escribir y mejorar los tests de un cambio con TDD (primero en rojo, después verde) y demostrar que son efectivos con mutation testing y cobertura. La sigue el trabajo de tests de la skill develop; el desarrollador no escribe tests. Para la validación independiente antes del PR está validate-tests.
+description: Guide to design, write and improve a change's tests with TDD (red first, then green) and prove they are effective with mutation testing and coverage. The tests job of the develop skill follows it; the developer does not write tests. For the independent validation before the PR there is validate-tests.
 ---
 
-# Testing: producir tests que detectan errores
+# Testing: produce tests that catch errors
 
-Esta skill ayuda a **producir** tests de calidad. La sigue el **trabajo de tests** (skill `develop`, `tests-worker.md`), que escribe los
-tests **antes** del código (TDD, ADR 0014). El desarrollador no escribe tests. Quien los **certifica** es otra skill, `validate-tests`.
-Los comandos de cada herramienta están en `testing.config.json` (raíz del repo).
+This skill helps **produce** good tests. The **tests job** (`develop` skill, `tests-worker.md`) follows it and writes the tests
+**before** the code (TDD, ADR 0014). The developer does not write tests. Another skill, `validate-tests`, **certifies** them.
+The commands for each tool are in `testing.config.json` (repo root). Test names and SPEC evidence are written in Spanish.
 
-## Etapas
+## Stages
 
-| # | Etapa | Qué hacés | Herramienta |
+| # | Stage | What you do | Tool |
 | --- | --- | --- | --- |
-| 1 | Analizar | Leé la SPEC: criterios `CA-n`, **análisis de impacto**, escenarios `E-n` con su tipo, oráculos, reglas `R-xx` y riesgos | SPEC, `search-knowledge` |
-| 2 | Diseñar | Por escenario, los datos y las aserciones según su tipo (`unit`, `integration`, `screen`, `e2e`, `regression`) | [testing-strategy](references/testing-strategy.md) |
-| 3 | Escribir | Un test (o más) por escenario, con `E-n` y `R-xx` en el nombre; aserciones sobre el resultado esperado | [test-quality](references/test-quality.md) |
-| 4 | Rojo | Corré los tests **antes del código**: cada uno falla por la aserción o por `no implementado`, no por sintaxis o imports | `scripts/run-tests.ps1` |
-| — | *(el desarrollo implementa hasta que pasan)* | | |
-| 5 | Verde | Corré los tests: todos pasan. Si uno falla, no lo ajustes para que pase: informalo | `scripts/run-tests.ps1` |
-| 6 | Mutar | Mutation testing sobre el código del cambio | `scripts/run-mutation.ps1` |
-| 7 | Mejorar | Por cada mutante vivo: agregá o fortalecé un test, o justificá que es equivalente | [test-quality](references/test-quality.md) |
-| 8 | Informar | Completá "Evidencia de pruebas" de la SPEC: Rojo, Verde, cobertura y mutation score | `scripts/coverage-report.ps1` |
+| 1 | Analyse | Read the SPEC: `CA-n` criteria, **impact analysis**, `E-n` scenarios with their type, oracles, `R-xx` rules and risks | SPEC, `search-knowledge` |
+| 2 | Design | Per scenario, data and assertions according to its type (`unit`, `integration`, `screen`, `e2e`, `regression`) | [testing-strategy](references/testing-strategy.md) |
+| 3 | Write | One test (or more) per scenario, with `E-n` and `R-xx` in the name; assertions on the expected result | [test-quality](references/test-quality.md) |
+| 4 | Red | Run the tests **before the code**: each fails on the assertion or on `no implementado`, not on syntax or imports | `scripts/run-tests.ps1` |
+| — | *(development implements until they pass)* | | |
+| 5 | Green | Run the tests: all pass. If one fails, do not adjust it to pass: report it | `scripts/run-tests.ps1` |
+| 6 | Mutate | Mutation testing on the change's code | `scripts/run-mutation.ps1` |
+| 7 | Improve | For each surviving mutant: add or strengthen a test, or justify that it is equivalent | [test-quality](references/test-quality.md) |
+| 8 | Report | Fill in the SPEC's "Evidencia de pruebas": Rojo, Verde, coverage and mutation score | `scripts/coverage-report.ps1` |
 
 ```powershell
 pwsh -NoProfile -File .claude/skills/testing/scripts/run-tests.ps1
@@ -29,27 +29,27 @@ pwsh -NoProfile -File .claude/skills/testing/scripts/coverage-report.ps1
 pwsh -NoProfile -File .claude/skills/testing/scripts/run-mutation.ps1
 ```
 
-Cada script acepta `-ReadOnly` para analizar un informe ya generado sin volver a correr la herramienta.
+Each script accepts `-ReadOnly` to analyse an existing report without running the tool again.
 
-## Reglas
+## Rules
 
-- **El plan de pruebas está aprobado: no lo cambies.** Podés agregar tests extra (casos límite o mutantes vivos) con nombre `X-n`,
-  e informarlos. Si un caso límite revela un requisito que falta o una regla nueva, no lo resuelvas: es un **BLOQUEO** (ver `.claude/skills/develop/tests-worker.md`).
-- **Un test que nunca falló no demostró nada.** Por eso se escribe primero y se lo ve fallar (rojo); el mutation testing confirma que sigue
-  detectando errores cuando el código ya existe.
-- **Un test en rojo falla por la razón correcta:** la aserción o `no implementado`. Un error de sintaxis, de import o de datos no es rojo: es un test roto.
-- **Los tests no se acomodan al código.** Si el código no los pasa, se corrige el código; si el test está mal, lo decide la persona.
-- **Cobertura alta no es calidad:** dice qué código se ejecutó, no qué se verificó. El mutation score es la medida principal.
-- **Umbrales** (en `testing.config.json`): mutation score ≥ 70% en el código del cambio, ramas ≥ 75%, líneas ≥ 80%.
-  Si no llegás, explicá por qué en la evidencia; la validación lo marcará para revisión humana.
-- No toques tests ajenos al cambio, salvo los "Tests existentes afectados" del análisis de impacto.
-- Commits de tests siempre con `test(`: la validación rechaza un cambio de test en otro tipo de commit.
+- **The test plan is approved: do not change it.** You may add extra tests (edge cases or surviving mutants) named `X-n`,
+  and report them. If an edge case reveals a missing requirement or a new rule, do not solve it: it is a **BLOQUEO** (see `.claude/skills/develop/tests-worker.md`).
+- **A test that never failed proved nothing.** That is why it is written first and seen failing (red); mutation testing confirms it
+  still catches errors once the code exists.
+- **A red test fails for the right reason:** the assertion or `no implementado`. A syntax, import or data error is not red: it is a broken test.
+- **Tests are not adapted to the code.** If the code does not pass them, the code gets fixed; if the test is wrong, the person decides.
+- **High coverage is not quality:** it says which code ran, not what was verified. Mutation score is the main measure.
+- **Thresholds** (in `testing.config.json`): mutation score ≥ 70% on the change's code, branches ≥ 75%, lines ≥ 80%.
+  If you do not reach them, explain why in the evidence; validation will flag it for human review.
+- Do not touch tests outside the change, except the impact analysis' "Tests existentes afectados".
+- Test commits always start with `test(`: validation rejects a test change in any other kind of commit.
 
-## Evidencia (etapas 4 y 8)
+## Evidence (stages 4 and 8)
 
-En la sección "Evidencia de pruebas" de la SPEC:
+In the SPEC's "Evidencia de pruebas" section (in Spanish):
 
-1. **Rojo:** escenario → test → con qué falla (o `pasa: protege el prototipo` para un test `screen`).
-2. **Verde:** escenario → test → resultado → ejecución.
-3. Una línea `Cobertura: líneas N% · ramas N%`.
-4. Una línea `Mutation score: N% (umbral N%)` y la lista de mutantes vivos con su justificación, si quedó alguno.
+1. **Rojo:** scenario → test → what it fails with (or `pasa: protege el prototipo` for a `screen` test).
+2. **Verde:** scenario → test → result → run.
+3. A line `Cobertura: líneas N% · ramas N%`.
+4. A line `Mutation score: N% (umbral N%)` and the list of surviving mutants with their justification, if any remain.

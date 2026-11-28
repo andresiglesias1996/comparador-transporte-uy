@@ -3,7 +3,7 @@ titulo: Convenciones
 tipo: regla
 area: proyecto
 tags: [technical, regla]
-actualizado: 2026-11-27
+actualizado: 2026-11-28
 responsable: Andrés
 relacionados:
   - "[[architecture]]"
@@ -16,6 +16,9 @@ relacionados:
 ## Base de conocimiento
 
 - Un tema por archivo, nombre **en inglés**, en minúsculas con guiones (`calculation-rules.md`). Vale también para carpetas, skills, scripts y comandos; el contenido de las notas va en español.
+- **Las skills se escriben en inglés** (`.claude/skills/**`: `SKILL.md`, instrucciones de los trabajos y referencias). Lo que producen para personas
+  (SPEC, comentarios, informes, notas, textos de la web) va en español de Uruguay, y los nombres de secciones y estados de la plantilla
+  de SPEC quedan en español porque los validadores los buscan tal cual.
 - Siempre con el encabezado de `_templates/note.md` (cada vault tiene la suya).
 - Enlaces dentro de la misma vault: `[[nota]]`. Hacia la otra vault: `[nota (vault)](obsidian://open?vault=VAULT&file=RUTA)`.
 - Los nombres de nota son únicos en todo el repo, para que los enlaces no sean ambiguos.

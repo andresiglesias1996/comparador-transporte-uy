@@ -1,112 +1,114 @@
 ---
 name: design-screens
-description: Diseña las pantallas de una SPEC que toca la interfaz. Primero acuerda con la persona un brief (historia de usuario, qué hace, qué ve, datos, capacidades y criterios de éxito); después lanza en segundo plano 2 o 3 prototipos React en paralelo, cada uno con una forma distinta de hacer la tarea (arquitectura, jerarquía, navegación, interacción, densidad), los compara contra los criterios, registra la elegida y lleva a la SPEC lo que la persona descubre al verlas. Usala dentro de specify, a partir de la versión 1 de la SPEC, cuando un cambio tenga pantallas.
+description: Designs the screens of a SPEC that touches the UI. First agrees a brief with the person (user story, what they do, what they see, data, capabilities and success criteria); then launches 2 or 3 React prototypes in parallel in the background, each with a different way of doing the task (architecture, hierarchy, navigation, interaction, density), compares them against the criteria, records the chosen one and brings back to the SPEC what the person discovers by seeing them. Use it inside specify, from SPEC version 1, when a change has screens.
 ---
 
-# Diseñar pantallas
+# Design screens
 
-La usás en tu sesión principal, **dentro de `specify`** (paso 9), para toda SPEC que cree o cambie pantallas (ADR 0012 de la vault técnica).
-Parte de la **versión 1 de la SPEC**, la que escribiste con la persona: no hace falta que esté completa. Ver las pantallas es la forma
-más rápida de encontrar lo que le falta, y eso vuelve a la SPEC antes de aprobarla.
-El armado de cada prototipo corre en **segundo plano**, con su propio contexto, y sigue [worker.md](worker.md).
-A tu sesión vuelven solo los resúmenes y las rutas; no edites prototipos vos, así el contexto de la sesión no se llena de código.
+Use it in your main session, **inside `specify`** (step 9), for every SPEC that creates or changes screens (ADR 0012 in the technical vault).
+It starts from **SPEC version 1**, the one you wrote with the person: it does not need to be complete. Seeing the screens is the fastest
+way to find what it is missing, and that goes back to the SPEC before approval.
+Each prototype is built **in the background**, with its own context, following [worker.md](worker.md).
+Only summaries and paths come back to your session; do not edit prototypes yourself, so the session context does not fill with code.
+Talk to the person in Uruguayan Spanish; what goes into the SPEC is written in Spanish, using the template's section names.
 
-La idea: **no se elige un diseño, se comparan formas de hacer la tarea.** Las alternativas difieren en cómo la persona logra su objetivo,
-nunca en colores ni estilo (eso lo fija el sistema de diseño, nota `ui-design`). Para que sean comparables, el brief es igual para todas.
+The idea: **you do not pick a design, you compare ways of doing the task.** Alternatives differ in how the person reaches their goal,
+never in colours or style (the design system, note `ui-design`, fixes that). To keep them comparable, the brief is the same for all.
 
-## 1. Preparar
+## 1. Prepare
 
-1. Leé la versión 1 de la SPEC (requisitos, `CA-n` y el brief, si ya está) y la nota `ui-design` (principios, tokens y **patrones establecidos**).
-   El diseño técnico todavía puede faltar: en ese caso cada alternativa propone las props de sus pantallas a partir de los datos del brief,
-   y después entran en "Interfaces y tipos".
-2. Requisito: tienen que existir el esqueleto del monorepo y el sistema de diseño (`packages/ui` con shadcn/ui y la galería de prototipos, backlog issue 8).
-   Si no existen, avisale a la persona: primero va esa SPEC.
+1. Read SPEC version 1 (requirements, `CA-n` and the brief, if it is there) and the `ui-design` note (principles, tokens and **patrones establecidos**).
+   The technical design may still be missing: in that case each alternative proposes its screens' props from the brief's data,
+   and they go into "Interfaces y tipos" later.
+2. Prerequisite: the monorepo skeleton and the design system must exist (`packages/ui` with shadcn/ui and the prototype gallery, backlog issue 8).
+   If they do not, tell the person: that SPEC comes first.
 
-## 2. Acordar el brief con la persona
+## 2. Agree the brief with the person
 
-Conversando, completá o revisá la subsección **"Brief"** de "Pantallas" en la SPEC (puede venir ya de la versión 1).
-Es lo que **no cambia** entre alternativas:
+Talking it through, fill in or review the **"Brief"** subsection of "Pantallas" in the SPEC (it may already come from version 1).
+It is what **does not change** between alternatives:
 
-| Campo | Pregunta |
+| Field (in the SPEC) | Question |
 | --- | --- |
-| Historia de usuario | Como … quiero … para … |
-| Qué hace la persona | Las acciones, en orden, para lograr su objetivo |
-| Qué tiene que ver | La información que necesita para decidir |
-| Datos disponibles | Qué datos existen de verdad (tipos de la SPEC, `current-values` con su estado) |
-| Capacidades requeridas | Lo que la pantalla tiene que permitir sí o sí (ej. editar un supuesto, comparar dos medios) |
-| Criterios de éxito | `CE-n` observables (ej. "en 375 px ve la recomendación sin desplazarse") |
+| Historia de usuario | As … I want … so that … |
+| Qué hace la persona | The actions, in order, to reach their goal |
+| Qué tiene que ver | The information they need to decide |
+| Datos disponibles | Which data really exists (SPEC types, `current-values` with its status) |
+| Capacidades requeridas | What the screen must allow no matter what (e.g. edit an assumption, compare two modes) |
+| Criterios de éxito | Observable `CE-n` (e.g. "en 375 px ve la recomendación sin desplazarse") |
 
-No sigas hasta que la persona esté de acuerdo con el brief.
+Do not go on until the person agrees with the brief.
 
-## 3. Definir las alternativas
+## 3. Define the alternatives
 
-Proponé **2 o 3 perfiles** que difieran claramente en las 5 dimensiones:
+Propose **2 or 3 profiles** that clearly differ in the 5 dimensions:
 
-| Dimensión | Opciones de ejemplo |
+| Dimension | Example options |
 | --- | --- |
-| Arquitectura | Tabla, tarjetas, bandeja, panel dividido, tablero, asistente paso a paso |
-| Jerarquía | Qué aparece primero (la recomendación, el costo, el tiempo, el mapa) |
-| Navegación | Filtros, pestañas, panel lateral, navegación contextual |
-| Interacción | Selección, búsqueda, agrupación, exploración, edición en el lugar |
-| Densidad | Compacta (todo a la vista) o progresiva (se abre a demanda) |
+| Architecture | Table, cards, inbox, split panel, dashboard, step-by-step wizard |
+| Hierarchy | What comes first (the recommendation, the cost, the time, the map) |
+| Navigation | Filters, tabs, side panel, contextual navigation |
+| Interaction | Selection, search, grouping, exploration, in-place editing |
+| Density | Compact (everything visible) or progressive (opens on demand) |
 
-Reglas:
+Rules:
 
-- Partí de los **patrones establecidos** de `ui-design`. Una alternativa que los contradiga lo dice y lo justifica.
-- Cada perfil cumple **todo** el brief: ninguna alternativa puede ganar por quitar una capacidad.
-- Mostrale los perfiles a la persona en una tabla y ajustalos con ella antes de generar nada.
+- Start from the `ui-design` **patrones establecidos**. An alternative that contradicts them says so and justifies it.
+- Every profile meets **the whole** brief: no alternative may win by dropping a capability.
+- Show the profiles to the person in a table and adjust them with them before generating anything.
 
-## 4. Lanzar los prototipos en paralelo
+## 4. Launch the prototypes in parallel
 
-Las alternativas son **diseños de prueba: nunca se commitean**. Viven en `apps/web/src/screens/_alternatives/`, que está en `.gitignore`;
-al repo solo entra la elegida.
+Alternatives are **test designs: they are never committed**. They live in `apps/web/src/screens/_alternatives/`, which is in `.gitignore`;
+only the chosen one enters the repo.
 
-Trabajá en la rama de la SPEC (`spec/SPEC-NNN-<slug>`, la que creó `specify`). En **un solo mensaje**, una llamada al tool Agent por alternativa, con
-`subagent_type: "general-purpose"`, `model: "sonnet"` y `run_in_background: true`, **sin** `isolation: "worktree"`: escriben en esta
-misma copia, cada una en su carpeta (`apps/web/src/screens/_alternatives/<pantalla>/<x>/`), así no chocan y la galería de prototipos las muestra juntas.
-Prompt: "Leé `.claude/skills/design-screens/worker.md` y seguilo para la SPEC-NNN (`specs/active/...`), alternativa X", más el perfil
-de esa alternativa (las 5 dimensiones) y cualquier indicación de la persona.
+Work on the SPEC branch (`spec/SPEC-NNN-<slug>`, the one `specify` created). In **a single message**, one Agent tool call per alternative, with
+`subagent_type: "general-purpose"`, `model: "sonnet"` and `run_in_background: true`, **without** `isolation: "worktree"`: they write in this
+same folder, each in its own directory (`apps/web/src/screens/_alternatives/<screen>/<x>/`), so they do not collide and the prototype gallery shows them together.
+Prompt: "Leé `.claude/skills/design-screens/worker.md` y seguilo para la SPEC-NNN (`specs/active/...`), alternativa X", plus that
+alternative's profile (the 5 dimensions) and any instruction from the person.
 
-## 5. Comparar con la persona
+## 5. Compare with the person
 
-Cuando terminen todos:
+When all of them finish:
 
-1. Leé cada `resumen.md`.
-2. **Mostrale las alternativas lado a lado en la galería de prototipos** (`npm run dev` y la ruta `/galeria`, en el navegador integrado), en celular (375 px) y escritorio (1280 px).
-   Si la persona quiere guardar algo de las descartadas, que sea una captura en la conversación, no archivos en el repo.
-3. Completá con la persona la tabla de **evaluación contra los criterios de éxito** (cumple / parcial / no, con el motivo).
-   Se compara contra el brief, no contra gustos.
-4. La persona elige una, o una mezcla ("la estructura de A con la densidad de C").
-5. **Anotá lo que la persona descubre al verlas:** un dato que falta, un estado o caso que nadie pensó, un requisito o criterio nuevo,
-   algo que sobra, una duda que los trabajos dejaron en "Dudas para la persona". Cada hallazgo se decide con ella y vuelve a la SPEC
-   (requisitos, fuera de alcance, `CA-n`, brief) y a la lista "Cambios a la SPEC al ver las pantallas" de "Elegida".
-   - Si cambia el brief (capacidades o criterios de éxito), la evaluación ya no vale: si solo afecta a la elegida, se ajusta en el paso 6;
-     si cambia la forma de hacer la tarea, volvé al paso 3 con alternativas nuevas.
-   - Si falta un dato del mundo real, se investiga con `research`; nunca se completa de memoria.
+1. Read each `summary.md`.
+2. **Show the alternatives side by side in the prototype gallery** (`npm run dev` and the `/galeria` route, in the built-in browser), on mobile (375 px) and desktop (1280 px).
+   If the person wants to keep something from the discarded ones, it is a screenshot in the conversation, not files in the repo.
+3. With the person, fill in the **evaluation against the success criteria** table (cumple / parcial / no, with the reason).
+   Compare against the brief, not against taste.
+4. The person picks one, or a mix ("the structure of A with the density of C").
+5. **Record what the person discovers by seeing them:** missing data, a state or case nobody thought of, a new requirement or criterion,
+   something extra, a question the jobs left in "Dudas para la persona". Each finding is decided with them and goes back to the SPEC
+   (requirements, out of scope, `CA-n`, brief) and to the "Cambios a la SPEC al ver las pantallas" list in "Elegida".
+   - If the brief changes (capabilities or success criteria), the evaluation no longer holds: if it only affects the chosen one, adjust it in step 6;
+     if the way of doing the task changes, go back to step 3 with new alternatives.
+   - If real-world data is missing, research it with `research`; never fill it from memory.
 
-## 6. Afinar la elegida
+## 6. Refine the chosen one
 
-1. Pedile al trabajo de la alternativa elegida, con `SendMessage` (conserva su contexto), que incorpore lo que se mezcla de las otras
-   y la **promueva**: pasa a `apps/web/src/screens/<pantalla>/` (es lo único que se commitea) y se borra
-   `apps/web/src/screens/_alternatives/<pantalla>/`.
-2. Juntá los comentarios de la persona y los hallazgos que cambiaron la SPEC, y pasáselos al mismo trabajo hasta que esté conforme.
-   Cada vuelta puede destapar algo nuevo: vuelve a la SPEC igual que en el paso 5.
-3. Los otros trabajos ya no se usan; sus archivos se borran con la promoción y nunca llegan al repo.
+1. Ask the chosen alternative's job, with `SendMessage` (it keeps its context), to incorporate what is mixed in from the others
+   and **promote** it: it moves to `apps/web/src/screens/<screen>/` (the only thing committed) and
+   `apps/web/src/screens/_alternatives/<screen>/` is deleted.
+2. Gather the person's comments and the findings that changed the SPEC, and pass them to the same job until they are happy.
+   Each round may uncover something new: it goes back to the SPEC just like in step 5.
+3. The other jobs are no longer used; their files are deleted with the promotion and never reach the repo.
 
-## 7. Llevarlo a la SPEC y al sistema de diseño
+## 7. Bring it to the SPEC and the design system
 
-En la sección **"Pantallas"** de la SPEC:
+In the SPEC's **"Pantallas"** section:
 
-- **Alternativas:** tabla con las 5 dimensiones de cada una y la evaluación contra los `CE-n`. Es el único registro de las descartadas.
-- **Elegida:** cuál, por qué, qué patrones pasan al sistema de diseño (o "Ninguno") y los cambios que se hicieron a la SPEC al ver las pantallas.
-- **Interfaces y tipos** (en "Diseño"): las props de cada pantalla elegida, para que el desarrollo las conecte sin decidir nada.
-- **Pantallas de la alternativa elegida:** carpeta, estados (uno por entrada de `<Screen>.states.ts`) y componentes de cada pantalla.
-- **Textos clave** (botones, mensajes, avisos).
-- En el plan de pruebas, un escenario `E-n` **por cada estado** (tipo `screen`: el trabajo de tests de la skill `develop` lo escribe antes del código, con esa entrada de `<Screen>.states.ts`; en el diseño no se escriben tests),
-  uno de accesibilidad y uno por cada criterio de éxito que se pueda automatizar.
+- **Alternativas:** table with the 5 dimensions of each one and the evaluation against the `CE-n`. It is the only record of the discarded ones.
+- **Elegida:** which one, why, which patterns go into the design system (or "Ninguno") and the changes made to the SPEC by seeing the screens.
+- **Interfaces y tipos** (in "Diseño"): the props of each chosen screen, so development connects them without deciding anything.
+- **Pantallas de la alternativa elegida:** folder, states (one per entry of `<Screen>.states.ts`) and components of each screen.
+- **Textos clave** (buttons, messages, warnings).
+- In the test plan, one `E-n` scenario **per state** (type `screen`: the tests job of the `develop` skill writes it before the code, with that
+  `<Screen>.states.ts` entry; no tests are written during design), one for accessibility and one per automatable success criterion.
 
-Los patrones nuevos se agregan a "Patrones establecidos" de `ui-design` **cuando la pantalla esté implementada** (la wiki describe el sistema
-real); hasta entonces quedan en la SPEC y los pasa la documentación al mergear.
+New patterns are added to "Patrones establecidos" in `ui-design` **once the screen is implemented** (the wiki describes the real
+system); until then they stay in the SPEC and the documentation phase moves them on merge.
 
-Con esto, `specify` sigue en su paso 10 (completar diseño técnico y plan de pruebas). Las pantallas se aprueban junto con la SPEC. Después, el desarrollo conecta el prototipo elegido con los datos reales sin cambiar su
-estructura, estados ni textos: si algo no se puede, es un BLOQUEO.
+With this, `specify` goes on to its step 10 (complete technical design and test plan). The screens are approved together with the SPEC.
+Afterwards, development connects the chosen prototype to the real data without changing its structure, states or texts: if something
+cannot be done, it is a BLOQUEO.
