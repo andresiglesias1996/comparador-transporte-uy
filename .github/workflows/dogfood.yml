@@ -5,7 +5,7 @@
 # Dos jobs: "explorar" corre Haiku (claude -p) con un token que solo lee y no se guarda en la copia del repo; "publicar" no lee la web:
 # toma el informe y comenta o crea issues con publish.ps1. En los PR, la configuración de Claude se toma de la rama base y se saltean los forks.
 # No es un check obligatorio: el dogfooder se equivoca seguido y nunca bloquea un PR.
-# Requiere: secreto ANTHROPIC_API_KEY; variable PROD_URL (URL de producción); opcional DOGFOOD_ASSIGNEE.
+# Requiere: secreto CLAUDE_CODE_OAUTH_TOKEN (suscripción) o ANTHROPIC_API_KEY; variable PROD_URL (URL de producción); opcional DOGFOOD_ASSIGNEE.
 # Pendiente (T15): fijar la versión de @playwright/cli en testing.config.json y commitear su skill (.claude/skills/playwright-cli).
 
 name: dogfood
@@ -132,6 +132,7 @@ jobs:
         if: steps.cfg.outputs.correr == 'true'
         uses: ./.github/actions/claude-run
         with:
+          claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
           version: ${{ vars.CLAUDE_CODE_VERSION || 'latest' }}
           model: claude-haiku-5-5
@@ -154,6 +155,7 @@ jobs:
         if: steps.graves.outputs.n > 0
         uses: ./.github/actions/claude-run
         with:
+          claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
           version: ${{ vars.CLAUDE_CODE_VERSION || 'latest' }}
           model: claude-haiku-5-5

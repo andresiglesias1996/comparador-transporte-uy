@@ -7,7 +7,7 @@
 # El paso siguiente hace el push y abre el PR con el secreto DOCS_PR_TOKEN: un PR abierto con GITHUB_TOKEN no dispararía el CI y
 # quedaría sin los checks obligatorios. DOCS_PR_TOKEN es un token de grano fino (o de una GitHub App propia) con permiso sobre este repo:
 # Contents y Pull requests de lectura y escritura, Issues de escritura.
-# Requiere: secretos ANTHROPIC_API_KEY y DOCS_PR_TOKEN. Opcional: variable CLAUDE_CODE_VERSION (T17).
+# Requiere: secretos CLAUDE_CODE_OAUTH_TOKEN (suscripción) o ANTHROPIC_API_KEY, y DOCS_PR_TOKEN. Opcional: variable CLAUDE_CODE_VERSION (T17).
 
 name: document
 
@@ -58,6 +58,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # para que Claude lea el PR con gh (solo lectura)
         with:
+          claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
           version: ${{ vars.CLAUDE_CODE_VERSION || 'latest' }}
           max-turns: '120'

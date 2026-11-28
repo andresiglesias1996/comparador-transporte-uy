@@ -3,7 +3,7 @@ titulo: "ADR 0016: Dogfooder con IA: un usuario nuevo prueba la web"
 tipo: decision
 area: proyecto
 tags: [technical, decision]
-actualizado: 2026-11-27
+actualizado: 2026-11-28
 responsable: Andrés
 relacionados:
   - "[[2026-11-27-ai-dogfooder-synthesis]]"
@@ -54,5 +54,6 @@ no repite sus corridas y puede recibir instrucciones escondidas en la página.
 ## Consecuencias
 
 - Cada corrida cuesta centavos de dólar con Haiku 5.5 (estimación con supuestos; hay que medirla) más minutos de runner.
-- Hace falta la variable `PROD_URL` (y opcional `DOGFOOD_ASSIGNEE`) y el secreto `ANTHROPIC_API_KEY` en GitHub.
+- Hace falta la variable `PROD_URL` (y opcional `DOGFOOD_ASSIGNEE`) y, para Claude, el secreto `CLAUDE_CODE_OAUTH_TOKEN` (suscripción)
+  o `ANTHROPIC_API_KEY` en GitHub. Con la suscripción, las corridas diarias gastan el cupo del plan.
 - Hay que fijar la versión de `@playwright/cli` y commitear su skill (pendiente T15 de [[technical-pending]]).

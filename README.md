@@ -20,7 +20,9 @@ Cada cambio sigue el flujo **issue → SPEC → desarrollo → wiki** (ver `vaul
 ## Primera vez en GitHub
 
 1. Subir el repo y crear en Settings → Secrets and variables → Actions:
-   - secreto `ANTHROPIC_API_KEY` (lo usan `review`, `dogfood` y `document`, que corren `claude -p`);
+   - para Claude (`review`, `dogfood` y `document` corren `claude -p`), uno de los dos:
+     - `CLAUDE_CODE_OAUTH_TOKEN`: token de tu suscripción Pro o Max, generado con `claude setup-token`. Gasta el cupo del plan;
+     - `ANTHROPIC_API_KEY`: clave de la API (console.anthropic.com), que se paga aparte según el uso. Si están los dos, se usa el token;
    - secreto `DOCS_PR_TOKEN`: token de grano fino solo para este repo, con Contents y Pull requests de lectura y escritura e Issues de escritura.
      Con él `document` abre el PR de documentación, y ese PR dispara el CI (con el token por defecto no lo haría);
    - variable `PROD_URL` para el dogfooder (y opcionales `DOGFOOD_ASSIGNEE` y `CLAUDE_CODE_VERSION`).

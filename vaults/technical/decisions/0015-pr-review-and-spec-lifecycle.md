@@ -3,7 +3,7 @@ titulo: "ADR 0015: Revisión de cada PR con Claude y SPEC viva solo durante su P
 tipo: decision
 area: proyecto
 tags: [technical, decision]
-actualizado: 2026-11-27
+actualizado: 2026-11-28
 responsable: Andrés
 relacionados:
   - "[[0007-spec-wiki-agents-flow]]"
@@ -55,5 +55,6 @@ escrito hasta cuándo se puede editar una SPEC: si se sigue tocando después del
 
 ## Consecuencias
 
-- Cada PR consume una llamada a la API de Anthropic por push (secreto `ANTHROPIC_API_KEY`).
+- Cada push a un PR corre Claude una vez: con el token de una suscripción Pro o Max (`CLAUDE_CODE_OAUTH_TOKEN`, gasta el cupo del plan) o
+  con la clave de la API (`ANTHROPIC_API_KEY`, se paga según el uso). Si están los dos, `claude-run` usa el token.
 - Un cambio posterior a algo ya archivado se hace con una SPEC nueva que referencia a la anterior.

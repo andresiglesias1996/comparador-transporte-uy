@@ -4,7 +4,7 @@
 #              La configuración de Claude (.claude/, AGENTS.md) se toma de la rama base, para que el PR no cambie las reglas de su revisión.
 #   publicar → publica ese archivo como un único comentario en el PR (se actualiza en cada push). No lee el código del PR.
 # Solo PR del mismo repo: los de forks no reciben secretos y se saltean. No es un check obligatorio: no bloquea el merge.
-# Requiere el secreto ANTHROPIC_API_KEY. Opcional: variable CLAUDE_CODE_VERSION (versión fija de Claude Code, T17).
+# Requiere el secreto CLAUDE_CODE_OAUTH_TOKEN (suscripción, claude setup-token) o ANTHROPIC_API_KEY. Opcional: variable CLAUDE_CODE_VERSION (versión fija de Claude Code, T17).
 
 name: review
 
@@ -72,6 +72,7 @@ jobs:
       - name: Analizar con Claude Code
         uses: ./.github/actions/claude-run
         with:
+          claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
           version: ${{ vars.CLAUDE_CODE_VERSION || 'latest' }}
           max-turns: '40'

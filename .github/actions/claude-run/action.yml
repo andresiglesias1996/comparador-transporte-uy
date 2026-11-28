@@ -1,6 +1,8 @@
 # Corre Claude Code sin interfaz (claude -p) dentro de un job (ADR 0015). La usan review, dogfood y document.
 # Claude solo tiene las herramientas de allowed-tools y los permisos del token del job; no recibe ningún token de GitHub
 # salvo que el workflow se lo pase como GH_TOKEN. Deja en el resumen de la corrida los turnos y el costo.
+# Autenticación: el token de una suscripción Pro o Max (claude setup-token → secreto CLAUDE_CODE_OAUTH_TOKEN) o, si no hay,
+# la clave de la API (secreto ANTHROPIC_API_KEY). Con el token, las corridas gastan el cupo del plan y no se informa costo en USD.
 
 name: claude-run
 description: Instala Claude Code y corre claude -p con modelo, herramientas y turnos acotados
@@ -20,9 +22,14 @@ inputs:
     description: Tope de turnos
     required: false
     default: '40'
+  claude-code-oauth-token:
+    description: Token de una suscripción Pro o Max (claude setup-token). Si está, se usa en lugar de la clave de la API
+    required: false
+    default: ''
   anthropic-api-key:
-    description: Clave de la API de Anthropic
-    required: true
+    description: Clave de la API de Anthropic (se usa si no hay token de suscripción)
+    required: false
+    default: ''
   version:
     description: Versión de @anthropic-ai/claude-code (fijarla, T17)
     required: false
@@ -40,12 +47,22 @@ runs:
     - name: Correr claude -p
       shell: bash
       env:
-        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        OAUTH: ${{ inputs.claude-code-oauth-token }}
+        API_KEY: ${{ inputs.anthropic-api-key }}
         PROMPT: ${{ inputs.prompt }}
         TOOLS: ${{ inputs.allowed-tools }}
         MODEL: ${{ inputs.model }}
         TURNS: ${{ inputs.max-turns }}
       run: |
+        # Con la clave de la API presente, Claude Code la usa antes que el token: se exporta solo una de las dos.
+        if [ -n "$OAUTH" ]; then
+          export CLAUDE_CODE_OAUTH_TOKEN="$OAUTH"; echo "Autenticación: suscripción (CLAUDE_CODE_OAUTH_TOKEN)"
+        elif [ -n "$API_KEY" ]; then
+          export ANTHROPIC_API_KEY="$API_KEY"; echo "Autenticación: clave de la API (ANTHROPIC_API_KEY)"
+        else
+          echo "::error::Falta el secreto CLAUDE_CODE_OAUTH_TOKEN (suscripción) o ANTHROPIC_API_KEY (API)."; exit 1
+        fi
+        unset OAUTH API_KEY
         args=(-p "$PROMPT" --allowedTools "$TOOLS" --max-turns "$TURNS" --output-format json)
         if [ -n "$MODEL" ]; then args+=(--model "$MODEL"); fi
         salida="$RUNNER_TEMP/claude-run.json"
