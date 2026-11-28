@@ -70,4 +70,8 @@ runs:
         claude "${args[@]}" > "$salida" || estado=$?
         jq -r '"Claude: \(.subtype // "?") · turnos \(.num_turns // "?") · costo USD \(.total_cost_usd // "?")"' "$salida" \
           | tee -a "$GITHUB_STEP_SUMMARY" || true
+        # Si falló, muestra el mensaje de Claude (por ejemplo, un token inválido); no contiene secretos.
+        if [ "$estado" -ne 0 ] || [ "$(jq -r '.is_error // false' "$salida" 2>/dev/null)" = "true" ]; then
+          echo "::error::Claude: $(jq -r '.result // "sin mensaje"' "$salida" 2>/dev/null | head -c 500 | tr '\n' ' ')"
+        fi
         exit "$estado"
