@@ -1,0 +1,213 @@
+# Dogfooding: un usuario nuevo (Claude Haiku + Playwright CLI) prueba la web y reporta (skill dogfood, ADR 0016).
+#   PR          → web levantada dentro del runner → un comentario en el PR (se actualiza en cada push).
+#   Producción  → todos los días, después de cada deploy a producción y a mano → los critical/high que confirma una segunda
+#                 corrida son issues con priority:high asignados a DOGFOOD_ASSIGNEE (o al dueño del repo); el resto, un issue de resumen.
+# Dos jobs: "explorar" corre Haiku (claude -p) con un token que solo lee y no se guarda en la copia del repo; "publicar" no lee la web:
+# toma el informe y comenta o crea issues con publish.ps1. En los PR, la configuración de Claude se toma de la rama base y se saltean los forks.
+# No es un check obligatorio: el dogfooder se equivoca seguido y nunca bloquea un PR.
+# Requiere: secreto ANTHROPIC_API_KEY; variable PROD_URL (URL de producción); opcional DOGFOOD_ASSIGNEE.
+# Pendiente (T15): fijar la versión de @playwright/cli en testing.config.json y commitear su skill (.claude/skills/playwright-cli).
+
+name: dogfood
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  deployment_status:
+  schedule:
+    - cron: '0 12 * * *'   # todos los días, 09:00 de Uruguay
+  workflow_dispatch:
+    inputs:
+      url:
+        description: URL a probar (vacío = PROD_URL)
+        required: false
+      mode:
+        description: prod crea issues; report solo deja el resumen de la corrida
+        type: choice
+        options: [report, prod]
+        default: report
+      intent:
+        description: 'Intención del usuario (opcional), ej. "quiero saber si me conviene la bici eléctrica para ir a la facultad"'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dogfood-${{ github.event.pull_request.number || github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  explorar:
+    name: Dogfooding (Haiku)
+    # PR: sin borradores ni Dependabot. Deploy: solo producción exitosa.
+    if: >
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.user.login != 'dependabot[bot]') ||
+      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'Production') ||
+      github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read          # solo lectura: Haiku no puede comentar ni crear issues
+    outputs:
+      correr: ${{ steps.cfg.outputs.correr }}
+      modo: ${{ steps.cfg.outputs.modo }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Configuración de Claude desde la rama base (modo PR)
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          path: .base-config
+          sparse-checkout: |
+            .claude
+            AGENTS.md
+          persist-credentials: false
+
+      - name: Usar la configuración de la base (modo PR)
+        if: github.event_name == 'pull_request'
+        run: rm -rf .claude && cp -r .base-config/.claude .claude && cp .base-config/AGENTS.md AGENTS.md && rm -rf .base-config
+
+      - name: Modo, URL e intención
+        id: cfg
+        shell: bash
+        env:
+          EVENTO: ${{ github.event_name }}
+          URL_MANUAL: ${{ inputs.url }}
+          MODO_MANUAL: ${{ inputs.mode }}
+          INTENCION: ${{ inputs.intent }}
+          PROD_URL: ${{ vars.PROD_URL }}
+        run: |
+          case "$EVENTO" in
+            pull_request) modo=pr; url=$(jq -r '.dogfood.url' testing.config.json) ;;
+            workflow_dispatch) modo=$MODO_MANUAL; url=${URL_MANUAL:-$PROD_URL} ;;
+            *) modo=prod; url=$PROD_URL ;;
+          esac
+          correr=true
+          if [ "$modo" = pr ] && [ ! -d apps/web ]; then echo "Todavía no hay web (apps/web): nada que probar."; correr=false; fi
+          if [ -z "$url" ]; then echo "Falta la URL (variable PROD_URL o la entrada url)."; correr=false; fi
+          {
+            echo "modo=$modo"; echo "url=$url"; echo "correr=$correr"
+            echo "intencion<<FIN"; printf '%s\n' "${INTENCION:-ninguna}"; echo "FIN"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.cfg.outputs.correr == 'true'
+        with:
+          node-version: 22
+          cache: ${{ steps.cfg.outputs.modo == 'pr' && 'npm' || '' }}
+
+      - name: Levantar la web (modo PR)
+        if: steps.cfg.outputs.correr == 'true' && steps.cfg.outputs.modo == 'pr'
+        shell: bash
+        env:
+          URL: ${{ steps.cfg.outputs.url }}
+        run: |
+          npm ci
+          npm run build
+          servidor=$(jq -r '.dogfood.servidor' testing.config.json)
+          nohup bash -c "$servidor" > servidor.log 2>&1 &
+          for _ in $(seq 1 60); do curl -sf "$URL" > /dev/null && exit 0; sleep 2; done
+          echo "La web no respondió en $URL"; cat servidor.log; exit 1
+
+      - name: Instalar Playwright CLI y su skill
+        if: steps.cfg.outputs.correr == 'true'
+        shell: bash
+        run: |
+          version=$(jq -r '.dogfood.playwright_cli' testing.config.json)
+          npm install -g "@playwright/cli@$version"
+          playwright-cli install-browser
+          [ -f .claude/skills/playwright-cli/SKILL.md ] || playwright-cli install --skills
+          mkdir -p dogfood-output
+
+      - name: Usuario nuevo (Haiku)
+        if: steps.cfg.outputs.correr == 'true'
+        uses: ./.github/actions/claude-run
+        with:
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          version: ${{ vars.CLAUDE_CODE_VERSION || 'latest' }}
+          model: claude-haiku-5-5
+          max-turns: '80'
+          allowed-tools: Read,Write,Bash(playwright-cli:*)
+          prompt: |
+            Leé .claude/skills/dogfood/worker.md y seguilo.
+            Modo: ${{ steps.cfg.outputs.modo }}. URL: ${{ steps.cfg.outputs.url }}. Informe: dogfood-report.json.
+            Intención: ${{ steps.cfg.outputs.intencion }}
+
+      - name: ¿Hay hallazgos graves para confirmar?
+        id: graves
+        if: steps.cfg.outputs.correr == 'true' && steps.cfg.outputs.modo == 'prod'
+        shell: bash
+        run: |
+          n=$(jq '[.findings[] | select(.severity == "critical" or .severity == "high")] | length' dogfood-report.json)
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+
+      - name: Segunda corrida que confirma (Haiku)
+        if: steps.graves.outputs.n > 0
+        uses: ./.github/actions/claude-run
+        with:
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          version: ${{ vars.CLAUDE_CODE_VERSION || 'latest' }}
+          model: claude-haiku-5-5
+          max-turns: '40'
+          allowed-tools: Read,Write,Bash(playwright-cli:*)
+          prompt: |
+            Leé .claude/skills/dogfood/worker.md y seguilo en modo confirm.
+            URL: ${{ steps.cfg.outputs.url }}. Informe anterior: dogfood-report.json. Escribí la confirmación en dogfood-confirm.json.
+
+      - name: Guardar informe y capturas
+        if: always() && steps.cfg.outputs.correr == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dogfood
+          path: |
+            dogfood-report.json
+            dogfood-confirm.json
+            dogfood-output/
+          if-no-files-found: ignore
+
+  publicar:
+    name: Publicar el dogfooding
+    needs: explorar
+    if: needs.explorar.outputs.correr == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 · solo para tener publish.ps1
+        with:
+          sparse-checkout: .claude/skills/dogfood
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: dogfood
+
+      - name: Publicar
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          MODO: ${{ needs.explorar.outputs.modo }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          ASIGNADO: ${{ vars.DOGFOOD_ASSIGNEE || github.repository_owner }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          $p = './.claude/skills/dogfood/publish.ps1'
+          if (-not (Test-Path dogfood-report.json)) { throw 'El dogfooder no escribió dogfood-report.json' }
+          & $p -Mode summary -Report dogfood-report.json -RunUrl $env:RUN_URL | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          switch ($env:MODO) {
+            'pr'   { & $p -Mode pr -Report dogfood-report.json -Pr $env:PR_NUMBER -RunUrl $env:RUN_URL }
+            'prod' { & $p -Mode prod -Report dogfood-report.json -Confirm dogfood-confirm.json -Assignee $env:ASIGNADO -RunUrl $env:RUN_URL }
+            default { 'Modo report: solo el resumen de la corrida.' }
+          }

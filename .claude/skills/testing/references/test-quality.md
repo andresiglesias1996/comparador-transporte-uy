@@ -12,7 +12,7 @@ Un test bueno **falla cuando el código está mal**. Todo lo de abajo apunta a e
 | `toBeTruthy()` sobre un booleano esperado | `toBe(false)` | `toBeTruthy` acepta muchos valores |
 | Sin aserción, solo snapshot enorme | Aserción sobre los campos que importan | Un snapshot se actualiza sin pensar |
 
-El valor esperado sale del **oráculo** del plan (cálculo a mano con la regla, valor de `valores-actuales` con su fuente, golden set), no del código.
+El valor esperado sale del **oráculo** del plan (cálculo a mano con la regla, valor de `current-values` con su fuente, golden set), no del código.
 
 ## Mocks
 

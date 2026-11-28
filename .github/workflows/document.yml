@@ -1,0 +1,113 @@
+# Fase 3 del flujo issue → SPEC → desarrollo → wiki.
+# Al mergear un PR de código en develop, Claude Code corre la skill "document-changes":
+# actualiza las vaults con lo que realmente se construyó, archiva la SPEC y abre un PR de documentación
+# (rama docs/..., etiqueta "documentation", hacia develop). Al mergearlo, el job close-issues cierra el issue (git flow: ADR 0013).
+#
+# Claude (claude -p) trabaja con un token que solo lee: commitea en una rama docs/... y deja en .docs-out/ los datos del PR.
+# El paso siguiente hace el push y abre el PR con el secreto DOCS_PR_TOKEN: un PR abierto con GITHUB_TOKEN no dispararía el CI y
+# quedaría sin los checks obligatorios. DOCS_PR_TOKEN es un token de grano fino (o de una GitHub App propia) con permiso sobre este repo:
+# Contents y Pull requests de lectura y escritura, Issues de escritura.
+# Requiere: secretos ANTHROPIC_API_KEY y DOCS_PR_TOKEN. Opcional: variable CLAUDE_CODE_VERSION (T17).
+
+name: document
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: document
+  cancel-in-progress: false
+
+jobs:
+  document:
+    # Solo PRs mergeados que cambian algo para documentar. Se excluyen los de documentación (evita un bucle),
+    # la vuelta de una versión a develop (release/* o main) y Dependabot.
+    if: >
+      github.event.pull_request.merged == true &&
+      !startsWith(github.event.pull_request.head.ref, 'docs/') &&
+      !startsWith(github.event.pull_request.head.ref, 'release/') &&
+      !startsWith(github.event.pull_request.head.ref, 'dependabot/') &&
+      github.event.pull_request.head.ref != 'main' &&
+      !contains(github.event.pull_request.labels.*.name, 'documentation')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read          # Claude solo lee: el push y el PR los hace el paso siguiente con DOCS_PR_TOKEN
+      pull-requests: read
+      issues: read
+    steps:
+      - name: Checkout de develop con historial completo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: develop
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Identidad de git para los commits de Claude
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Documentar con Claude Code
+        uses: ./.github/actions/claude-run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # para que Claude lea el PR con gh (solo lectura)
+        with:
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          version: ${{ vars.CLAUDE_CODE_VERSION || 'latest' }}
+          max-turns: '120'
+          allowed-tools: Read,Write,Edit,Glob,Grep,Bash(git:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(pwsh:*)
+          prompt: |
+            Se mergeó el PR #${{ github.event.pull_request.number }} en develop.
+            Leé AGENTS.md y seguí la skill document-changes para ese PR, en modo Action:
+            actualizá las vaults con lo que realmente se implementó, cerrá y archivá la SPEC si la hay,
+            commiteá en una rama docs/... y dejá en .docs-out/ los archivos publish.json, pr.md y trazabilidad.md.
+            No hagas push ni abras el PR. No toques código, tests ni datos.
+
+      - name: Push y PR de documentación (DOCS_PR_TOKEN)
+        env:
+          APP_TOKEN: ${{ secrets.DOCS_PR_TOKEN }}
+          GH_TOKEN: ${{ secrets.DOCS_PR_TOKEN }}
+        run: |
+          if [ ! -f .docs-out/publish.json ]; then echo "Claude no dejó nada para publicar (sin cambios en la wiki)."; exit 0; fi
+          if [ -z "$APP_TOKEN" ]; then echo "::error::Falta el secreto DOCS_PR_TOKEN."; exit 1; fi
+          rama=$(jq -r '.branch' .docs-out/publish.json)
+          titulo=$(jq -r '.title' .docs-out/publish.json)
+          issue=$(jq -r '.issue // empty' .docs-out/publish.json)
+          case "$rama" in docs/*) ;; *) echo "::error::La rama '$rama' no empieza con docs/"; exit 1 ;; esac
+          git push "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "${rama}:refs/heads/${rama}"
+          url=$(gh pr create --base develop --head "$rama" --title "$titulo" --body-file .docs-out/pr.md --label documentation)
+          echo "PR de documentación: $url"
+          if [ -n "$issue" ] && [ -f .docs-out/trazabilidad.md ]; then
+            sed "s|{{PR_DOCS}}|#${url##*/}|g" .docs-out/trazabilidad.md > /tmp/trazabilidad.md
+            gh issue comment "$issue" --body-file /tmp/trazabilidad.md
+          fi
+
+  close-issues:
+    # Git flow: main es la rama principal, así que GitHub no cierra solo los issues de un PR mergeado en develop.
+    # Al mergear el PR de documentación, se cierran los issues que nombra con "Closes #N" (ADR 0013).
+    if: >
+      github.event.pull_request.merged == true &&
+      (startsWith(github.event.pull_request.head.ref, 'docs/') ||
+       contains(github.event.pull_request.labels.*.name, 'documentation'))
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Cerrar los issues del PR de documentación
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          issues=$(printf '%s' "$PR_BODY" | grep -oiE '(close[sd]?|fix(e[sd])?|resolve[sd]?) #[0-9]+' | grep -oE '[0-9]+' | sort -u || true)
+          if [ -z "$issues" ]; then echo "El PR no nombra issues con Closes #N."; exit 0; fi
+          for n in $issues; do
+            gh issue close "$n" --comment "Cerrado al mergear el PR de documentación #$PR_NUMBER en develop."
+          done

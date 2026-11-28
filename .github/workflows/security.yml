@@ -1,0 +1,79 @@
+# Controles de seguridad obligatorios en cada PR (ver vaults/technical/decisions/0008-mandatory-pr-checks.md).
+# Los nombres de los jobs son los "required status checks" de la protección de main y develop (lista en el ADR 0008):
+# si cambiás un nombre, actualizá también la regla de protección en GitHub y el ADR.
+#
+# Las actions de terceros están fijadas por SHA (Dependabot las actualiza); ver "Permisos de los workflows" en el ADR 0008.
+
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+  schedule:
+    - cron: '0 6 * * 1'   # lunes 06:00 UTC: re-escanear aunque no haya cambios (aparecen vulnerabilidades nuevas)
+
+permissions:
+  contents: read
+
+jobs:
+  secretos:
+    name: Secretos (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0          # todo el historial: un secreto borrado en un commit posterior sigue expuesto
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Solo si el repo pertenece a una organización: GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  workflows:
+    name: Workflows (actionlint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      # Valida sintaxis de los workflows, expresiones ${{ }}, entradas de las actions y los scripts de run: (con shellcheck).
+      # Imagen oficial con versión fija; actualizarla con el resto de las dependencias.
+      - name: actionlint
+        run: docker run --rm -v "${{ github.workspace }}:/repo" --workdir /repo rhysd/actionlint:1.7.7 -color
+
+  dependencias:
+    name: Dependencias (SCA)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      # Bloquea el PR si agrega o actualiza una dependencia con vulnerabilidades conocidas o una licencia no permitida.
+      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
+        with:
+          fail-on-severity: moderate
+          comment-summary-in-pr: on-failure
+
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    # Un solo job con nombre fijo: con "matrix" el check se llamaría "CodeQL (actions)" y no coincidiría con la protección de main y develop.
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+        with:
+          # "actions" analiza los workflows. Agregar ",javascript-typescript" cuando existan apps/ y packages/ (SPEC del esqueleto del monorepo).
+          languages: actions
+          queries: security-and-quality
+      - uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3

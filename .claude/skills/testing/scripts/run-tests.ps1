@@ -1,19 +1,19 @@
 <#
 .SYNOPSIS
   Corre los tests (comando de testing.config.json) y resume el informe JUnit por escenario E-n.
-  run-tests.ps1 [-SoloLeer] [-Raiz <repo>]
-  -SoloLeer: no ejecuta, solo lee el informe existente.
+  run-tests.ps1 [-ReadOnly] [-Root <repo>]
+  -ReadOnly: no ejecuta, solo lee el informe existente.
   Exit 1 si algún test falla o no hay informe.
 #>
-param([switch]$SoloLeer, [string]$Raiz)
+param([switch]$ReadOnly, [string]$Root)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-. (Join-Path $PSScriptRoot 'comun.ps1')
-$Raiz = Get-Raiz $Raiz
-$cfg = Get-Config $Raiz
+. (Join-Path $PSScriptRoot 'common.ps1')
+$Root = Get-Root $Root
+$cfg = Get-Config $Root
 
-if (-not $SoloLeer) { "Ejecutando: $($cfg.tests.comando)"; Invoke-Comando $Raiz $cfg.tests.comando }
-$xmlRuta = Join-Path $Raiz $cfg.tests.junit
+if (-not $ReadOnly) { "Ejecutando: $($cfg.tests.comando)"; Invoke-ToolCommand $Root $cfg.tests.comando }
+$xmlRuta = Join-Path $Root $cfg.tests.junit
 if (-not (Test-Path $xmlRuta)) { "No se generó el informe JUnit: $($cfg.tests.junit)"; exit 1 }
 
 [xml]$x = Get-Content $xmlRuta -Raw

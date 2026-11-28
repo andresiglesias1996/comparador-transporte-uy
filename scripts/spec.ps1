@@ -2,22 +2,22 @@
 .SYNOPSIS
   Ciclo de vida de las SPEC (specs/active y specs/archive).
 
-  nueva <slug> -Issue <n>          Crea specs/active/SPEC-NNN-<slug>.md desde la plantilla
-  listar                           Lista las SPEC con estado, issue y PR
-  estado <SPEC-NNN> <estado>       Cambia el estado (valida la transición)
-         [-Por <persona>]          Obligatorio para pasar a "aprobada"
+  new <slug> -Issue <n>            Crea specs/active/SPEC-NNN-<slug>.md desde la plantilla
+  list                             Lista las SPEC con estado, issue y PR
+  status <SPEC-NNN> <estado>       Cambia el estado (valida la transición)
+         [-By <persona>]           Obligatorio para pasar a "aprobada"
          [-PR <url o #n>]          Obligatorio para pasar a "implementada"
-  validar [SPEC-NNN]               Revisa estructura, criterios y enlaces a las vaults (exit 1 si hay errores)
-  archivar <SPEC-NNN>              Mueve una SPEC "implementada" a specs/archive y la marca "archivada"
+  validate [SPEC-NNN]              Revisa estructura, criterios, enlaces a las vaults y, si está implementada, evidencia y validación de tests (exit 1 si hay errores)
+  archive <SPEC-NNN>               Mueve una SPEC "implementada" a specs/archive y la marca "archivada"
 
-  Regla: solo una persona aprueba una SPEC. Un agente nunca ejecuta "estado ... aprobada".
+  Regla: solo una persona aprueba una SPEC. Un agente nunca ejecuta "status ... aprobada".
 #>
 param(
-  [Parameter(Position = 0)][string]$Comando = 'ayuda',
+  [Parameter(Position = 0)][string]$Comando = 'help',
   [Parameter(Position = 1)][string]$Arg1,
   [Parameter(Position = 2)][string]$Arg2,
   [string]$Issue,
-  [string]$Por,
+  [string]$By,
   [string]$PR
 )
 $ErrorActionPreference = 'Stop'
@@ -25,10 +25,11 @@ $ErrorActionPreference = 'Stop'
 $Raiz = Resolve-Path (Join-Path $PSScriptRoot '..')
 $Activas = Join-Path $Raiz 'specs/active'
 $Archivo = Join-Path $Raiz 'specs/archive'
-$Plantilla = Join-Path $Raiz 'specs/_plantilla.md'
+$Plantilla = Join-Path $Raiz 'specs/_template.md'
 $Vaults = Join-Path $Raiz 'vaults'
 New-Item -ItemType Directory -Force $Activas, $Archivo | Out-Null
 
+$TiposTest = 'unit', 'integration', 'screen', 'e2e', 'regression'
 $Estados = 'borrador', 'en-revision', 'aprobada', 'en-desarrollo', 'implementada', 'archivada'
 $Transiciones = @{
   'borrador'      = @('en-revision')
@@ -50,6 +51,83 @@ function Get-Filas([string]$texto) {
   $filas | Select-Object -Skip 1 | ForEach-Object { , @(($_.Trim().Trim('|') -split '\|') | ForEach-Object { $_.Trim() }) }
 }
 
+# Diseño técnico: decisiones de código tomadas, para que el desarrollador solo implemente
+function Get-ErroresDiseno($s) {
+  $d = Get-Seccion $s 'Diseño'
+  foreach ($sub in 'Archivos', 'Interfaces y tipos', 'Flujo de datos', 'Errores y casos borde', 'Dependencias', 'Decisiones de implementación', 'Orden de implementación') {
+    if ($d -notmatch "(?m)^### $([regex]::Escape($sub))\s*$") { "falta '### $sub' en Diseño" }
+  }
+  $arch = [regex]::Match($d, '(?s)### Archivos\s*(.*?)(\r?\n### |\z)').Groups[1].Value
+  $filas = @(Get-Filas $arch | Where-Object { $_[0] -match '^(crear|modificar|borrar)$' -and $_[1] -match '(apps|packages|scripts|\.github)/' -and $_[1] -notmatch '\.\.\.' -and $_[2] })
+  if (-not $filas.Count) { 'Diseño: la tabla de Archivos no tiene filas concretas (acción, ruta real y responsabilidad)' }
+  $tipos = [regex]::Match($d, '(?s)### Interfaces y tipos\s*(.*?)(\r?\n### |\z)').Groups[1].Value
+  $codigo = [regex]::Match($tipos, '(?s)```ts\s*(.*?)```').Groups[1].Value
+  if (-not ($codigo -split '\r?\n' | Where-Object { $_.Trim() -and $_ -notmatch '^\s*//' })) { 'Diseño: Interfaces y tipos no tiene firmas en un bloque ```ts' }
+  $orden = [regex]::Match($d, '(?s)### Orden de implementación\s*(.*?)(\r?\n### |\z)').Groups[1].Value
+  if ($orden -match 'Primer paso, que deja algo verificable' -or $orden -notmatch '(?m)^\d+\.\s+\S') { 'Diseño: falta el orden de implementación' }
+  $dep = [regex]::Match($d, '(?s)### Dependencias\s*(.*?)(\r?\n### |\z)').Groups[1].Value
+  if ($dep -match 'Dependencias nuevas \(paquete') { 'Diseño: completar Dependencias (o "Ninguna")' }
+}
+
+function Get-Subseccion([string]$texto, [string]$nombre) {
+  [regex]::Match($texto, "(?s)### $([regex]::Escape($nombre))\s*(.*?)(\r?\n### |\z)").Groups[1].Value
+}
+
+# Pantallas: obligatorias si el diseño toca apps/web (ADR 0011 y 0012). Brief fijo, al menos 2 alternativas comparadas contra
+# los criterios de éxito, una elegida con su motivo, su prototipo con sus estados (states.ts) y cada estado con su escenario de prueba.
+function Get-ErroresPantallas($s) {
+  $tocaWeb = (Get-Seccion $s 'Diseño') -match '\|\s*(crear|modificar|borrar)\s*\|\s*`?apps/web/'
+  $p = Get-Seccion $s 'Pantallas'
+  if (-not $tocaWeb) { return }
+  if ($s.Texto -notmatch '(?m)^## Pantallas\s*$' -or $p -match '^\s*No aplica') { 'el cambio toca apps/web: completar "Pantallas" (skill design-screens)'; return }
+
+  # Brief: lo que no cambia entre alternativas
+  $brief = Get-Subseccion $p 'Brief'
+  foreach ($campo in 'Historia de usuario', 'Qué hace la persona', 'Qué tiene que ver', 'Datos disponibles', 'Capacidades requeridas') {
+    $m = [regex]::Match($brief, "\*\*$([regex]::Escape($campo)):\*\*[ \t]*(.*)")
+    if (-not $m.Success -or $m.Groups[1].Value.Trim() -match '^(…|\.\.\.)?$' -or $m.Groups[1].Value -match 'Como … quiero') { "Pantallas: completar '$campo' en el Brief" }
+  }
+  $criterios = @([regex]::Matches($brief, '(?m)^\s*-\s*(CE-\d+):\s*(.+)$') | Where-Object { $_.Groups[2].Value.Trim() -notmatch '^(…|\.\.\.)$' } | ForEach-Object { $_.Groups[1].Value })
+  if (-not $criterios.Count) { 'Pantallas: el Brief no tiene criterios de éxito (- CE-1: …)' }
+
+  # Alternativas: al menos 2, con las 5 dimensiones
+  $alt = Get-Subseccion $p 'Alternativas'
+  $tablaAlt = ($alt -split '(?m)^Evaluación')[0]
+  $alternativas = @(Get-Filas $tablaAlt | Where-Object { $_[0] -and @($_[1..5] | Where-Object { $_ }).Count -eq 5 })
+  if ($alternativas.Count -lt 2) { 'Pantallas: hacen falta al menos 2 alternativas con arquitectura, jerarquía, navegación, interacción y densidad' }
+  $evaluacion = @(Get-Filas (($alt -split '(?m)^Evaluación')[1]))
+  foreach ($ce in $criterios) {
+    $fila = $evaluacion | Where-Object { $_[0] -eq $ce } | Select-Object -First 1
+    if (-not $fila -or @($fila[1..($fila.Count - 1)] | Where-Object { $_ }).Count -lt $alternativas.Count) {
+      "Pantallas: falta evaluar $ce en todas las alternativas"
+    }
+  }
+
+  # Elegida, con su motivo
+  $eleg = Get-Subseccion $p 'Elegida'
+  foreach ($campo in 'Alternativa', 'Por qué') {
+    $m = [regex]::Match($eleg, "\*\*$([regex]::Escape($campo)):\*\*[ \t]*(.*)")
+    if (-not $m.Success -or $m.Groups[1].Value.Trim() -match '^(…|\.\.\.)?$') { "Pantallas: completar '$campo' en Elegida" }
+  }
+
+  # Pantallas de la alternativa elegida: prototipo promovido con sus estados
+  $filas = @(Get-Filas (Get-Subseccion $p 'Pantallas de la alternativa elegida') | Where-Object { $_[0] -and $_[1] -and $_[2] })
+  if (-not $filas.Count) { 'Pantallas: la tabla de la alternativa elegida no tiene pantallas con prototipo y estados' }
+  foreach ($f in $filas) {
+    $ruta = $f[1].Trim('`')
+    if ($ruta -match '_alternatives') { "Pantallas: '$($f[0])' apunta a una carpeta de alternativa; hay que promover la elegida" }
+    if (-not (Get-ChildItem (Join-Path $Raiz $ruta) -Filter *.states.ts -ErrorAction SilentlyContinue)) {
+      "Pantallas: '$($f[0])' no tiene prototipo con sus estados (*.states.ts) en $ruta"
+    }
+  }
+  $plan = (Get-Seccion $s 'Plan de pruebas')
+  foreach ($f in $filas) {
+    foreach ($estado in ($f[2] -split '[,·;]' | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
+      if ($plan -notmatch [regex]::Escape($estado)) { "Pantallas: el estado '$estado' de '$($f[0])' no tiene escenario en el plan de pruebas" }
+    }
+  }
+}
+
 # Plan de pruebas: escenarios completos y todo criterio CA-n cubierto
 function Get-ErroresPlan($s) {
   $crit = @([regex]::Matches((Get-Seccion $s 'Criterios de aceptación'), 'CA-\d+') | ForEach-Object Value | Select-Object -Unique)
@@ -57,15 +135,22 @@ function Get-ErroresPlan($s) {
   if (-not $filas.Count) { 'el plan de pruebas no tiene escenarios (E-n)'; return }
   foreach ($f in $filas) {
     if (-not $f[1] -or -not $f[4] -or $f[2] -match '·') { "escenario $($f[0]) incompleto (escenario, tipo y resultado esperado)" }
+    elseif ($f[2].Trim('`') -notin $TiposTest) { "escenario $($f[0]) con tipo '$($f[2])' (debe ser $($TiposTest -join ', '))" }
   }
   $cubiertos = ($filas | ForEach-Object { $_[5] }) -join ' '
   foreach ($c in $crit) { if ($cubiertos -notmatch "\b$c\b") { "el criterio $c no tiene escenario en el plan de pruebas" } }
+  # Análisis de impacto: cada parte dice qué cambia y qué tests necesita, o "No aplica"
+  $impacto = @(Get-Filas (Get-Subseccion (Get-Seccion $s 'Plan de pruebas') 'Análisis de impacto') | Where-Object { $_[0] })
+  if (-not $impacto.Count) { 'falta el análisis de impacto en el plan de pruebas' }
+  foreach ($f in $impacto) {
+    if (-not $f[1] -and -not $f[3]) { "análisis de impacto: completar '$($f[0])' (o 'No aplica')" }
+  }
 }
 
-# Validación independiente (skill validar-tests): informe aprobado, o requiere-revision aceptado por una persona
+# Validación independiente (skill validate-tests): informe aprobado, o requiere-revision aceptado por una persona
 function Get-ErrorValidacion($s) {
-  $ruta = Join-Path $Raiz "specs/validaciones/$($s.Id).md"
-  if (-not (Test-Path $ruta)) { return "falta la validación de tests (skill validar-tests → specs/validaciones/$($s.Id).md)" }
+  $ruta = Join-Path $Raiz "specs/validations/$($s.Id).md"
+  if (-not (Test-Path $ruta)) { return "falta la validación de tests (skill validate-tests → specs/validations/$($s.Id).md)" }
   $t = [IO.File]::ReadAllText($ruta)
   $ver = [regex]::Match($t, '(?m)^Veredicto:\s*(\S+)').Groups[1].Value
   $por = [regex]::Match($t, '(?m)^Revisado por:[ \t]*(\S.*)$').Groups[1].Value.Trim()
@@ -75,12 +160,18 @@ function Get-ErrorValidacion($s) {
   "la validación de tests está '$ver'"
 }
 
-# Evidencia: cada escenario del plan probado (pasa o no aplica con motivo) y con ejecución registrada
+# Evidencia (TDD, ADR 0014): cada escenario tiene su test en rojo antes de implementar (o un test screen que protege el prototipo)
+# y en verde después (pasa o no aplica con motivo), con ejecución registrada
 function Get-ErroresEvidencia($s) {
   $plan = @(Get-Filas (Get-Seccion $s 'Plan de pruebas') | Where-Object { $_[0] -match '^E-\d+$' } | ForEach-Object { $_[0] })
+  $seccion = Get-Seccion $s 'Evidencia de pruebas'
+  $rojo = @{}
+  foreach ($f in Get-Filas (Get-Subseccion $seccion 'Rojo (antes de implementar)')) { if ($f[0]) { $rojo[$f[0]] = $f } }
   $ev = @{}
-  foreach ($f in Get-Filas (Get-Seccion $s 'Evidencia de pruebas')) { if ($f[0]) { $ev[$f[0]] = $f } }
+  foreach ($f in Get-Filas (Get-Subseccion $seccion 'Verde (después de implementar)')) { if ($f[0]) { $ev[$f[0]] = $f } }
   foreach ($e in $plan) {
+    $r = $rojo[$e]
+    if (-not $r -or -not $r[1] -or -not $r[2]) { "$e sin test en rojo antes de implementar (Evidencia → Rojo)" }
     $f = $ev[$e]
     if (-not $f) { "sin evidencia para $e"; continue }
     if ($f[2] -notmatch '^(?i)(pasa|no aplica:\s*\S.*)$') { "$e con resultado '$($f[2])' (debe ser 'pasa' o 'no aplica: motivo')" }
@@ -115,7 +206,7 @@ function Get-Specs {
 
 function Find-Spec([string]$id) {
   $s = Get-Specs | Where-Object { $_.Id -eq $id }
-  if (-not $s) { throw "No existe $id. Probá: spec.ps1 listar" }
+  if (-not $s) { throw "No existe $id. Probá: spec.ps1 list" }
   $s
 }
 
@@ -135,7 +226,13 @@ function Test-Spec($s) {
     $err += 'no hay criterios de aceptación concretos (formato: - [ ] CA-1: ...)'
   }
   $err += @(Get-ErroresPlan $s)
-  if ($s.Estado -in 'implementada', 'archivada') { $err += @(Get-ErroresEvidencia $s) }
+  $err += @(Get-ErroresDiseno $s)
+  $err += @(Get-ErroresPantallas $s)
+  if ($s.Estado -in 'implementada', 'archivada') {
+    $err += @(Get-ErroresEvidencia $s)
+    $val = Get-ErrorValidacion $s
+    if ($val) { $err += $val }
+  }
   foreach ($m in [regex]::Matches($s.Texto, '`(vaults/[^`]+\.md)`')) {
     if (-not (Test-Path (Join-Path $Raiz $m.Groups[1].Value))) { $err += "nota inexistente: $($m.Groups[1].Value)" }
   }
@@ -145,8 +242,8 @@ function Test-Spec($s) {
 }
 
 switch ($Comando) {
-  'nueva' {
-    if (-not $Arg1 -or -not $Issue) { throw 'Uso: spec.ps1 nueva <slug> -Issue <n>' }
+  'new' {
+    if (-not $Arg1 -or -not $Issue) { throw 'Uso: spec.ps1 new <slug> -Issue <n>' }
     $max = (Get-Specs | ForEach-Object { [int]($_.Id -replace '\D', '') } | Measure-Object -Maximum).Maximum
     $id = 'SPEC-{0:D3}' -f ([int]$max + 1)
     $slug = ($Arg1.ToLowerInvariant() -replace '[^a-z0-9]+', '-').Trim('-')
@@ -156,23 +253,27 @@ switch ($Comando) {
     [IO.File]::WriteAllText($dest, $t)
     "Creada $id en specs/active/$id-$slug.md (estado: borrador)"
   }
-  'listar' {
+  'list' {
     "{0,-9} {1,-14} {2,-7} {3,-12} {4}" -f 'ID', 'ESTADO', 'ISSUE', 'PR', 'TÍTULO'
     Get-Specs | Sort-Object Id | ForEach-Object { "{0,-9} {1,-14} {2,-7} {3,-12} {4}" -f $_.Id, $_.Estado, $_.Issue, $_.PR, $_.Titulo }
   }
-  'estado' {
-    if (-not $Arg1 -or -not $Arg2) { throw 'Uso: spec.ps1 estado <SPEC-NNN> <estado> [-Por persona] [-PR ref]' }
+  'status' {
+    if (-not $Arg1 -or -not $Arg2) { throw 'Uso: spec.ps1 status <SPEC-NNN> <estado> [-By persona] [-PR ref]' }
     $s = Find-Spec $Arg1
     if ($Arg2 -notin $Transiciones[$s.Estado]) { throw "Transición no permitida: $($s.Estado) → $Arg2. Permitidas: $($Transiciones[$s.Estado] -join ', ')" }
     if ($Arg2 -in 'aprobada', 'implementada') {
       $pend = @(Get-CambiosPendientes $s)
       if ($pend.Count) { throw "Hay cambios durante el desarrollo sin decisión aprobada: $($pend -join ', '). Una persona tiene que decidirlos primero." }
     }
+    if ($Arg2 -eq 'en-revision' -and $s.Estado -eq 'borrador') {
+      $errores = @(Test-Spec $s)
+      if ($errores.Count) { throw "No se puede pasar a revisión, la SPEC tiene errores (spec.ps1 validate $($s.Id)):`n - $($errores -join "`n - ")" }
+    }
     if ($Arg2 -eq 'aprobada') {
-      if (-not $Por) { throw 'Aprobar requiere -Por <persona>. Solo una persona aprueba una SPEC.' }
+      if (-not $By) { throw 'Aprobar requiere -By <persona>. Solo una persona aprueba una SPEC.' }
       $errores = Test-Spec $s | Where-Object { $_ -notmatch 'sin aprobada_por' }
       if ($errores) { throw "No se puede aprobar, la SPEC tiene errores:`n - $($errores -join "`n - ")" }
-      Set-Prop $s 'aprobada_por' $Por; Set-Prop $s 'aprobada_el' (Get-Date -Format yyyy-MM-dd)
+      Set-Prop $s 'aprobada_por' $By; Set-Prop $s 'aprobada_el' (Get-Date -Format yyyy-MM-dd)
     }
     if ($Arg2 -eq 'implementada') {
       if (-not $PR -and -not $s.PR) { throw 'Pasar a implementada requiere -PR <referencia>' }
@@ -185,7 +286,7 @@ switch ($Comando) {
     Set-Prop $s 'estado' $Arg2
     "$($s.Id): $($s.Estado) → $Arg2"
   }
-  'validar' {
+  'validate' {
     $lista = if ($Arg1) { Find-Spec $Arg1 } else { Get-Specs }
     $hay = $false
     foreach ($s in $lista) {
@@ -194,13 +295,13 @@ switch ($Comando) {
     }
     if ($hay) { exit 1 }
   }
-  'archivar' {
+  'archive' {
     $s = Find-Spec $Arg1
     if ($s.Estado -ne 'implementada') { throw "Solo se archiva una SPEC implementada (estado actual: $($s.Estado))" }
     $e = @(Test-Spec $s)
     if ($e.Count) { throw "No se puede archivar:`n - $($e -join "`n - ")" }
     $cierre = Get-Seccion $s 'Cierre'
-    if ($cierre -match 'Completa la documentación') { throw 'Falta completar la sección Cierre (skill documentar-cambios)' }
+    if ($cierre -match 'Completa la documentación') { throw 'Falta completar la sección Cierre (skill document-changes)' }
     if ($cierre -notmatch '### Trazabilidad') { throw 'Falta la tabla de Trazabilidad en Cierre' }
     $vacias = foreach ($m in [regex]::Matches($cierre, '(?m)^\| ([^|]+?) \|\s*([^|]*?)\s*\|\s*$')) {
       $k = $m.Groups[1].Value.Trim(); $v = $m.Groups[2].Value.Trim()
@@ -215,11 +316,11 @@ switch ($Comando) {
 @'
 spec.ps1 <comando>
 
-  nueva <slug> -Issue <n>                 Crea specs/active/SPEC-NNN-<slug>.md (borrador)
-  listar                                  Lista las SPEC con estado, issue y PR
-  estado <SPEC-NNN> <estado> [-Por] [-PR] Cambia el estado; "aprobada" exige -Por <persona>
-  validar [SPEC-NNN]                      Revisa estructura, criterios y enlaces (exit 1 si hay errores)
-  archivar <SPEC-NNN>                     Mueve una SPEC implementada a specs/archive
+  new <slug> -Issue <n>                   Crea specs/active/SPEC-NNN-<slug>.md (borrador)
+  list                                    Lista las SPEC con estado, issue y PR
+  status <SPEC-NNN> <estado> [-By] [-PR]  Cambia el estado; "aprobada" exige -By <persona>
+  validate [SPEC-NNN]                     Revisa estructura, criterios y enlaces (exit 1 si hay errores)
+  archive <SPEC-NNN>                      Mueve una SPEC implementada a specs/archive
 
 Estados: borrador → en-revision → aprobada → en-desarrollo → implementada → archivada
 Solo una persona aprueba una SPEC.
