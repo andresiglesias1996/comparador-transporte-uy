@@ -69,12 +69,17 @@ jobs:
           path: .base-config
           sparse-checkout: |
             .claude
+            .github/actions
             AGENTS.md
           persist-credentials: false
 
+      # La acción claude-run (la que recibe el token de Claude) también sale de la base: el PR no puede cambiarla.
       - name: Usar la configuración de la base (modo PR)
         if: github.event_name == 'pull_request'
-        run: rm -rf .claude && cp -r .base-config/.claude .claude && cp .base-config/AGENTS.md AGENTS.md && rm -rf .base-config
+        run: |
+          rm -rf .claude && cp -r .base-config/.claude .claude && cp .base-config/AGENTS.md AGENTS.md
+          if [ -d .base-config/.github/actions ]; then rm -rf .github/actions && cp -r .base-config/.github/actions .github/actions; fi
+          rm -rf .base-config
 
       - name: Modo, URL e intención
         id: cfg
@@ -103,20 +108,20 @@ jobs:
         if: steps.cfg.outputs.correr == 'true'
         with:
           node-version: 22
-          cache: ${{ steps.cfg.outputs.modo == 'pr' && 'npm' || '' }}
 
-      - name: Levantar la web (modo PR)
+      # El código del PR (npm ci, build y servidor) corre dentro de un contenedor: no ve los procesos del runner (el de Claude
+      # tiene el token en su entorno), no recibe secretos y solo puede leer la copia del repo. Comparte la red para que la URL funcione.
+      - name: Levantar la web en un contenedor (modo PR)
         if: steps.cfg.outputs.correr == 'true' && steps.cfg.outputs.modo == 'pr'
         shell: bash
         env:
           URL: ${{ steps.cfg.outputs.url }}
         run: |
-          npm ci
-          npm run build
           servidor=$(jq -r '.dogfood.servidor' testing.config.json)
-          nohup bash -c "$servidor" > servidor.log 2>&1 &
-          for _ in $(seq 1 60); do curl -sf "$URL" > /dev/null && exit 0; sleep 2; done
-          echo "La web no respondió en $URL"; cat servidor.log; exit 1
+          docker run -d --name web --network host -v "$PWD:/src:ro" -e SERVIDOR="$servidor" node:22-bookworm-slim \
+            bash -c 'cp -r /src /app && cd /app && npm ci && npm run build && exec bash -c "$SERVIDOR"'
+          for _ in $(seq 1 150); do curl -sf "$URL" > /dev/null && exit 0; sleep 2; done
+          echo "La web no respondió en $URL"; docker logs web; exit 1
 
       - name: Instalar Playwright CLI y su skill
         if: steps.cfg.outputs.correr == 'true'
@@ -186,8 +191,10 @@ jobs:
       issues: write
       pull-requests: write
     steps:
+      # publish.ps1 sale de la rama base (en un PR) o de la rama por defecto: el código del PR nunca corre con estos permisos.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 · solo para tener publish.ps1
         with:
+          ref: ${{ github.event.pull_request.base.ref || github.event.repository.default_branch }}
           sparse-checkout: .claude/skills/dogfood
           persist-credentials: false
 
@@ -206,6 +213,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           $p = './.claude/skills/dogfood/publish.ps1'
+          if (-not (Test-Path $p)) { 'La rama base todavía no tiene publish.ps1: no se publica.'; exit 0 }
           if (-not (Test-Path dogfood-report.json)) { throw 'El dogfooder no escribió dogfood-report.json' }
           & $p -Mode summary -Report dogfood-report.json -RunUrl $env:RUN_URL | Out-File -Append $env:GITHUB_STEP_SUMMARY
           switch ($env:MODO) {

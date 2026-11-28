@@ -46,6 +46,7 @@ jobs:
           path: .base-config
           sparse-checkout: |
             .claude
+            .github/actions
             AGENTS.md
           persist-credentials: false
 
@@ -57,7 +58,10 @@ jobs:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
-          rm -rf .claude && cp -r .base-config/.claude .claude && cp .base-config/AGENTS.md AGENTS.md && rm -rf .base-config
+          rm -rf .claude && cp -r .base-config/.claude .claude && cp .base-config/AGENTS.md AGENTS.md
+          # La acción claude-run (la que recibe el token de Claude) también sale de la base: el PR no puede cambiarla.
+          if [ -d .base-config/.github/actions ]; then rm -rf .github/actions && cp -r .base-config/.github/actions .github/actions; fi
+          rm -rf .base-config
           {
             echo "# PR #$PR_NUMBER"
             echo "- Título: $PR_TITLE"

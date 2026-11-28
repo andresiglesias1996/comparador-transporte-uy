@@ -62,7 +62,14 @@ jobs:
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
           version: ${{ vars.CLAUDE_CODE_VERSION || 'latest' }}
           max-turns: '120'
-          allowed-tools: Read,Write,Edit,Glob,Grep,Bash(git:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(pwsh:*)
+          # Sin git ni pwsh libres: solo los subcomandos y scripts que usa la skill (nada de git config, push ni scripts arbitrarios).
+          allowed-tools: >-
+            Read,Write,Edit,Glob,Grep,
+            Bash(git status:*),Bash(git log:*),Bash(git diff:*),Bash(git show:*),
+            Bash(git switch:*),Bash(git checkout -b:*),Bash(git add:*),Bash(git mv:*),Bash(git commit:*),
+            Bash(gh pr view:*),Bash(gh issue view:*),
+            Bash(pwsh -NoProfile -File scripts/spec.ps1:*),
+            Bash(pwsh -NoProfile -File .claude/skills/search-knowledge/search.ps1:*)
           prompt: |
             Se mergeó el PR #${{ github.event.pull_request.number }} en develop.
             Leé AGENTS.md y seguí la skill document-changes para ese PR, en modo Action:
@@ -70,32 +77,47 @@ jobs:
             commiteá en una rama docs/... y dejá en .docs-out/ los archivos publish.json, pr.md y trazabilidad.md.
             No hagas push ni abras el PR. No toques código, tests ni datos.
 
+      # Claude pudo escribir cualquier archivo de la copia, también .git/ (hooks, config). Por eso el token nunca se usa ahí:
+      # la rama se trae a un repo limpio, se comprueba que solo toque vaults/ y specs/, y se hace el push desde ese repo.
       - name: Push y PR de documentación (DOCS_PR_TOKEN)
         env:
           APP_TOKEN: ${{ secrets.DOCS_PR_TOKEN }}
           GH_TOKEN: ${{ secrets.DOCS_PR_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           if [ ! -f .docs-out/publish.json ]; then echo "Claude no dejó nada para publicar (sin cambios en la wiki)."; exit 0; fi
           if [ -z "$APP_TOKEN" ]; then echo "::error::Falta el secreto DOCS_PR_TOKEN."; exit 1; fi
           rama=$(jq -r '.branch' .docs-out/publish.json)
           titulo=$(jq -r '.title' .docs-out/publish.json)
           issue=$(jq -r '.issue // empty' .docs-out/publish.json)
-          case "$rama" in docs/*) ;; *) echo "::error::La rama '$rama' no empieza con docs/"; exit 1 ;; esac
-          git push "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "${rama}:refs/heads/${rama}"
-          url=$(gh pr create --base develop --head "$rama" --title "$titulo" --body-file .docs-out/pr.md --label documentation)
+          if ! [[ "$rama" =~ ^docs/[A-Za-z0-9._/-]+$ ]]; then echo "::error::La rama '$rama' no es docs/<nombre>"; exit 1; fi
+          if [[ -n "$issue" && ! "$issue" =~ ^[0-9]+$ ]]; then echo "::error::El issue '$issue' no es un número"; exit 1; fi
+          salida="$RUNNER_TEMP/docs-out"; cp -r .docs-out "$salida"
+
+          limpio="$RUNNER_TEMP/docs-push"
+          git init -q "$limpio"
+          cd "$limpio"
+          git -c core.hooksPath=/dev/null fetch -q "https://github.com/${GITHUB_REPOSITORY}.git" "refs/heads/develop:refs/heads/develop"
+          git -c core.hooksPath=/dev/null fetch -q "$GITHUB_WORKSPACE" "refs/heads/${rama}:refs/heads/${rama}"
+          fuera=$(git diff --no-ext-diff --no-textconv --name-only "develop...${rama}" | grep -vE '^(vaults|specs)/' || true)
+          if [ -n "$fuera" ]; then echo "::error::La rama de documentación toca archivos fuera de vaults/ y specs/:"; echo "$fuera"; exit 1; fi
+          git -c core.hooksPath=/dev/null push "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/heads/${rama}:refs/heads/${rama}"
+          url=$(gh pr create --base develop --head "$rama" --title "$titulo" --body-file "$salida/pr.md" --label documentation)
           echo "PR de documentación: $url"
-          if [ -n "$issue" ] && [ -f .docs-out/trazabilidad.md ]; then
-            sed "s|{{PR_DOCS}}|#${url##*/}|g" .docs-out/trazabilidad.md > /tmp/trazabilidad.md
+          if [ -n "$issue" ] && [ -f "$salida/trazabilidad.md" ]; then
+            sed "s|{{PR_DOCS}}|#${url##*/}|g" "$salida/trazabilidad.md" > /tmp/trazabilidad.md
             gh issue comment "$issue" --body-file /tmp/trazabilidad.md
           fi
 
   close-issues:
     # Git flow: main es la rama principal, así que GitHub no cierra solo los issues de un PR mergeado en develop.
     # Al mergear el PR de documentación, se cierran los issues que nombra con "Closes #N" (ADR 0013).
+    # Un PR de documentación es el que abre el job anterior: rama docs/... del mismo repo Y etiqueta documentation (las dos).
     if: >
       github.event.pull_request.merged == true &&
-      (startsWith(github.event.pull_request.head.ref, 'docs/') ||
-       contains(github.event.pull_request.labels.*.name, 'documentation'))
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'docs/') &&
+      contains(github.event.pull_request.labels.*.name, 'documentation')
     runs-on: ubuntu-latest
     permissions:
       issues: write
