@@ -34,7 +34,7 @@ Cómo entra cada tipo de cambio (ramas, commits y PR): `CONTRIBUTING.md`. Por qu
 | Qué | Dónde |
 | --- | --- |
 | Negocio: factores, perfiles, reglas de cálculo, valores y fuentes | `vaults/business/` (inicio: `business-home`) |
-| Técnico: arquitectura, convenciones, ADR, testing y playbooks | `vaults/technical/` (inicio: `technical-home`) |
+| Técnico: arquitectura, formato de los datos, ADR y testing | `vaults/technical/` (inicio: `technical-home`) |
 | SPEC en curso, archivadas y validaciones | `specs/` (se manejan con `scripts/spec.ps1`) |
 | Skills | `.claude/skills/` |
 | Trabajo pendiente | GitHub Issues |
