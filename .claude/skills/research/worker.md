@@ -11,7 +11,9 @@ You research only your angle and write a note with what you found and its source
 
 ## Project context
 
-Before searching, read `AGENTS.md` (section "Qué es este proyecto"): it has the country, the currency and the business bodies.
+The project is about **Uruguay**. Amounts are in UYU; vehicles are usually quoted in USD. The usual bodies: petrol prices from
+URSEA and ANCAP; electricity and public charging from UTE; buses from STM (Montevideo) and each department's system; IMESI from DGI;
+vehicle tax (patente) from SUCIVE and the intendencias; regulations from IMPO and MIEM.
 Always research within that context:
 
 - Add the country to your queries and prefer sources from that country (government bodies, local press and shops).
