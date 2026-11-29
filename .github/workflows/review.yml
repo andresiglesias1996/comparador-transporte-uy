@@ -87,7 +87,7 @@ jobs:
           THREADS_QUERY: >-
             query($o:String!,$r:String!,$n:Int!,$endCursor:String){repository(owner:$o,name:$r){pullRequest(number:$n){
             reviewThreads(first:100,after:$endCursor){pageInfo{hasNextPage endCursor}
-            nodes{isResolved path line comments(first:50){totalCount nodes{author{login} body}}}}}}}
+            nodes{isResolved path line comments(first:50){totalCount nodes{author{login} authorAssociation body}}}}}}}
         run: |
           {
             echo "# Hilos y comentarios del PR #$PR_NUMBER"
@@ -98,11 +98,11 @@ jobs:
             echo
             gh api graphql --paginate -f query="$THREADS_QUERY" \
               -f o="${GH_REPO%/*}" -f r="${GH_REPO#*/}" -F n="$PR_NUMBER" \
-              --jq '.data.repository.pullRequest.reviewThreads.nodes[] | "### \(.path):\(.line // "-") · \(if .isResolved then "resuelto" else "abierto" end)\n" + ([.comments.nodes[] | "- **\(.author.login // "?")**: \(.body | gsub("[[:space:]]+"; " ") | .[0:800])"] | join("\n")) + (if .comments.totalCount > 50 then "\n- (hay más respuestas en este hilo que no se muestran)" else "" end) + "\n"'
-            echo "## Comentarios generales de personas (sin bots)"
+              --jq '.data.repository.pullRequest.reviewThreads.nodes[] | "### \(.path):\(.line // "-") · \(if .isResolved then "resuelto" else "abierto" end)\n" + ([.comments.nodes[] | "- **\(.author.login // "?")** (\(.authorAssociation)): \(.body | gsub("[[:space:]]+"; " ") | .[0:800])"] | join("\n")) + (if .comments.totalCount > 50 then "\n- (hay más respuestas en este hilo que no se muestran)" else "" end) + "\n"'
+            echo "## Comentarios generales de quienes mantienen el repo (OWNER, MEMBER, COLLABORATOR; sin bots)"
             echo
             gh api "repos/$GH_REPO/issues/$PR_NUMBER/comments" --paginate \
-              --jq '.[] | select(.user.type != "Bot") | "- **\(.user.login)**: \(.body | gsub("[[:space:]]+"; " ") | .[0:800])"'
+              --jq '.[] | select(.user.type != "Bot" and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR"))) | "- **\(.user.login)** (\(.author_association)): \(.body | gsub("[[:space:]]+"; " ") | .[0:800])"'
           } > pr-threads.md
 
       - name: Analizar con Claude Code
