@@ -24,7 +24,7 @@ A screenshot is never used as a test either: a style change is not a bug.
 
 ## From scenario to test
 
-1. **Name:** `E-n` + rule + what it tests, in Spanish. E.g. `test_E3_R01_costo_km_nafta` or `it('E-3 R-01 costo por km de nafta', …)`.
+1. **Name:** `E-n` + rule + what it tests, in Spanish. Every `R-xx` the change touches has at least one test with its ID in the name. E.g. `test_E3_R01_costo_km_nafta` or `it('E-3 R-01 costo por km de nafta', …)`.
 2. **AAA structure:** arrange (the plan's data) → act (one call) → assert (the plan's expected result).
    Expected values are calculated by hand: leave the calculation as a comment in the test.
 3. **Data:** the plan's "Datos de entrada" column. If you use `current-values` values, reference the variable, do not copy the bare number.
