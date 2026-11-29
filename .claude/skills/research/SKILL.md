@@ -17,7 +17,7 @@ That way the jobs do not repeat what is already there and aim at what is missing
 
 ## 2. Pick 3 different paths
 
-Define 3 angles that do not overlap, within the project context (country, currency) defined in `AGENTS.md`. By default:
+Define 3 angles that do not overlap, within the project context (Uruguay, UYU, and the bodies listed in [worker.md](worker.md) "Project context"). By default:
 
 | Job | Path |
 | --- | --- |

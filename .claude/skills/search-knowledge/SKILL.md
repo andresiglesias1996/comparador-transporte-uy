@@ -1,6 +1,6 @@
 ---
 name: search-knowledge
-description: The project's knowledge base (the business and technical vaults of the web that compares transport modes in Uruguay). ALWAYS use it before answering or implementing anything about the project, its factors, calculation rules, data, architecture, testing or agents.
+description: The project's knowledge base (the business and technical vaults of the web that compares transport modes in Uruguay). ALWAYS use it before answering or implementing anything about the project, its factors, calculation rules, data, architecture, testing or agents, including broad questions such as what the repo is, what it contains, its state or what to do next. AGENTS.md is only the entry point: it does not replace this search.
 ---
 
 # Search the knowledge base
