@@ -54,4 +54,3 @@ Cómo entra cada tipo de cambio (ramas, commits y PR): `CONTRIBUTING.md`. Por qu
 - **La wiki describe lo construido;** lo planificado vive en la SPEC.
 - **Notas:** formato Obsidian, actualizá `actualizado:` y corré `search.ps1 broken` antes de terminar (ver `conventions`).
 - **Idioma:** español de Uruguay, claro y corto. Las skills están en inglés; lo que producen para personas va en español.
-- El agente de las GitHub Actions se llama **Alfred** y firma lo que publica.
