@@ -79,8 +79,9 @@ foreach ($h in $hallazgos) {
     $generales += "- **[$($etiqueta[$sev])] $($h.title)**$donde. $($h.body)"
   }
 }
-$cuenta = $hallazgos | Group-Object { if ($etiqueta.ContainsKey("$($_.severity)")) { "$($_.severity)" } else { 'low' } } -AsHashTable
-$porSeveridad = ('high', 'medium', 'low' | ForEach-Object { "$(@($cuenta[$_]).Where({ $_ }).Count) $($etiqueta[$_])" }) -join ', '
+# Sin hallazgos, Group-Object -AsHashTable devuelve $null: se cuenta sin él.
+$severidades = @($hallazgos | ForEach-Object { if ($etiqueta.ContainsKey("$($_.severity)")) { "$($_.severity)" } else { 'low' } })
+$porSeveridad = ('high', 'medium', 'low' | ForEach-Object { $s = $_; "$(@($severidades | Where-Object { $_ -eq $s }).Count) $($etiqueta[$s])" }) -join ', '
 
 # --- Resumen (un comentario que se actualiza) ---
 $partes = @($marca, $resumen, '', '### Hallazgos')
