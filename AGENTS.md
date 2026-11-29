@@ -52,5 +52,5 @@ Cómo entra cada tipo de cambio (ramas, commits y PR): `CONTRIBUTING.md`. Por qu
 - **Los controles no se saltean:** si un check falla, se corrige la causa (ADR `0008-mandatory-pr-checks`).
   Nunca escribas secretos en el código ni en las notas.
 - **La wiki describe lo construido;** lo planificado vive en la SPEC.
-- **Notas:** formato Obsidian, actualizá `actualizado:` y corré `search.ps1 broken` antes de terminar.
+- **Notas:** para crear o cambiar una nota (formato, enlaces entre vaults, `actualizado:`, `search.ps1 broken`), seguí la skill `search-knowledge`.
 - **Idioma:** español de Uruguay, claro y corto. Las skills están en inglés; lo que producen para personas va en español.
