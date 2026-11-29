@@ -33,6 +33,7 @@ No price, tariff, tax, regulation or statistic is written as a bare number:
 - If a note must cite a number, put its source and date next to it.
 - Every value carries: value and unit, context, source (`F-xx` from `sources`), date consulted, validity (from / to) and
   verification status (`verificado`, `secundario`, `aproximado`, `por-revalidar`, `pendiente`).
+- When a value changes, move the old row to "Históricos" in `current-values` with its validity closed. Never delete it.
 
 ## Before finishing
 
