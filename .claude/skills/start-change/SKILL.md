@@ -62,7 +62,7 @@ Every issue goes through these steps; each one is done by the skill or job named
 | Prepared: goal, problem, scope and criteria; SPEC in `en-revision` | `status:ready` | `specify` |
 | Approved for development (together with the SPEC in `aprobada`) | `status:approved` | **Only the person** |
 | Change PR to `develop` (with or without a SPEC), checks and tests green | stays open (`Refs #N`) | `develop` or this skill, with `open-pr` |
-| Merged into `develop`: the change is evaluated and documented; `## Trazabilidad` comment and documentation PR with `Closes #N` | stays open | Action `document` (`document-changes`), on every merged PR except `docs/` ones |
+| Merged into `develop`: the change is evaluated and documented; `## Trazabilidad` comment and documentation PR with `Closes #N` | stays open | Action `document` (`document-changes`), on every merged PR, with the exclusions listed below |
 | Closed | closed | Job `close-issues`, when the person merges the documentation PR |
 
 **An issue is closed when its change is documented**, never by the change PR. There is no separate issue to document a change.
