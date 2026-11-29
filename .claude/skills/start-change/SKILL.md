@@ -67,6 +67,8 @@ Every issue goes through these steps; each one is done by the skill or job named
 
 **An issue is closed when its change is documented**, never by the change PR. There is no separate issue to document a change.
 A hand-made `docs/` PR (wiki, skills, guides) is itself the documentation: it says `Closes #N` and gets the `documentation` label.
+The Action `document` does not run for `docs/`, `release/`, `dependabot/` or `main` PRs, nor for PRs labelled `documentation`.
+If it runs and finds nothing to change in the wiki, it opens no PR: today the issue stays open, so tell the person to check it and close it.
 
 ## Limits
 
