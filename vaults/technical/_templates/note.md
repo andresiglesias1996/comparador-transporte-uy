@@ -1,6 +1,6 @@
 ---
 titulo: Título de la nota
-tipo: concepto        # concepto | regla | decision | playbook | testing | indice
+tipo: concepto        # concepto | regla | decision | testing | indice
 area: proyecto        # proyecto | agentes
 tags: [technical, concepto]
 actualizado: AAAA-MM-DD

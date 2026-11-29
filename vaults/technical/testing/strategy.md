@@ -3,7 +3,7 @@ titulo: Estrategia de testing
 tipo: testing
 area: proyecto
 tags: [technical, testing]
-actualizado: 2026-11-27
+actualizado: 2026-11-29
 responsable: Andrés
 relacionados:
   - "[[risks]]"
@@ -37,40 +37,20 @@ Por eso el foco está en el motor de cálculo, los datos y la explicación.
 - Con `%_casa = 0` el costo del eléctrico es mayor o igual que con `%_casa = 1` (si la carga pública es más cara).
 - El TCO nunca es negativo.
 
-## Testing en el flujo de trabajo
+## Cómo se prueba cada cambio
 
-**Regla: un cambio funcional no está terminado porque el código funcione; tiene que haber evidencia de que cada escenario relevante se probó.**
+Cada cambio funcional se prueba en cuatro momentos, y cada uno lo hace una skill:
 
-1. **SPEC aprobada** (skill `specify`): objetivo, alcance y criterios `CA-n`.
-2. **Plan de pruebas** (la estrategia de tests del cambio), en la misma SPEC, al terminar el diseño y antes de desarrollar:
-   análisis de impacto (partes que toca, tests existentes afectados, tipos de test nuevos) y escenarios `E-n` con tipo
-   (`unit`, `integration`, `screen`, `e2e`, `regression`), datos, resultado esperado, oráculo, casos límite y riesgos;
-   cada criterio tiene al menos un escenario. La persona lo aprueba junto con la SPEC.
-3. **Desarrollo con TDD** (skill `develop`, [[0014-tdd-separate-test-author]]): un trabajo de tests escribe un test automatizado
-   por escenario **antes del código**, con su ID en el nombre (`test_E3_R12_...`), y comprueba que falle (rojo). Otro trabajo implementa
-   hasta que pasan (verde) sin tocar los tests. Después, el trabajo de tests corre mutation testing y cobertura, y mejora los tests que no detectan errores.
-   Umbrales en `testing.config.json`: mutation score ≥ 70% en el código del cambio, ramas ≥ 75%, líneas ≥ 80%.
-4. **Validación independiente** (skill `validate-tests`): quien escribe los tests no los certifica. Comprueba trazabilidad
-   (cada escenario tiene tests), aserciones (comprueban el resultado esperado, no solo que corre), oráculos (de dónde sale el resultado esperado),
-   ejecución y calidad (cobertura y mutation score en la evidencia). Veredicto: `aprobado`, `rechazado` o `requiere-revision` (lo decide una persona), con evidencia por escenario.
-5. **CI**: unit, integración, E2E y regresión según corresponda, más la parte automática de la validación.
-6. **Revisión**: el PR muestra la tabla de evidencia. `spec.ps1` no deja pasar la SPEC a `implementada` sin evidencia de cada escenario
-   y sin un informe de validación aprobado (o firmado por una persona).
+| Momento | Qué pasa | Skill |
+| --- | --- | --- |
+| Plan de pruebas | La SPEC define los escenarios `E-n` (tipo, datos, resultado esperado y oráculo) antes de desarrollar | `specify` |
+| Tests en rojo | Un trabajo escribe los tests antes del código y comprueba que fallen ([[0014-tdd-separate-test-author]]) | `develop` y `testing` |
+| Verde y mutación | Otro trabajo implementa hasta que pasan; después se mide mutation score y cobertura (umbrales en `testing.config.json`) | `develop` y `testing` |
+| Validación | Quien no escribió los tests comprueba que cubren el plan; el veredicto `requiere-revision` lo decide una persona | `validate-tests` |
 
-## Dónde vive cada cosa (sin duplicar)
-
-| Elemento | Ubicación |
-| --- | --- |
-| Estrategia general de testing | Esta nota |
-| Riesgos generales | [[risks]] |
-| Casos de negocio y preguntas de la base | [[golden-set]] |
-| Casos de prueba de un cambio | "Plan de pruebas" de su SPEC (`specs/`) |
-| Tests automatizados | En el repositorio, junto al código |
-| Resultados de ejecución | CI, PR y "Evidencia de pruebas" de la SPEC |
-| Informe de validación de tests | `specs/validations/SPEC-NNN.md` |
-| Decisiones importantes de testing | ADR en `decisions/` |
-
-La wiki explica **cómo** se prueba el sistema; los tests automatizados son la **evidencia ejecutable**; la SPEC define **qué** debía verificarse en cada cambio.
+El resultado queda en la "Evidencia de pruebas" de la SPEC, en el PR y en `specs/validations/SPEC-NNN.md`.
+`spec.ps1 validate` (que corre en CI) da error si una SPEC `implementada` o `archivada` no tiene evidencia de cada escenario
+y un informe de validación aprobado.
 
 ## En CI
 

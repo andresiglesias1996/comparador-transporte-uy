@@ -3,7 +3,7 @@ titulo: Valores actuales
 tipo: dato
 area: datos
 tags: [business, dato]
-actualizado: 2026-11-27
+actualizado: 2026-11-29
 responsable: Andrés
 relacionados:
   - "[[sources]]"
@@ -14,7 +14,7 @@ relacionados:
 # Valores actuales
 
 Valores que usa el cálculo, cada uno con **procedencia y vigencia**: así un agente distingue lo actual, lo histórico y lo pendiente de validar.
-Las fuentes (`F-xx`) están en [[sources]]. El formato es obligatorio para todo dato nuevo (ver la nota `conventions` de la vault técnica).
+Las fuentes (`F-xx`) están en [[sources]]. El formato de cada dato está descripto en la nota `conventions` de la vault técnica.
 
 ## Cómo leer las columnas
 
@@ -110,5 +110,4 @@ Valores que ya no rigen. Sirven para ver tendencias; **el cálculo no los usa**.
 
 ## Relacionado en la vault técnica
 
-- [update-values (technical)](obsidian://open?vault=technical&file=agents%2Fplaybooks%2Fupdate-values)
 - [conventions (technical)](obsidian://open?vault=technical&file=conventions)

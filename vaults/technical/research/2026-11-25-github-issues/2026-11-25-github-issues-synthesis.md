@@ -3,13 +3,12 @@ titulo: "GitHub issues con agentes: síntesis"
 tipo: investigacion
 area: proyecto
 tags: [technical, investigacion]
-actualizado: 2026-11-27
+actualizado: 2026-11-29
 responsable: Andrés
 relacionados:
   - "[[2026-11-25-github-issues-official]]"
   - "[[2026-11-25-github-issues-data]]"
   - "[[2026-11-25-github-issues-practice]]"
-  - "[[roles]]"
   - "[[technical-pending]]"
 ---
 
@@ -62,7 +61,7 @@ Notas de los investigadores: [[2026-11-25-github-issues-official]] · [[2026-11-
 ## Propuestas para la base (aplicadas el 2026-11-25)
 
 1. Crear `.github/ISSUE_TEMPLATE/tarea-agente.yml` con: contexto (con enlaces a las vaults), criterios de aceptación, archivos, fuera de alcance y tests.
-2. Agregar a [[roles]] un rol "Redactor de issues": convierte las propuestas de las síntesis en issues con esa plantilla; una persona los aprueba.
+2. Agregar a la nota `roles` (hoy reemplazada por las skills) un rol "Redactor de issues": convierte las propuestas de las síntesis en issues con esa plantilla; una persona los aprueba.
 3. Un issue por cada "propuesta para la base" de las síntesis de investigación, empezando por cargar `current-values`.
 4. Registrar el flujo en un ADR de trabajo con issues y agentes.
 

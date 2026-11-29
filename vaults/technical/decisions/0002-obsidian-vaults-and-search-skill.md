@@ -3,12 +3,11 @@ titulo: "ADR 0002: Dos vaults de Obsidian y skill de búsqueda"
 tipo: decision
 area: proyecto
 tags: [technical, decision]
-actualizado: 2026-11-27
+actualizado: 2026-11-29
 responsable: Andrés
 relacionados:
   - "[[0001-markdown-knowledge-base]]"
   - "[[conventions]]"
-  - "[[roles]]"
 ---
 
 # ADR 0002: Dos vaults de Obsidian y skill de búsqueda

@@ -70,6 +70,24 @@ what you look at (the screens, if any) and what that reveals. The SPEC stays in 
     `pwsh -NoProfile -File scripts/spec.ps1 status SPEC-NNN aprobada -By <name>` and the `status:approved` label on the issue.
     **Never do either yourself.** Then commit that change (`docs(spec): aprueba SPEC-NNN`): the `develop` skill starts from that commit.
 
+## When the change adds a factor or changes a calculation rule
+
+A new factor (a subsidy, a tax change, a new cost) or a rule change always goes through a SPEC. In the SPEC, cover:
+
+- **Rule:** the new `R-xx` (next free ID) or the change to an existing one, with its formula and variables, in "Requisitos" and "Diseño".
+  `calculation-rules` is not edited now: `document-changes` adds the rule to the wiki once it is implemented.
+- **Data:** list in the SPEC every real-world value it needs, with source and validity (fields as in
+  `.claude/skills/search-knowledge/references/writing-notes.md`, "Real-world numbers"). If it is missing, research it with `research`.
+  You do not edit `current-values` or `sources`: the values enter them later, with the implementation or through a `data/` branch.
+- **Tests:** at least one `E-n` scenario per new or changed `R-xx`, and a business case for `golden-set` if it changes a complete profile.
+- **"Notas de la wiki afectadas":** `factors` and `calculation-rules` always; `current-values`, `sources`, `golden-set` and `risks` when they apply.
+
+## Limits
+
+| May change | May not |
+| --- | --- |
+| Issue comments and the `status:ready` label; `specs/active/`; ADRs in state "propuesta"; the screens through `design-screens` | Production code or tests; the vaults (except a "propuesta" ADR); approve the SPEC or set `status:approved`; merge |
+
 ## Rules
 
 - One SPEC = one issue = one PR. If it does not fit in one PR, split the issue.
