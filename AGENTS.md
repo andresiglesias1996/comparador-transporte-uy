@@ -5,7 +5,7 @@
 viabilidad y una recomendación explicada, con foco en el auto eléctrico.
 
 **El repo:** la base de conocimiento de ese negocio (dos vaults de Obsidian) y un flujo con agentes que la convierte en software:
-issue → SPEC → desarrollo con TDD → wiki. El código (`apps/` y `packages/`) todavía no existe.
+issue → SPEC → desarrollo con TDD → wiki. El estado actual se consulta en la base, no acá.
 
 ## Antes de cualquier tarea
 
@@ -42,7 +42,8 @@ Cómo entra cada tipo de cambio (ramas, commits y PR): `CONTRIBUTING.md`. Por qu
 ## Reglas que no cambian
 
 - **Todo es de Uruguay:** UYU (los autos en USD), nafta de URSEA/ANCAP, luz de UTE, ómnibus del STM y de cada departamento,
-  IMESI de DGI, patente de SUCIVE. Datos de otros países solo si se piden, y aclarándolo.
+  IMESI de DGI, patente de SUCIVE, normativa de IMPO y MIEM. Datos de otros países solo si se piden, y aclarándolo.
+  Detalle en la nota `project` de la vault business.
 - **No inventes datos.** Los valores salen de `current-values`, con fuente, fecha, vigencia y estado de verificación (formato en `conventions`).
   Si falta un dato, queda `pendiente` y avisás. Un valor `por-revalidar` o `pendiente` no se usa sin avisar.
 - **El cálculo vive en `calculation-rules`.** Si el código no coincide, manda la nota: avisá la diferencia. Cambiar una regla requiere un test.

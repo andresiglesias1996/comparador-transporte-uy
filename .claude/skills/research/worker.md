@@ -11,7 +11,7 @@ You research only your angle and write a note with what you found and its source
 
 ## Project context
 
-Before searching, read `AGENTS.md` (section "Qué es este proyecto"): it has the country, the currency and the business bodies.
+Before searching, read `AGENTS.md` (section "Reglas que no cambian") and the `project` note of the business vault (section "Dónde"): they have the country, the currency and the business bodies.
 Always research within that context:
 
 - Add the country to your queries and prefer sources from that country (government bodies, local press and shops).
