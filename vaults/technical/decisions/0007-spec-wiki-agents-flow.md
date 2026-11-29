@@ -3,10 +3,9 @@ titulo: "ADR 0007: Flujo issue → SPEC → desarrollo → wiki con skills, agen
 tipo: decision
 area: proyecto
 tags: [technical, decision]
-actualizado: 2026-11-27
+actualizado: 2026-11-29
 responsable: Andrés
 relacionados:
-  - "[[roles]]"
   - "[[0006-issues-for-agents]]"
   - "[[0002-obsidian-vaults-and-search-skill]]"
 ---

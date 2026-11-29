@@ -3,12 +3,11 @@ titulo: "ADR 0013: Git flow con main y develop, desarrollo en la misma carpeta"
 tipo: decision
 area: proyecto
 tags: [technical, decision]
-actualizado: 2026-11-27
+actualizado: 2026-11-29
 responsable: Andrés
 relacionados:
   - "[[0007-spec-wiki-agents-flow]]"
   - "[[0008-mandatory-pr-checks]]"
-  - "[[roles]]"
 ---
 
 # ADR 0013: Git flow con main y develop, desarrollo en la misma carpeta

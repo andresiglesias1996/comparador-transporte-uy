@@ -3,13 +3,12 @@ titulo: "ADR 0012: Diseño de pantallas por brief y alternativas comparables"
 tipo: decision
 area: proyecto
 tags: [technical, decision]
-actualizado: 2026-11-27
+actualizado: 2026-11-29
 responsable: Andrés
 relacionados:
   - "[[ui-design]]"
   - "[[0011-shadcn-tailwind-components]]"
   - "[[0007-spec-wiki-agents-flow]]"
-  - "[[roles]]"
 ---
 
 # ADR 0012: Diseño de pantallas por brief y alternativas comparables

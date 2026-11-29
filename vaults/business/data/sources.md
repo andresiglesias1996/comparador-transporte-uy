@@ -3,7 +3,7 @@ titulo: Fuentes de datos
 tipo: fuente
 area: datos
 tags: [business, fuente]
-actualizado: 2026-11-27
+actualizado: 2026-11-29
 responsable: Andrés
 relacionados:
   - "[[current-values]]"
@@ -60,4 +60,4 @@ en las investigaciones del 2026-11-25; cada valor de [[current-values]] cita una
 
 ## Relacionado en la vault técnica
 
-- [update-values (technical)](obsidian://open?vault=technical&file=agents%2Fplaybooks%2Fupdate-values)
+- [conventions (technical)](obsidian://open?vault=technical&file=conventions)

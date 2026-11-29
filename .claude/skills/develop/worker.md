@@ -23,6 +23,15 @@ Code comments, commit messages, the PR text and SPEC entries are written in Span
 Your commits start with `feat(`, `fix(` or `refactor(`, never with `test(`. Validation rejects a test change that does not come
 from the tests job.
 
+## Code conventions
+
+- **Strict TypeScript** across the monorepo (`tsconfig.base.json`): no `any` and no `@ts-ignore` without a comment that explains why.
+- `packages/engine` is pure: no `fetch`, browser or Node APIs; data comes in as parameters (the linter enforces it).
+- Every engine function cites the rule it implements in a comment (`// R-03`), and uses the variable names of the
+  `calculation-rules` note, ASCII-only in code (`km_año` → `km_anio`).
+- Money in UYU (and USD when the price is published in dollars) as integers or fixed-precision decimals; never floats for amounts.
+- Values from the real world come from `packages/data`, never as bare numbers in code.
+
 ## How you work
 
 1. Check with `pwsh -NoProfile -File scripts/spec.ps1 list` that the SPEC is `en-desarrollo`, and with `git branch --show-current`

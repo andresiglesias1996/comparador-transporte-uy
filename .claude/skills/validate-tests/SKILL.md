@@ -35,7 +35,7 @@ pwsh -NoProfile -File .claude/skills/validate-tests/validate.ps1 all -Spec SPEC-
 
 Also check by hand that "Evidencia de pruebas → Rojo" has every scenario failing for the right reason (the assertion or `no implementado`).
 
-The test command and JUnit report path are defined with the web skeleton SPEC (see `vaults/technical/testing/strategy.md`).
+The test command and JUnit report path are in `testing.config.json` (they are confirmed with the web skeleton SPEC).
 The script writes `specs/validations/SPEC-NNN.md`.
 
 ## 2. Judgement review

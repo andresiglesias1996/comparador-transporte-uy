@@ -5,7 +5,8 @@ description: After a PR is merged into develop, compares the final implementatio
 
 # Document the changes of a merged PR
 
-Everything you write (wiki notes, PR body, issue comments) is in Uruguayan Spanish, following the vault conventions.
+Everything you write (wiki notes, PR body, issue comments) is in Uruguayan Spanish. Write and edit notes following
+`.claude/skills/search-knowledge/references/writing-notes.md`.
 
 ## Golden rule
 

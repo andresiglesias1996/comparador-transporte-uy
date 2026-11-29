@@ -11,7 +11,7 @@ Se trabaja con **git flow**: todo cambio entra a `develop` por **pull request**,
 | Funcionalidad, regla de cálculo o mejora técnica | Issue → skill `specify` → aprobación → skill `develop` → skill `validate-tests` → PR → Action de documentación | **Sí** |
 | Bug que cambia comportamiento | Igual; la SPEC puede ser corta, pero con un escenario que reproduzca el bug | **Sí** |
 | Arreglo trivial | Rama `fix/` → PR directo | No |
-| Datos (precios, tarifas, impuestos) | Playbook `update-values` → rama `data/` → PR con fuentes y vigencia | No |
+| Datos (precios, tarifas, impuestos) | Rama `data/` → PR con fuentes y vigencia | No |
 | Investigación | Issue de tipo investigación → skill `research` → rama `research/` → PR con las notas | No |
 | Documentación de la wiki | Rama `docs/` → PR directo | No |
 | Dependencias | PR de Dependabot → checks → merge | No |
