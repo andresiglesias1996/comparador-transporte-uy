@@ -40,9 +40,11 @@ Fill in the repo template (`.github/pull_request_template.md`), every section, i
 | Cómo probarlo | Steps for the reviewer |
 | Controles | The template's checklist, ticked only if true |
 
-**Issue reference:**
-- Code PR with a SPEC: `Refs #N` (the documentation PR closes the issue) and `SPEC-NNN` in the body.
-- PR without a SPEC (fix, data, research, docs, ci): `Closes #N` if there is an issue.
+**Issue reference:** an issue is closed when its change is documented, never by the change PR.
+- Any change PR (with or without a SPEC: `spec/`, `fix/`, `data/`, `research/`, `ci/`): `Refs #N`, plus `SPEC-NNN` if there is one.
+  After the merge, the Action `document` documents it and its PR closes the issue.
+- A hand-made `docs/` PR (wiki, skills, guides) is itself the documentation: `Closes #N` and the label `documentation`
+  (`gh pr create … --label documentation`), so the `close-issues` job closes the issue when it is merged.
 
 If the PR depends on another one, or they must be merged together, say so in "Qué cambia".
 

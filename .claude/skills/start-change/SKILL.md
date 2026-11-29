@@ -61,13 +61,12 @@ Every issue goes through these steps; each one is done by the skill or job named
 | Created (may be incomplete) | `status:new` | The issue template, this skill, or `dogfood` for confirmed production bugs |
 | Prepared: goal, problem, scope and criteria; SPEC in `en-revision` | `status:ready` | `specify` |
 | Approved for development (together with the SPEC in `aprobada`) | `status:approved` | **Only the person** |
-| Code PR to `develop` | stays open (`Refs #N`) | `develop` with `open-pr` |
-| `## Trazabilidad` comment and documentation PR with `Closes #N` | stays open | Action `document` (`document-changes`) |
+| Change PR to `develop` (with or without a SPEC), checks and tests green | stays open (`Refs #N`) | `develop` or this skill, with `open-pr` |
+| Merged into `develop`: the change is evaluated and documented; `## Trazabilidad` comment and documentation PR with `Closes #N` | stays open | Action `document` (`document-changes`), on every merged PR except `docs/` ones |
 | Closed | closed | Job `close-issues`, when the person merges the documentation PR |
 
-Without a SPEC (fix, data, research, docs, ci) the PR says `Closes #N`. Merging into `develop` does not close it by itself
-(`main` is the default branch), and `close-issues` only runs for PRs from a `docs/` branch with the `documentation` label:
-for any other PR, tell the person to close the issue after merging.
+**An issue is closed when its change is documented**, never by the change PR. There is no separate issue to document a change.
+A hand-made `docs/` PR (wiki, skills, guides) is itself the documentation: it says `Closes #N` and gets the `documentation` label.
 
 ## Limits
 

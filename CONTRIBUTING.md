@@ -70,8 +70,9 @@ fix(api): respeta el límite de una consulta por segundo a Nominatim
 1. **Un issue = un PR.** Si no entra en un PR, se divide el issue.
 2. Completá la plantilla: qué cambia, trazabilidad, evidencia de pruebas, desviaciones y cómo probarlo.
 3. Referencias al issue:
-   - PR de código con SPEC: `Refs #N` (el issue lo cierra el PR de documentación).
-   - PR sin SPEC (trivial, datos, investigación, docs): `Closes #N`.
+   - Todo PR de un cambio (con o sin SPEC): `Refs #N`. Un issue se cierra cuando el cambio queda documentado: al mergear en `develop`,
+     la Action `document` lo evalúa, actualiza la wiki y abre el PR de documentación con `Closes #N`; al mergear ese PR se cierra el issue.
+   - Un PR `docs/` hecho a mano (wiki, skills, guías) es en sí la documentación: lleva `Closes #N` y la etiqueta `documentation`.
 4. Los checks obligatorios en verde: `SPEC y wiki`, `Lint`, `Tests`, `Secretos (Gitleaks)`, `Workflows (actionlint)`, `Dependencias (SCA)` y `CodeQL`.
    Si uno falla, se corrige la causa; no se desactiva el control.
 5. **Merge con squash** en `develop`: un commit por PR. El título del PR sigue el formato de commit.
