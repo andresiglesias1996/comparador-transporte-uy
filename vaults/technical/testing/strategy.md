@@ -49,6 +49,8 @@ Cada cambio funcional se prueba en cuatro momentos, y cada uno lo hace una skill
 | Validación | Quien no escribió los tests comprueba que cubren el plan; el veredicto `requiere-revision` lo decide una persona | `validate-tests` |
 
 El resultado queda en la "Evidencia de pruebas" de la SPEC, en el PR y en `specs/validations/SPEC-NNN.md`.
+`spec.ps1 validate` (que corre en CI) da error si una SPEC `implementada` o `archivada` no tiene evidencia de cada escenario
+y un informe de validación aprobado.
 
 ## En CI
 
