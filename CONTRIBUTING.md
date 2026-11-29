@@ -21,6 +21,8 @@ Se trabaja con **git flow**: todo cambio entra a `develop` por **pull request**,
 La SPEC está viva solo mientras dura su PR; al mergear se archiva y ya no se edita (ADR 0015). Un cambio posterior lleva una SPEC nueva.
 
 El flujo completo con SPEC está en `vaults/technical/decisions/0007-spec-wiki-agents-flow.md`.
+Skills, `AGENTS.md` y este archivo van como documentación (rama `docs/`); los workflows y controles, por una rama `ci/`.
+Los agentes eligen el camino con la skill `start-change` y lo confirman con la persona antes de empezar; los PR los abren con la skill `open-pr`.
 
 ## 2. Ramas
 
@@ -34,7 +36,8 @@ El flujo completo con SPEC está en `vaults/technical/decisions/0007-spec-wiki-a
 | `fix/<issue>-<tema>` | Arreglos triviales |
 | `data/<AAAA-MM-DD>-<tema>` | Actualización de valores |
 | `research/<tema>` | Investigaciones |
-| `docs/<tema>` | Wiki (la Action de documentación usa `docs/SPEC-NNN`) |
+| `docs/<tema>` | Wiki, skills y guías (la Action de documentación usa `docs/SPEC-NNN`) |
+| `ci/<tema>` | Workflows y controles |
 | `dependabot/...` | Las crea Dependabot |
 
 Temas en minúsculas con guiones: `spec/SPEC-003-costo-energia`.

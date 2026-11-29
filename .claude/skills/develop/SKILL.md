@@ -64,8 +64,8 @@ If it adds tests and one fails, resume the development job with `SendMessage` to
    - `requiere-revision`: show the person each point; if they accept it, it is signed in the report.
    - `aprobado`: go on.
 2. If there are large deviations or unmet criteria, do not open the PR: show the person and decide whether to fix it or send the SPEC back to `en-revision`.
-3. **Open the PR to `develop`**, with the person's OK: `git push -u origin spec/SPEC-NNN-<slug>` and
-   `gh pr create --base develop` with the text development prepared and the evidence table (mentions `SPEC-NNN` and `Refs #N`).
+3. **Open the PR to `develop`** with the `open-pr` skill, with the person's OK, using the text development prepared and
+   the evidence table (mentions `SPEC-NNN` and `Refs #N`).
 
 ## If a job returns a BLOQUEO
 
