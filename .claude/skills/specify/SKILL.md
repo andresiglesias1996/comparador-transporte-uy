@@ -76,9 +76,9 @@ A new factor (a subsidy, a tax change, a new cost) or a rule change always goes 
 
 - **Rule:** the new `R-xx` (next free ID) or the change to an existing one, with its formula and variables, in "Requisitos" and "Diseño".
   `calculation-rules` is not edited now: `document-changes` adds the rule to the wiki once it is implemented.
-- **Data:** every real-world value it needs, with source and validity. If it is missing, research it with `research`;
-  new values enter `current-values` and `sources` in the format of `.claude/skills/search-knowledge/references/writing-notes.md`
-  ("Real-world numbers").
+- **Data:** list in the SPEC every real-world value it needs, with source and validity (fields as in
+  `.claude/skills/search-knowledge/references/writing-notes.md`, "Real-world numbers"). If it is missing, research it with `research`.
+  You do not edit `current-values` or `sources`: the values enter them later, with the implementation or through a `data/` branch.
 - **Tests:** at least one `E-n` scenario per new or changed `R-xx`, and a business case for `golden-set` if it changes a complete profile.
 - **"Notas de la wiki afectadas":** `factors` and `calculation-rules` always; `current-values`, `sources`, `golden-set` and `risks` when they apply.
 
