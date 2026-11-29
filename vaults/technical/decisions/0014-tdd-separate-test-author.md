@@ -3,13 +3,12 @@ titulo: "ADR 0014: TDD con los tests escritos por otro trabajo"
 tipo: decision
 area: proyecto
 tags: [technical, decision]
-actualizado: 2026-11-27
+actualizado: 2026-11-29
 responsable: Andrés
 relacionados:
   - "[[0007-spec-wiki-agents-flow]]"
   - "[[0013-main-develop-branches]]"
   - "[[strategy]]"
-  - "[[roles]]"
 ---
 
 # ADR 0014: TDD con los tests escritos por otro trabajo

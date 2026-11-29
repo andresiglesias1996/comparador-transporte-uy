@@ -41,7 +41,8 @@ The prompt starts with "Leé `.claude/skills/research/worker.md` y seguilo" and 
 ## 4. Synthesize
 
 When the 3 finish, review each file and create the synthesis in the same folder
-(`<YYYY-MM-DD>-<topic>-synthesis.md`, `tipo: investigacion`), in Spanish:
+(`<YYYY-MM-DD>-<topic>-synthesis.md`, `tipo: investigacion`), in Spanish, following
+`.claude/skills/search-knowledge/references/writing-notes.md`:
 
 - Answer to the topic in 3-5 lines.
 - What the sources agree on, what contradicts and what is missing.

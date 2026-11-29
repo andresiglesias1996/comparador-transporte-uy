@@ -3,11 +3,10 @@ titulo: "ADR 0006: Trabajo con issues escritos para agentes"
 tipo: decision
 area: proyecto
 tags: [technical, decision]
-actualizado: 2026-11-27
+actualizado: 2026-11-29
 responsable: Andrés
 relacionados:
   - "[[2026-11-25-github-issues-synthesis]]"
-  - "[[roles]]"
   - "[[initial-backlog]]"
   - "[[0007-spec-wiki-agents-flow]]"
 ---

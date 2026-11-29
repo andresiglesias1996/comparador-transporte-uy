@@ -3,7 +3,7 @@ titulo: Arquitectura
 tipo: concepto
 area: proyecto
 tags: [technical, concepto]
-actualizado: 2026-11-27
+actualizado: 2026-11-29
 responsable: Andrés
 relacionados:
   - "[[0009-stack-react-fastify-vercel-neon]]"
@@ -62,7 +62,7 @@ y destino          (búsqueda por dirección) ──────────► 
 ### `packages/data`
 - Un YAML por tema (`combustibles`, `tarifas-ute`, `omnibus`, `vehiculos`, `impuestos`…) con valor, contexto, fuente, fecha de consulta,
   vigencia y estado de verificación ([[conventions]]). Un esquema los valida en CI.
-- Es la fuente de verdad de los valores; se actualiza por PR con el playbook [[update-values]]. Neon no guarda estos datos.
+- Es la fuente de verdad de los valores; se actualiza por PR (rama `data/`). Neon no guarda estos datos.
 
 ### `packages/engine`
 - Funciones puras en TypeScript que implementan R-01 a R-13 de la vault business. Sin dependencias de red, base ni navegador.

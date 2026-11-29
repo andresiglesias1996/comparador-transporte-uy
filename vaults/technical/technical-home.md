@@ -3,7 +3,7 @@ titulo: Inicio · vault técnica
 tipo: indice
 area: proyecto
 tags: [technical, indice]
-actualizado: 2026-11-27
+actualizado: 2026-11-29
 responsable: Andrés
 relacionados:
   - "[[architecture]]"
@@ -15,20 +15,17 @@ relacionados:
   - "[[strategy]]"
   - "[[risks]]"
   - "[[golden-set]]"
-  - "[[roles]]"
-  - "[[update-values]]"
-  - "[[add-factor]]"
 ---
 
 # Inicio · vault técnica
 
-Cómo se construye, se testea y se opera el proyecto, y cómo trabajan los agentes.
+Cómo se construye, se testea y se opera el proyecto. Es información para consultar: las instrucciones para los agentes viven en las skills (`.claude/skills/`).
 Las reglas de negocio viven en la vault business.
 
 ## Software
 
 - [[architecture]]: flujo de la web, datos, ruteo, motor de cálculo e interfaz.
-- [[conventions]]: notas, código, tests y commits.
+- [[conventions]]: procedencia y vigencia de cada dato del mundo real.
 - [[ui-design]]: sistema de diseño de toda la app (principios, voz, tokens, formato de datos y patrones establecidos).
 - [[technical-pending]]: los temas técnicos a investigar (ruteo, ómnibus, ciclovías…).
 
@@ -72,12 +69,6 @@ Las reglas de negocio viven en la vault business.
 - [[strategy]]: niveles, propiedades y qué corre en CI.
 - [[risks]]: qué puede salir mal en el mundo real.
 - [[golden-set]]: casos con resultado esperado.
-
-## Agentes
-
-- [[roles]]: qué hace cada agente y qué puede tocar.
-- [[update-values]]: playbook mensual de precios y tarifas.
-- [[add-factor]]: playbook para sumar un factor nuevo.
 
 ## Relacionado en la vault business
 
