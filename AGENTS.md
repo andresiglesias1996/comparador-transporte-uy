@@ -9,11 +9,11 @@ issue → SPEC → desarrollo con TDD → wiki. El estado actual se consulta en 
 
 ## Antes de cualquier tarea
 
-1. **Buscá en la base con la skill `search-knowledge`**, aunque la pregunta sea general ("qué hay en el repo", "cómo seguimos").
-   Este archivo es solo la entrada: no reemplaza a las vaults.
-2. **Si la tarea coincide con una skill, usala**: el cómo vive en la skill, no acá. Si una skill no se activó cuando correspondía,
-   el problema está en su `description`: avisá para corregirla.
-3. **Si no está en la base, no lo completes de memoria**: usá la skill `research`.
+1. **Las vaults son información técnica y de negocio para consultar cuando la tarea lo necesita.** Se buscan con la skill
+   `search-knowledge`, aunque la pregunta sea general ("qué hay en el repo", "cómo seguimos"). Si algo no está ahí,
+   no lo completes de memoria: usá la skill `research`.
+2. **Las instrucciones viven en las skills y en este archivo.** Si la tarea coincide con una skill, usala. Si una skill no se activó
+   cuando correspondía, el problema está en su `description`: avisá para corregirla.
 
 ## Qué skill usar
 
