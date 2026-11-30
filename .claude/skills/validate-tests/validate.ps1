@@ -163,9 +163,12 @@ function Test-Calidad {
   $mut = [regex]::Match($ev, '(?im)^Mutation score:\s*([\d.,]+)\s*%').Groups[1].Value -replace ',', '.'
   $ramas = [regex]::Match($ev, '(?im)^Cobertura:.*?ramas\s*([\d.,]+)\s*%').Groups[1].Value -replace ',', '.'
   # La SPEC decide al diseñar si el mutation testing aplica (skill testing, paso "Estrategia"): "Mutation testing: no aplica: <motivo>"
-  $mutNoAplica = [regex]::Match($plan, '(?im)^Mutation testing:\s*no aplica\s*:\s*(\S[^\r\n]*)').Groups[1].Value.Trim()
+  # Solo cuenta si es la única línea "Mutation testing:" del plan (una plantilla sin limpiar trae las dos)
+  $lineasMut = @([regex]::Matches($plan, '(?im)^Mutation testing:[^\r\n]*'))
+  $mutNoAplica = if ($lineasMut.Count -eq 1) { [regex]::Match($lineasMut[0].Value, '(?i)^Mutation testing:\s*no aplica\s*:\s*(\S.*)$').Groups[1].Value.Trim() } else { '' }
   if ($mutNoAplica -match '^(<motivo>|…|\.\.\.)$') { $mutNoAplica = '' }
   $obs = @()
+  if ($lineasMut.Count -gt 1) { $obs += "el plan tiene $($lineasMut.Count) líneas 'Mutation testing:': tiene que quedar una sola" }
   if ($mutNoAplica) { $mut = "no aplica ($mutNoAplica)" }
   elseif (-not $mut) { $obs += 'la evidencia no informa el mutation score' }
   elseif ($cfg -and [double]$mut -lt $cfg.mutacion.umbral) { $obs += "mutation score $mut% debajo del umbral $($cfg.mutacion.umbral)%" }

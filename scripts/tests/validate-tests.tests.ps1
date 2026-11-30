@@ -160,6 +160,11 @@ $casos['mutación: sin decisión en el plan y sin score pide revisión'] = {
   Write-JUnit $r 'reports/junit.xml' @('E-1 suma')
   $v = Invoke-Validate $r; @{ Ok = $v.Veredicto -eq 'requiere-revision' -and $v.Informe -match 'no informa el mutation score'; V = $v; Raiz = $r }
 }
+$casos['mutación: las dos líneas en el plan (plantilla sin limpiar) pide revisión'] = {
+  $r = New-Repo (New-Spec @($filaE1) -Mutacion "Mutation testing: aplica (alcance: packages/engine/src)`nMutation testing: no aplica: x" -Evidencia 'Cobertura: líneas 100% · ramas 100%')
+  Write-JUnit $r 'reports/junit.xml' @('E-1 suma')
+  $v = Invoke-Validate $r; @{ Ok = $v.Veredicto -eq 'requiere-revision' -and $v.Informe -match "2 líneas 'Mutation testing:'" -and $v.Informe -match 'no informa el mutation score'; V = $v; Raiz = $r }
+}
 $casos['tdd: un commit no test( que toca tests se rechaza'] = {
   $r = New-Repo (New-Spec @($filaE1)); Write-JUnit $r 'reports/junit.xml' @('E-1 suma')
   Write-Archivo $r 'packages/engine/test/a.test.ts' ($testE1 + "// cambio`n"); Invoke-Git $r add -A; Invoke-Git $r commit -q -m 'feat(engine): toca un test'
