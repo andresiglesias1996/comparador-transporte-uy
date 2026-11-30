@@ -26,7 +26,7 @@ Before choosing a type, ask: **what behaviour fails if this test fails?** If the
 
 | Type | When | What the plan says |
 | --- | --- | --- |
-| `ci` | A CI check already proves it (lint, format, typecheck, the tests job itself, a build) | "Datos de entrada" names the check (e.g. job `Lint`) |
+| `ci` | A CI check already proves it (lint, format, typecheck, the tests job itself, a build) | "Datos de entrada" names the job exactly as in `.github/workflows`, in backticks (e.g. job `Lint`) |
 | `manual` | Only a person can check it (a deploy, an account setting, a look at production) | "Datos de entrada" says who checks what; the person signs it in the validation report |
 
 Examples from SPEC-001: "the root `package.json` has the scripts" and "the ESLint config bans `fetch` in the engine" were

@@ -117,12 +117,16 @@ $casos['sin número literal: el test no repite el resultado esperado y no pide r
   $v = Invoke-Validate $r; @{ Ok = $v.Veredicto -eq 'aprobado' -and $v.Codigo -eq 0; V = $v; Raiz = $r }
 }
 $casos['ci: escenario sin test que verifica un check del CI'] = {
-  $r = New-Repo (New-Spec @($filaE1, '| E-2 | Lint en verde | ci | job Lint | sin errores | CA-2 | ADR 0010 |')); Write-JUnit $r 'reports/junit.xml' @('E-1 suma')
+  $r = New-Repo (New-Spec @($filaE1, '| E-2 | Lint en verde | ci | job `Lint` | sin errores | CA-2 | ADR 0010 |')); Write-JUnit $r 'reports/junit.xml' @('E-1 suma')
   $v = Invoke-Validate $r; @{ Ok = $v.Veredicto -eq 'aprobado' -and $v.Codigo -eq 0 -and $v.Informe -match "E-2 \| ok \| sin test: lo verifica el check del CI 'Lint'"; V = $v; Raiz = $r }
 }
 $casos['ci: el check nombrado no existe en los workflows, pide revisión'] = {
-  $r = New-Repo (New-Spec @($filaE1, '| E-2 | Despliegue | ci | job Despliegue | sin errores | CA-2 | Diseño |')); Write-JUnit $r 'reports/junit.xml' @('E-1 suma')
-  $v = Invoke-Validate $r; @{ Ok = $v.Veredicto -eq 'requiere-revision' -and $v.Codigo -eq 1 -and $v.Informe -match 'no nombra un check que exista'; V = $v; Raiz = $r }
+  $r = New-Repo (New-Spec @($filaE1, '| E-2 | Despliegue | ci | job `Despliegue` | sin errores | CA-2 | Diseño |')); Write-JUnit $r 'reports/junit.xml' @('E-1 suma')
+  $v = Invoke-Validate $r; @{ Ok = $v.Veredicto -eq 'requiere-revision' -and $v.Codigo -eq 1 -and $v.Informe -match 'no nombra entre backticks un check que exista'; V = $v; Raiz = $r }
+}
+$casos['ci: una palabra suelta que coincide con un job no cuenta'] = {
+  $r = New-Repo (New-Spec @($filaE1, '| E-2 | Motor | ci | los tests del motor | sin errores | CA-2 | Diseño |')); Write-JUnit $r 'reports/junit.xml' @('E-1 suma')
+  $v = Invoke-Validate $r; @{ Ok = $v.Veredicto -eq 'requiere-revision' -and $v.Informe -match 'no nombra entre backticks'; V = $v; Raiz = $r }
 }
 $casos['manual: sin firma queda en requiere-revision y sale con 1'] = {
   $r = New-Repo (New-Spec @($filaE1, '| E-2 | Producción | manual | la persona abre la web | se ve la página | CA-2 | Diseño |')); Write-JUnit $r 'reports/junit.xml' @('E-1 suma')

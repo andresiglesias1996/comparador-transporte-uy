@@ -84,8 +84,9 @@ $checksCi = @(Get-ChildItem (Join-Path $Root '.github/workflows') -Filter *.yml 
 function Get-SinTest($e) {
   $tipo = $e.Tipo.Trim('`').Trim()
   if ($tipo -eq 'ci') {
-    $check = $checksCi | Where-Object { $e.Entrada -match "(?i)(?<![\w])$([regex]::Escape($_))(?![\w])" } | Select-Object -First 1
-    if (-not $check) { return [pscustomobject]@{ Escenario = $e.Id; Estado = 'requiere-revision'; Detalle = "tipo ci, pero 'Datos de entrada' ($($e.Entrada)) no nombra un check que exista en .github/workflows" } }
+    # El check va con su nombre exacto entre backticks (`Lint`): una palabra suelta ("los tests del motor") no cuenta
+    $check = $checksCi | Where-Object { $e.Entrada.Contains("``$_``") } | Select-Object -First 1
+    if (-not $check) { return [pscustomobject]@{ Escenario = $e.Id; Estado = 'requiere-revision'; Detalle = "tipo ci, pero 'Datos de entrada' ($($e.Entrada)) no nombra entre backticks un check que exista en .github/workflows" } }
     return [pscustomobject]@{ Escenario = $e.Id; Estado = 'ok'; Detalle = "sin test: lo verifica el check del CI '$check'" }
   }
   if ($tipo -eq 'manual') { return [pscustomobject]@{ Escenario = $e.Id; Estado = 'requiere-revision'; Detalle = "sin test: verificación manual que firma una persona ($($e.Entrada))" } }

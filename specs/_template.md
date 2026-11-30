@@ -157,7 +157,7 @@ Qué partes toca el cambio, qué tests existentes se ven afectados y qué tipos 
 
 Cada criterio `CA-n` tiene al menos un escenario; cada estado de pantalla y cada `CE-n` automatizable, también.
 Incluí casos límite y los riesgos del cambio (ver `vaults/technical/testing/risks.md`).
-**Tipo:** `unit`, `integration`, `screen`, `e2e` o `regression`; o, si no hay comportamiento que probar, `ci` (lo verifica un check del CI, nombrado en "Datos de entrada") o `manual` (lo verifica y firma una persona). Un test solo va si prueba comportamiento.
+**Tipo:** `unit`, `integration`, `screen`, `e2e` o `regression`; o, si no hay comportamiento que probar, `ci` (lo verifica un check del CI: en "Datos de entrada", su nombre exacto entre backticks, por ejemplo job `Lint`) o `manual` (lo verifica y firma una persona). Un test solo va si prueba comportamiento.
 **Oráculo:** de dónde sale el resultado esperado (cálculo a mano con la regla `R-xx`, valor de `current-values` con su `F-xx`, caso del golden set). Sin oráculo, la validación pide revisión humana.
 
 | ID | Escenario | Tipo | Datos de entrada | Resultado esperado | Cubre | Oráculo |
