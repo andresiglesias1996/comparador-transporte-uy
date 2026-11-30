@@ -313,13 +313,21 @@ se anota `pasa: protege el prototipo`.
 
 | Escenario | Test automatizado | Resultado | Ejecución |
 | --- | --- | --- | --- |
+| E-1 | `tooling/root-scripts.test.ts` › E-1 (3 tests) | pasa | `run-tests.ps1` (2026-11-29) |
+| E-2 | `packages/engine/test/index.test.ts` › E-2 | pasa | `run-tests.ps1` (2026-11-29) |
+| E-3 | `packages/data/test/index.test.ts` › E-3 | pasa | `run-tests.ps1` (2026-11-29) |
+| E-4 | `tooling/lint-engine-purity.test.ts` › E-4 | pasa | `run-tests.ps1` (2026-11-29) |
+| E-5 | `tooling/lint-engine-purity.test.ts` › E-5 | pasa | `run-tests.ps1` (2026-11-29) |
+| E-6 | `apps/web/test/build.test.ts` › E-6 | pasa | `run-tests.ps1` (2026-11-29) |
+| E-7 | `apps/web/test/build.test.ts` › E-7 | pasa | `run-tests.ps1` (2026-11-29) |
+| E-8 | `e2e/home.e2e.ts` › E-8 | pasa | `npx playwright test` (2026-11-29) |
 
 Resultado: `pasa` o `no aplica: <motivo>` (el motivo lo aprueba la persona al revisar el PR). Ejecución: comando local o enlace al CI.
 
-Cobertura: líneas N% · ramas N%
-Mutation score: N% (umbral N%)
+Cobertura: líneas 100% · ramas 100% (umbrales 80% y 75%; `coverage-report.ps1`, solo Vitest)
+Mutation score: no aplica: el motor no tiene reglas de cálculo y Stryker llega con la primera regla (ver Fuera de alcance); umbral 70% sin medir
 
-Mutantes vivos y su justificación (o "Ninguno"):
+Mutantes vivos y su justificación (o "Ninguno"): No aplica (sin mutation testing). Para E-1, E-4 y E-5, que pasaron desde el inicio, se probó a mano que detectan una regresión: sacar `fetch` de la regla del motor hace fallar E-4, y prohibir `fetch` en `apps/web` hace fallar E-5; E-1 compara los scripts y los proyectos del typecheck con el contrato.
 
 ## Desviaciones
 
