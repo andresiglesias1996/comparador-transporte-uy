@@ -42,7 +42,7 @@ Controles obligatorios en cada PR: Gitleaks, revisión de dependencias, CodeQL, 
 
 ```
 AGENTS.md                         ← entrada para agentes de IA
-CONTRIBUTING.md                   ← cómo se agrega algo al repo: git flow, caminos, ramas, commits y PR
+CONTRIBUTING.md                   ← cómo se agrega algo al repo: git flow, ramas, commits y lo que hace la persona
 .github/
 ├── ISSUE_TEMPLATE/issue.yml      ← plantilla de issue (solo el objetivo es obligatorio)
 ├── pull_request_template.md      ← trazabilidad y evidencia de pruebas

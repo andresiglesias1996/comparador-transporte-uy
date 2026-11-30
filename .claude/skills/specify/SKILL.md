@@ -24,16 +24,18 @@ values stay in Spanish exactly as in `specs/_template.md`, because the validator
 3. **Review the code** the change touches.
 4. **Challenge:** show the person contradictions (issue vs wiki vs code), unsourced assumptions and risks.
 5. **Research what is missing from the real world** with the `research` skill. Never make data up.
+   The SPEC branch does not exist yet: leave the notes uncommitted (no `research/` branch, no PR of their own); they go in step 8.
 6. **Weigh alternatives** by cost, risk and effort; recommend one.
 7. **Prepare the issue:** with the person, fill in goal, problem, scope and acceptance criteria adapted to the issue type
    (a research issue has no software criteria). Record questions and decisions as comments (`gh issue comment`).
 
-Research or documentation issues need no SPEC: they are solved with `research` or by editing the wiki.
+Research-only or documentation issues need no SPEC: they are solved with `research` or by editing the wiki.
 If the issue means building something, the SPEC **is written with the person, version by version**: first what is known, then
 what you look at (the screens, if any) and what that reveals. The SPEC stays in `borrador` the whole time.
 
 8. **SPEC version 1, with the person.** First the branch, from an up-to-date `develop` (`git switch develop` and `git pull`):
-   `git switch -c spec/SPEC-NNN-<slug>` (same slug as the SPEC file). Then
+   `git switch -c spec/SPEC-NNN-<slug>` (same slug as the SPEC file). If step 5 left research notes, commit them first, on their own
+   (`docs(wiki): investiga <tema>`): they travel in this branch's PR. Then
    `pwsh -NoProfile -File scripts/spec.ps1 new <slug> -Issue <n>` and fill in, talking it through: context, requirements, out of scope,
    `CA-n` criteria with example data and, if it creates or changes product screens (`apps/web/src/screens/`), the **brief** in "Pantallas" (user story, what the person does,
    what they need to see, data, capabilities and success criteria). The technical design and the test plan can stay unfinished:
@@ -45,7 +47,7 @@ what you look at (the screens, if any) and what that reveals. The SPEC stays in 
      "Cambios a la SPEC al ver las pantallas" (subsection "Elegida").
    - If a finding changes the brief (capabilities or success criteria), the alternatives are no longer comparable: adjust the chosen one
      or, if the way of doing the task changes, generate new alternatives.
-   - If real-world data is missing, research it with `research`; never fill it from memory.
+   - If real-world data is missing, research it with `research`; never fill it from memory. The notes go on this branch, in their own commit.
    - Repeat until the person is happy with the screens and the SPEC. Commit every version.
 10. **Complete the SPEC** with what was seen:
    - **Code-level technical design:** the SPEC makes the decisions; the developer (a smaller model) only implements.

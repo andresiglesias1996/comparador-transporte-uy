@@ -34,7 +34,7 @@ pwsh -NoProfile -File scripts/spec.ps1 validate SPEC-NNN
 Move the SPEC to `en-desarrollo` (`spec.ps1 status SPEC-NNN en-desarrollo`) and commit that change.
 
 **While a job runs, do not touch the folder:** do not edit files, switch branches or commit. You can talk with the person,
-search the knowledge base or research.
+search the knowledge base or research. Research notes go on this `spec/` branch, in their own commit, once the job has finished.
 
 ## 2. Tests in red
 
