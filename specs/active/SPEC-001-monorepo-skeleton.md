@@ -2,10 +2,10 @@
 id: SPEC-001
 titulo: Esqueleto del monorepo
 issue: "#19"
-estado: en-revision
+estado: aprobada
 creada: 2026-11-29
-aprobada_por: ""          # solo una persona; un agente nunca completa este campo
-aprobada_el: ""
+aprobada_por: Andrés
+aprobada_el: 2026-11-29
 pr: ""
 ---
 
