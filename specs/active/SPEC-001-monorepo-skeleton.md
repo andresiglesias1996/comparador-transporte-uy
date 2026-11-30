@@ -300,6 +300,14 @@ se anota `pasa: protege el prototipo`.
 
 | Escenario | Test automatizado | Falla con |
 | --- | --- | --- |
+| E-1 | `tooling/root-scripts.test.ts` › E-1 | pasa: protege la base (el `package.json` del cambio 1 ya tiene los scripts del contrato) |
+| E-2 | `packages/engine/test/index.test.ts` › E-2 | `Error: no implementado` al importar `@ctu/engine` (esqueleto de `ENGINE_VERSION`) |
+| E-3 | `packages/data/test/index.test.ts` › E-3 | `Error: no implementado` al importar `@ctu/data` (esqueleto de `DATA_VERSION`) |
+| E-4 | `tooling/lint-engine-purity.test.ts` › E-4 | pasa: protege la configuración (`eslint.config.js` ya tiene la regla de motor puro) |
+| E-5 | `tooling/lint-engine-purity.test.ts` › E-5 | pasa: protege la configuración (la regla no aplica a `apps/web`) |
+| E-6 | `apps/web/test/build.test.ts` › E-6 | Aserción: el `index.html` del build no contiene `<title>Comparador de transporte</title>` |
+| E-7 | `apps/web/test/build.test.ts` › E-7 | Aserción: el bundle no incluye `Motor ` (`HomePage` es un esqueleto) |
+| E-8 | `e2e/home.e2e.ts` › E-8 | Aserción: no hay encabezado de nivel 1 "Comparador de transporte" |
 
 ### Verde (después de implementar)
 
