@@ -24,3 +24,9 @@ dogfood-output/
 
 # Dependencias instaladas
 node_modules/
+
+# Salidas de build y de Playwright
+**/dist/
+test-results/
+playwright-report/
+*.tsbuildinfo

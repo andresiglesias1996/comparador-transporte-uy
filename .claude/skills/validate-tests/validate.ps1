@@ -2,13 +2,14 @@
 .SYNOPSIS
   Validación automática de los tests de una SPEC contra su plan de pruebas.
 
-  validate.ps1 <accion> -Spec SPEC-NNN [-Command "<cmd de tests>"] [-JUnit <ruta.xml>] [-Root <repo>]
+  validate.ps1 <accion> -Spec SPEC-NNN [-Command "<cmd de tests>"] [-JUnit <ruta.xml>] [-E2EJUnit <ruta.xml>] [-Root <repo>]
 
   Acciones:
     traceability   Cada escenario E-n del plan tiene uno o más tests que lo nombran (E-1, E1 o E_1 en el nombre del test)
     assertions     Cada test tiene aserciones, no solo débiles (toBeDefined, toBeTruthy, assert True…), verifica el resultado esperado
                    del plan, y el resultado esperado tiene oráculo (de dónde sale)
-    run            Corre -Command, lee el informe JUnit (-JUnit) y registra el resultado de cada test por escenario
+    run            Corre -Command, lee el informe JUnit (-JUnit) y registra el resultado de cada test por escenario.
+                   Si existe el informe JUnit de Playwright (-E2EJUnit), suma sus testcase a los de Vitest
     quality        La evidencia informa cobertura y mutation score, y alcanzan los umbrales de testing.config.json
     tdd            Los tests se escribieron antes del código y solo los cambiaron commits `test(` (trabajo de tests, ADR 0014).
                    Compara contra -Base (por defecto develop u origin/develop) desde el commit "docs(spec): aprueba SPEC-NNN"
@@ -21,6 +22,7 @@ param(
   [string]$Spec,
   [string]$Command,
   [string]$JUnit,
+  [string]$E2EJUnit,
   [string]$Root,
   [string]$Base
 )
@@ -116,6 +118,12 @@ function Invoke-Tests {
   }
   [xml]$x = Get-Content $xmlRuta -Raw
   $casos = @($x.SelectNodes('//testcase'))
+  # Los tests E2E (Playwright) tienen su propio informe: sus testcase se suman a los de Vitest
+  $e2eRuta = if ($E2EJUnit) { Join-Path $Root $E2EJUnit } else { $null }
+  if ($e2eRuta -and (Test-Path $e2eRuta)) {
+    [xml]$xe = Get-Content $e2eRuta -Raw
+    $casos += @($xe.SelectNodes('//testcase'))
+  }
   foreach ($e in $escenarios) {
     $n = $e.Id -replace 'E-', ''
     $mios = @($casos | Where-Object { $_.name -match "(?<![A-Za-z0-9])E[-_]?$n(?![0-9])" })

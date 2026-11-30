@@ -6,7 +6,7 @@
 name: ci
 
 on:
-  workflow_dispatch:   # para correrlo a mano (Actions → Run workflow)
+  workflow_dispatch: # para correrlo a mano (Actions → Run workflow)
   pull_request:
   push:
     branches: [main, develop]
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0          # para comparar con la rama base del PR
+          fetch-depth: 0 # para comparar con la rama base del PR
 
       # La SPEC está viva solo mientras dura su PR; archivada queda como registro histórico y no se edita (ADR 0015).
       - name: SPEC archivadas sin cambios
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0          # la validación TDD revisa el orden de los commits de la rama (ADR 0014)
+          fetch-depth: 0 # la validación TDD revisa el orden de los commits de la rama (ADR 0014)
 
       - name: ¿Hay proyecto?
         id: proyecto
@@ -156,4 +156,4 @@ jobs:
           $spec = [regex]::Match("$env:PR_BODY", 'SPEC-\d{3}').Value
           if (-not $spec) { 'El PR no menciona una SPEC: no hay plan que validar.'; exit 0 }
           $cfg = Get-Content testing.config.json -Raw | ConvertFrom-Json
-          ./.claude/skills/validate-tests/validate.ps1 all -Spec $spec -Command $cfg.tests.comando -JUnit $cfg.tests.junit -Base "origin/$env:GITHUB_BASE_REF"
+          ./.claude/skills/validate-tests/validate.ps1 all -Spec $spec -Command $cfg.tests.comando -JUnit $cfg.tests.junit -E2EJUnit $cfg.e2e.junit -Base "origin/$env:GITHUB_BASE_REF"
