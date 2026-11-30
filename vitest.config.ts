@@ -1,24 +1,9 @@
 import { defineConfig } from 'vitest/config'
 
+// Un proyecto por paquete o app que tenga tests. El motor y los datos se agregan cuando tengan comportamiento que probar.
 export default defineConfig({
   test: {
     projects: [
-      {
-        test: {
-          name: 'engine',
-          root: 'packages/engine',
-          include: ['test/**/*.test.ts'],
-          environment: 'node',
-        },
-      },
-      {
-        test: {
-          name: 'data',
-          root: 'packages/data',
-          include: ['test/**/*.test.ts'],
-          environment: 'node',
-        },
-      },
       {
         test: {
           name: 'web',
@@ -26,9 +11,6 @@ export default defineConfig({
           include: ['test/**/*.test.ts'],
           environment: 'node',
         },
-      },
-      {
-        test: { name: 'tooling', root: 'tooling', include: ['**/*.test.ts'], environment: 'node' },
       },
     ],
   },

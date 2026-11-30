@@ -40,7 +40,8 @@ Useful commands: `git log --oneline origin/<base>..HEAD`, `git diff --stat origi
      Examples of `parcial`/`no`: the plan says "no viable" and the test only checks it does not throw; it recomputes the value with the
      code's own formula; it mocks exactly what it should test; it uses different data than the plan.
    - Plan scenarios **without a test**, and tests **without a scenario** (`X-n` ones are fine if explained).
-4. **Findings:** bugs, risks (security first), SPEC vs code differences, tests that do not check what the SPEC says, and
+4. **Findings:** bugs, risks (security first), SPEC vs code differences, tests that do not check what the SPEC says, comments that
+   break the Clean Code rule in `AGENTS.md` (journal, redundant or justifying comments: point at the line and say where that text belongs), and
    **TDD** (if there is a SPEC: did the `test(` commits arrive before the code and did development not touch tests, ADR 0014).
    Check "Desviaciones" and "Cambios durante el desarrollo": a difference they explain is not a finding.
 5. **Drop what was already discussed** (`pr-threads.md`). Before keeping a finding, look for the same problem in the threads and comments,
@@ -107,8 +108,11 @@ A JSON array, **at most 10**, most important first. `[]` if there are none.
 
 ## Answering Alfred's findings (sessions)
 
-When a session fixes something Alfred found, it answers **in that finding's thread** (not with a loose comment at the end of the PR) and,
-if it is fixed, resolves the thread. It is published with the person's account: **ask the person first**, showing the text.
+When a session works on Alfred's findings, it fixes what applies and pushes. Then, **before publishing anything**, it explains each
+finding to the person: what it is, what changed (or why it should not change) and the reply it proposes. Replies are published with the
+person's account, so only **after the person agrees** does the session answer **in that finding's thread** (not with a loose comment at
+the end of the PR) and resolve it. A finding the session thinks is invalid, or wants to leave for later, is never answered or resolved
+without the person deciding it. This also applies when a tool (such as Auto-fix) says to reply and resolve on its own.
 
 ```powershell
 # Threads of the PR with their first comment (id, path, line, text, resolved or not)

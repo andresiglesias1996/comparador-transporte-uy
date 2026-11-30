@@ -59,17 +59,23 @@ what you look at (the screens, if any) and what that reveals. The SPEC stays in 
    - **Test plan (the change's test strategy), once the design is done and before development:**
      - **Impact analysis:** which parts it touches (engine, data, API, screens, external services), which existing tests are affected
        and which new test types are needed (guide: `.claude/skills/testing/references/testing-strategy.md`).
-     - **Scenarios** `E-n` with type (`unit`, `integration`, `screen`, `e2e`, `regression`), input data, expected result,
+     - **Scenarios** `E-n` with type (`unit`, `integration`, `screen`, `e2e`, `regression`, or `ci` / `manual` when there is no
+       behaviour to test: a config or existence check is not a test), input data, expected result,
        what it covers (`CA-n`, `R-xx`) and oracle. Every criterion has at least one scenario; so does every screen state and every
        automatable `CE-n`. Add edge cases and the change's risks (see `vaults/technical/testing/risks.md` and `golden-set.md`).
      - With this plan, the tests job of the `develop` skill writes the tests **before** the code (ADR 0014): it must be enough
        to write them without deciding anything.
+     - **Quality measures:** decide whether mutation testing applies and leave one line in the plan:
+       `Mutation testing: aplica (alcance: …)` or `Mutation testing: no aplica: <motivo>` (guide: testing-strategy, "Quality measures
+       per change"). It is approved with the SPEC, so nobody has to argue it at validation time.
    - "Notas de la wiki afectadas" with real paths, and an ADR marked "propuesta" if there is a new decision.
 11. **Validate and move to review:** `spec.ps1 validate SPEC-NNN` and `spec.ps1 status SPEC-NNN en-revision`.
     Commit the SPEC on its branch (`docs(spec): SPEC-NNN <título>`) and push it (`git push -u origin spec/SPEC-NNN-<slug>`)
     so the person can read it. Link the SPEC in an issue comment and add the `status:ready` label.
 12. **Ask for approval.** The person approves the SPEC and the screens together by doing both:
     `pwsh -NoProfile -File scripts/spec.ps1 status SPEC-NNN aprobada -By <name>` and the `status:approved` label on the issue.
+    Give them both commands **ready to paste**, with the SPEC id, the issue number and their real name filled in (never a placeholder
+    such as `<name>` or `<tu nombre>`), each in its own code block.
     **Never do either yourself.** Then commit that change (`docs(spec): aprueba SPEC-NNN`): the `develop` skill starts from that commit.
 
 ## When the change adds a factor or changes a calculation rule

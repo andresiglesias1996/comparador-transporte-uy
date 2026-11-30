@@ -52,6 +52,9 @@ foreach ($c in $casos) {
   try {
     New-Item -ItemType Directory -Force (Join-Path $raiz 'scripts'), (Join-Path $raiz 'specs/active'), (Join-Path $raiz 'specs/archive') | Out-Null
     Copy-Item $script (Join-Path $raiz 'scripts/spec.ps1')
+    New-Item -ItemType Directory -Force (Join-Path $raiz 'scripts/lib'), (Join-Path $raiz '.github/workflows') | Out-Null
+    Copy-Item (Join-Path $PSScriptRoot '..' 'lib' 'ci-jobs.ps1') (Join-Path $raiz 'scripts/lib/ci-jobs.ps1')
+    Set-Content -Encoding utf8 (Join-Path $raiz '.github/workflows/ci.yml') "name: ci`njobs:`n  lint:`n    name: Lint`n"
     Set-Content -Encoding utf8 (Join-Path $raiz 'specs/active/SPEC-900-caso.md') (New-Spec $c.Ruta $c.Pantallas)
     $salida = (& pwsh -NoProfile -File (Join-Path $raiz 'scripts/spec.ps1') validate SPEC-900 2>&1) -join "`n"
     $errorPantallas = ($salida -split "`n") | Where-Object { $_ -match 'Pantallas|pantallas de producto' }

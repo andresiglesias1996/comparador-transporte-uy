@@ -14,12 +14,12 @@ The commands for each tool are in `testing.config.json` (repo root). Test names 
 | # | Stage | What you do | Tool |
 | --- | --- | --- | --- |
 | 1 | Analyse | Read the SPEC: `CA-n` criteria, **impact analysis**, `E-n` scenarios with their type, oracles, `R-xx` rules and risks | SPEC, `search-knowledge` |
-| 2 | Design | Per scenario, data and assertions according to its type (`unit`, `integration`, `screen`, `e2e`, `regression`) | [testing-strategy](references/testing-strategy.md) |
+| 2 | Design | Per scenario, data and assertions according to its type (`unit`, `integration`, `screen`, `e2e`, `regression`). `ci` and `manual` scenarios get no test | [testing-strategy](references/testing-strategy.md) |
 | 3 | Write | One test (or more) per scenario, with `E-n` and `R-xx` in the name; assertions on the expected result | [test-quality](references/test-quality.md) |
 | 4 | Red | Run the tests **before the code**: each fails on the assertion or on `no implementado`, not on syntax or imports | `scripts/run-tests.ps1` |
 | — | *(development implements until they pass)* | | |
 | 5 | Green | Run the tests: all pass. If one fails, do not adjust it to pass: report it | `scripts/run-tests.ps1` |
-| 6 | Mutate | Mutation testing on the change's code | `scripts/run-mutation.ps1` |
+| 6 | Mutate | Mutation testing on the change's code, **only if the plan says it applies** (`Mutation testing: no aplica: <motivo>` skips it) | `scripts/run-mutation.ps1` |
 | 7 | Improve | For each surviving mutant: add or strengthen a test, or justify that it is equivalent | [test-quality](references/test-quality.md) |
 | 8 | Report | Fill in the SPEC's "Evidencia de pruebas": Rojo, Verde, coverage and mutation score | `scripts/coverage-report.ps1` |
 
@@ -38,6 +38,8 @@ Each script accepts `-ReadOnly` to analyse an existing report without running th
 - **A test that never failed proved nothing.** That is why it is written first and seen failing (red); mutation testing confirms it
   still catches errors once the code exists.
 - **A red test fails for the right reason:** the assertion or `no implementado`. A syntax, import or data error is not red: it is a broken test.
+- **A test only when there is behaviour.** Configuration and existence checks are `ci` or `manual` scenarios, not tests
+  (see [testing-strategy](references/testing-strategy.md)). Never write or bend a test to satisfy the validator.
 - **Tests are not adapted to the code.** If the code does not pass them, the code gets fixed; if the test is wrong, the person decides.
 - **High coverage is not quality:** it says which code ran, not what was verified. Mutation score is the main measure.
 - **Thresholds** (in `testing.config.json`): mutation score ≥ 70% on the change's code, branches ≥ 75%, lines ≥ 80%.
@@ -53,3 +55,4 @@ In the SPEC's "Evidencia de pruebas" section (in Spanish):
 2. **Verde:** scenario → test → result → run.
 3. A line `Cobertura: líneas N% · ramas N%`.
 4. A line `Mutation score: N% (umbral N%)` and the list of surviving mutants with their justification, if any remain.
+   If the plan says mutation does not apply, write `Mutation score: no aplica (<motivo del plan>)`.

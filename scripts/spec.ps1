@@ -23,13 +23,15 @@ param(
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $Raiz = Resolve-Path (Join-Path $PSScriptRoot '..')
+. (Join-Path $PSScriptRoot 'lib/ci-jobs.ps1')
+$ChecksCi = Get-ChecksCi $Raiz
 $Activas = Join-Path $Raiz 'specs/active'
 $Archivo = Join-Path $Raiz 'specs/archive'
 $Plantilla = Join-Path $Raiz 'specs/_template.md'
 $Vaults = Join-Path $Raiz 'vaults'
 New-Item -ItemType Directory -Force $Activas, $Archivo | Out-Null
 
-$TiposTest = 'unit', 'integration', 'screen', 'e2e', 'regression'
+$TiposTest = 'unit', 'integration', 'screen', 'e2e', 'regression', 'ci', 'manual'
 $Estados = 'borrador', 'en-revision', 'aprobada', 'en-desarrollo', 'implementada', 'archivada'
 $Transiciones = @{
   'borrador'      = @('en-revision')
@@ -145,6 +147,20 @@ function Get-ErroresPlan($s) {
   foreach ($f in $filas) {
     if (-not $f[1] -or -not $f[4] -or $f[2] -match '·') { "escenario $($f[0]) incompleto (escenario, tipo y resultado esperado)" }
     elseif ($f[2].Trim('`') -notin $TiposTest) { "escenario $($f[0]) con tipo '$($f[2])' (debe ser $($TiposTest -join ', '))" }
+  }
+  # Medidas de calidad: el plan decide si el mutation testing aplica (una sola línea, con el motivo si no aplica).
+  # Solo para las SPEC en borrador o en revisión: una SPEC aprobada no se reabre por una regla posterior.
+  $mut = @(if ($s.Estado -notin 'borrador', 'en-revision') { 'aplica (alcance: no se revisa)' } else { [regex]::Matches((Get-Seccion $s 'Plan de pruebas'), '(?im)^Mutation testing:[ \t]*([^\r\n]*)\r?$') | ForEach-Object { $_.Groups[1].Value.Trim() } })
+  if ($mut.Count -ne 1) { "plan de pruebas: dejá una sola línea 'Mutation testing: aplica (alcance: …)' o 'Mutation testing: no aplica: <motivo>'" }
+  elseif ($mut[0] -notmatch '^(no aplica|aplica)\b') { "plan de pruebas: 'Mutation testing:' tiene que decir 'aplica (alcance: …)' o 'no aplica: <motivo>'" }
+  elseif ($mut[0] -match '^no aplica' -and $mut[0] -notmatch '^no aplica\s*:\s*(?!<motivo>|…|\.\.\.)\S') { "plan de pruebas: 'Mutation testing: no aplica' necesita el motivo" }
+  elseif ($mut[0] -match '^aplica' -and ($mut[0] -match '…|\.\.\.' -or $mut[0] -notmatch '^aplica\s*\(\s*alcance\s*:\s*\S')) { "plan de pruebas: completar el alcance del mutation testing ('aplica (alcance: <carpetas>)')" }
+  foreach ($f in $filas | Where-Object { $_[2].Trim('`') -in 'ci', 'manual' }) {
+    if (-not $f[3]) { "escenario $($f[0]) de tipo $($f[2].Trim('`')): 'Datos de entrada' tiene que decir qué check o quién lo verifica" }
+    # Lo mismo que exige validate-tests: un escenario `ci` nombra entre backticks un job que existe en .github/workflows
+    elseif ($f[2].Trim('`') -eq 'ci' -and -not ($ChecksCi | Where-Object { $f[3].Contains("``$_``") })) {
+      "escenario $($f[0]) de tipo ci: 'Datos de entrada' tiene que nombrar entre backticks un job de .github/workflows ($($ChecksCi -join ', '))"
+    }
   }
   $cubiertos = ($filas | ForEach-Object { $_[5] }) -join ' '
   foreach ($c in $crit) { if ($cubiertos -notmatch "\b$c\b") { "el criterio $c no tiene escenario en el plan de pruebas" } }

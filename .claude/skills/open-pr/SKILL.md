@@ -61,6 +61,6 @@ unless the person asks for a draft.
 ## 5. After opening
 
 - Give the person the PR link.
-- Alfred (Action `review`) comments on every push. Answer each finding in its own thread and resolve it: follow
-  "Answering Alfred's findings" in `.claude/skills/review-pr/SKILL.md`.
+- Alfred (Action `review`) comments on every push. Fix what applies, then explain each finding to the person and answer and resolve
+  its thread only with their OK: follow "Answering Alfred's findings" in `.claude/skills/review-pr/SKILL.md`.
 - The PR can only be merged when the required checks pass and every thread is resolved. **Do not merge it:** the person does.

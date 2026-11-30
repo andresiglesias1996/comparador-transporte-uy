@@ -5,18 +5,21 @@
   validate.ps1 <accion> -Spec SPEC-NNN [-Command "<cmd de tests>"] [-JUnit <ruta.xml>] [-E2EJUnit <ruta.xml>] [-Root <repo>]
 
   Acciones:
-    traceability   Cada escenario E-n del plan tiene uno o más tests que lo nombran (E-1, E1 o E_1 en el nombre del test)
-    assertions     Cada test tiene aserciones, no solo débiles (toBeDefined, toBeTruthy, assert True…), verifica el resultado esperado
-                   del plan, y el resultado esperado tiene oráculo (de dónde sale)
+    traceability   Cada escenario E-n del plan tiene uno o más tests que lo nombran (E-1, E1 o E_1 en el nombre del test).
+                   Los escenarios de tipo `ci` (los verifica un check del CI) y `manual` (los verifica y firma una persona) no llevan test
+    assertions     Cada test tiene aserciones, no solo débiles (toBeDefined, toBeTruthy, assert True…), y el resultado esperado
+                   tiene oráculo (de dónde sale). Si la aserción comprueba el resultado del plan lo juzga una persona (skill validate-tests)
     run            Corre -Command, lee el informe JUnit (-JUnit) y registra el resultado de cada test por escenario.
                    Si existe el informe JUnit de Playwright (-E2EJUnit), suma sus testcase a los de Vitest
-    quality        La evidencia informa cobertura y mutation score, y alcanzan los umbrales de testing.config.json
+    quality        La evidencia informa cobertura y mutation score, y alcanzan los umbrales de testing.config.json.
+                   Si el plan de pruebas dice "Mutation testing: no aplica: <motivo>" (decidido al diseñar), no se exige el mutation score
     tdd            Los tests se escribieron antes del código y solo los cambiaron commits `test(` (trabajo de tests, ADR 0014).
                    Compara contra -Base (por defecto develop u origin/develop) desde el commit "docs(spec): aprueba SPEC-NNN"
     all            Las cinco y escribe el informe en specs/validations/SPEC-NNN.md
 
   Veredicto: aprobado · rechazado · requiere-revision. Exit 0 si es aprobado, o si es requiere-revision y el informe que ya existe
   tiene "Revisado por:" completo (la persona firmó la revisión: `all` conserva esa línea y la sección de revisión). Con rechazado, exit 1.
+  Un escenario `manual` siempre deja el veredicto en requiere-revision: lo cierra la firma de la persona.
 #>
 param(
   [Parameter(Position = 0)][ValidateSet('traceability', 'assertions', 'run', 'quality', 'tdd', 'all', 'help')][string]$Accion = 'help',
@@ -72,12 +75,34 @@ foreach ($e in $escenarios) {
   $e.Tests = @($bloques | Where-Object { $_.Nombre -match "(?<![A-Za-z0-9])E[-_]?$n(?![0-9])" })
 }
 
+# Escenarios sin test: `ci` lo verifica un check del CI (nombrado en "Datos de entrada"); `manual` lo verifica y firma una persona.
+# Un test solo va cuando hay comportamiento que probar (skill testing).
+# Nombres de los checks del CI (`name:` de los jobs en .github/workflows): un escenario `ci` tiene que nombrar uno que exista
+# Solo hace falta si hay escenarios `ci`. La función sale del repo validado (-Root) o, si no la trae, del repo de este script.
+$checksCi = @()
+if ($escenarios | Where-Object { $_.Tipo.Trim('`').Trim() -eq 'ci' }) {
+  $lib = @((Join-Path $Root 'scripts/lib/ci-jobs.ps1'), (Join-Path $PSScriptRoot '../../../scripts/lib/ci-jobs.ps1')) | Where-Object { Test-Path $_ } | Select-Object -First 1
+  if ($lib) { . $lib; $checksCi = Get-ChecksCi $Root }
+}
+function Get-SinTest($e) {
+  $tipo = $e.Tipo.Trim('`').Trim()
+  if ($tipo -eq 'ci') {
+    # El check va con su nombre exacto entre backticks (`Lint`): una palabra suelta ("los tests del motor") no cuenta
+    $check = $checksCi | Where-Object { $e.Entrada.Contains("``$_``") } | Select-Object -First 1
+    if (-not $check) { return [pscustomobject]@{ Escenario = $e.Id; Estado = 'requiere-revision'; Detalle = "tipo ci, pero 'Datos de entrada' ($($e.Entrada)) no nombra entre backticks un check que exista en .github/workflows" } }
+    return [pscustomobject]@{ Escenario = $e.Id; Estado = 'ok'; Detalle = "sin test: lo verifica el check del CI '$check'" }
+  }
+  if ($tipo -eq 'manual') { return [pscustomobject]@{ Escenario = $e.Id; Estado = 'requiere-revision'; Detalle = "sin test: verificación manual que firma una persona ($($e.Entrada))" } }
+  $null
+}
+
 # ---------- acciones ----------
 $asercion = 'expect\s*\(|assert|should\.|\.should|Assert\.|t\.(Error|Fatal)|require\.'
 $debil = 'toBeDefined\(\)|toBeTruthy\(\)|not\.toThrow\(\)|toBeFalsy\(\)|assert\s+True\b|assertTrue\(\s*true\s*\)|expect\(\s*true\s*\)|assert\s+\w+\s*$|assertIsNotNone|toBeInstanceOf'
 
 function Test-Trazabilidad {
   foreach ($e in $escenarios) {
+    $st = Get-SinTest $e; if ($st) { $st; continue }
     [pscustomobject]@{ Escenario = $e.Id; Tests = $e.Tests.Count
       Estado = if ($e.Tests.Count) { 'ok' } else { 'rechazado' }
       Detalle = if ($e.Tests.Count) { ($e.Tests | ForEach-Object { "$($_.Archivo):$($_.Linea)" }) -join ', ' } else { 'ningún test nombra este escenario' } }
@@ -86,20 +111,15 @@ function Test-Trazabilidad {
 
 function Test-Aserciones {
   foreach ($e in $escenarios) {
+    $st = Get-SinTest $e; if ($st) { $st; continue }
     if (-not $e.Tests.Count) { [pscustomobject]@{ Escenario = $e.Id; Estado = 'rechazado'; Detalle = 'sin tests' }; continue }
-    $numeros = @([regex]::Matches($e.Esperado, '\d+(?:[.,]\d+)?') | ForEach-Object { $_.Value })
+    # Si la aserción comprueba el resultado del plan lo juzga quien valida (skill validate-tests): acá no se buscan valores literales.
     $problemas = @()
     if (-not $e.Oraculo) { $problemas += 'oráculo sin justificación: el plan no dice de dónde sale el resultado esperado' }
     $problemas += foreach ($t in $e.Tests) {
       $lineasAsercion = @($t.Cuerpo -split '\n' | Where-Object { $_ -match $asercion })
       if (-not $lineasAsercion.Count) { "$($t.Nombre): sin aserciones (solo ejecuta)"; continue }
       if (-not ($lineasAsercion | Where-Object { $_ -notmatch $debil })) { "$($t.Nombre): solo aserciones débiles (no comprueban el resultado)" }
-      if ($numeros.Count) {
-        $variantes = $numeros | ForEach-Object { $_; $_ -replace ',', '.'; $_ -replace '\.', '' }
-        if (-not ($variantes | Where-Object { $t.Cuerpo -match "(?<![\d.])$([regex]::Escape($_))(?![\d])" })) {
-          "$($t.Nombre): no aparece el resultado esperado del plan ($($numeros -join ', '))"
-        }
-      }
     }
     [pscustomobject]@{ Escenario = $e.Id
       Estado = if (-not $problemas) { 'ok' } elseif ($problemas -match 'sin aserciones') { 'rechazado' } else { 'requiere-revision' }
@@ -126,6 +146,7 @@ function Invoke-Tests {
     $casos += @($xe.SelectNodes('//testcase'))
   }
   foreach ($e in $escenarios) {
+    $st = Get-SinTest $e; if ($st) { $st; continue }
     $n = $e.Id -replace 'E-', ''
     $mios = @($casos | Where-Object { $_.name -match "(?<![A-Za-z0-9])E[-_]?$n(?![0-9])" })
     if (-not $mios.Count) { [pscustomobject]@{ Escenario = $e.Id; Estado = 'rechazado'; Detalle = 'ningún test de este escenario se ejecutó' }; continue }
@@ -144,13 +165,20 @@ function Test-Calidad {
   $cfg = if (Test-Path $cfgRuta) { Get-Content $cfgRuta -Raw | ConvertFrom-Json } else { $null }
   $mut = [regex]::Match($ev, '(?im)^Mutation score:\s*([\d.,]+)\s*%').Groups[1].Value -replace ',', '.'
   $ramas = [regex]::Match($ev, '(?im)^Cobertura:.*?ramas\s*([\d.,]+)\s*%').Groups[1].Value -replace ',', '.'
+  # La SPEC decide al diseñar si el mutation testing aplica: "Mutation testing: no aplica: <motivo>"
+  # Solo cuenta si es la única línea "Mutation testing:" del plan (una plantilla sin limpiar trae las dos)
+  $lineasMut = @([regex]::Matches($plan, '(?im)^Mutation testing:[^\r\n]*'))
+  $mutNoAplica = if ($lineasMut.Count -eq 1) { [regex]::Match($lineasMut[0].Value, '(?i)^Mutation testing:\s*no aplica\s*:\s*(\S.*)$').Groups[1].Value.Trim() } else { '' }
+  if ($mutNoAplica -match '^(<motivo>|…|\.\.\.)$') { $mutNoAplica = '' }
   $obs = @()
-  if (-not $mut) { $obs += 'la evidencia no informa el mutation score' }
+  if ($lineasMut.Count -gt 1) { $obs += "el plan tiene $($lineasMut.Count) líneas 'Mutation testing:': tiene que quedar una sola" }
+  if ($mutNoAplica) { $mut = "no aplica ($mutNoAplica)" }
+  elseif (-not $mut) { $obs += 'la evidencia no informa el mutation score' }
   elseif ($cfg -and [double]$mut -lt $cfg.mutacion.umbral) { $obs += "mutation score $mut% debajo del umbral $($cfg.mutacion.umbral)%" }
   if (-not $ramas) { $obs += 'la evidencia no informa la cobertura de ramas' }
   elseif ($cfg -and [double]$ramas -lt $cfg.cobertura.umbral_ramas) { $obs += "cobertura de ramas $ramas% debajo del umbral $($cfg.cobertura.umbral_ramas)%" }
   [pscustomobject]@{ Escenario = 'todos'; Estado = if ($obs) { 'requiere-revision' } else { 'ok' }
-    Detalle = if ($obs) { $obs -join '; ' } else { "mutation score $mut%, ramas $ramas%" } }
+    Detalle = if ($obs) { $obs -join '; ' } elseif ($mutNoAplica) { "mutation score $mut, ramas $ramas%" } else { "mutation score $mut%, ramas $ramas%" } }
 }
 
 # Filas de la tabla "Cambios durante el desarrollo" de un texto de SPEC que tienen "Aprobado por" completo: una por hash citado

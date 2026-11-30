@@ -49,6 +49,14 @@ jobs:
         shell: pwsh
         run: ./scripts/tests/spec-pantallas.tests.ps1
 
+      - name: Tests de validate-tests
+        shell: pwsh
+        run: ./scripts/tests/validate-tests.tests.ps1
+
+      - name: Tests del plan de pruebas de spec.ps1
+        shell: pwsh
+        run: ./scripts/tests/spec-plan.tests.ps1
+
       - name: Enlaces de la wiki
         shell: pwsh
         run: ./.claude/skills/search-knowledge/search.ps1 broken
@@ -153,7 +161,16 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
-          $spec = [regex]::Match("$env:PR_BODY", 'SPEC-\d{3}').Value
-          if (-not $spec) { 'El PR no menciona una SPEC: no hay plan que validar.'; exit 0 }
+          # La SPEC del PR es la de la línea "SPEC:" de Trazabilidad (plantilla del PR), no cualquier mención en el texto.
+          # Si esa línea existe tiene que decir una SPEC o "No aplica": cualquier otra cosa falla, para no saltear la validación.
+          $linea = [regex]::Match("$env:PR_BODY", '(?mi)^\s*[-*]\s*\**SPEC\**\s*:\s*\**(.*)$')
+          if (-not $linea.Success) { 'El PR no tiene la línea SPEC de Trazabilidad (por ejemplo, Dependabot): no hay plan que validar.'; exit 0 }
+          $valor = $linea.Groups[1].Value.Trim()
+          $spec = [regex]::Match($valor, 'SPEC-\d{3}').Value
+          if (-not $spec) {
+            if ($valor -match '^(?i)no aplica\b') { 'El PR dice "SPEC: No aplica": no hay plan que validar.'; exit 0 }
+            "::error::La línea SPEC de Trazabilidad no dice una SPEC (SPEC-NNN) ni 'No aplica': '$valor'"
+            exit 1
+          }
           $cfg = Get-Content testing.config.json -Raw | ConvertFrom-Json
           ./.claude/skills/validate-tests/validate.ps1 all -Spec $spec -Command $cfg.tests.comando -JUnit $cfg.tests.junit -E2EJUnit $cfg.e2e.junit -Base "origin/$env:GITHUB_BASE_REF"

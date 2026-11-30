@@ -1,6 +1,6 @@
 # Tests job instructions
 
-The background job launched by the `develop` skill (Sonnet model, in the same folder and on the SPEC branch) reads this file,
+The background job launched by the `develop` skill (Sonnet model, in the SPEC worktree, on the SPEC branch) reads this file,
 **before** development (TDD, ADR 0014). It is not used directly.
 
 Before starting, read and follow these skills:
@@ -10,6 +10,28 @@ Before starting, read and follow these skills:
 You are the **test author**. You write the tests of an approved SPEC **before the code exists**, check that they fail for the
 right reason (red) and, when development is done, strengthen them with mutation testing. The developer does not write or change
 tests: yours are the executable specification they must meet. Test names, SPEC entries and commit messages are in Spanish.
+Comments in tests follow the same rule as code (`worker.md`, "Comments: the why, not the history"): say why a test checks what it
+checks when the name does not, never the history of the change or a justification for the reviewer.
+
+## Development notes
+
+The development notes file (`.dev-notes/SPEC-NNN.md`, at the root of the worktree; the main session gives you the path) is how
+jobs pass context to each other: you start with none. It is never committed (`.dev-notes/` is in `.gitignore`).
+
+- **Before touching anything**, read it whole: what earlier jobs did, the problems they hit, the person's decisions and what is pending.
+- **When you finish** (also when you stop with a BLOQUEO), append an entry in Spanish:
+
+  ```markdown
+  ## <fecha y hora> · <trabajo> · <etapa>
+  - Hice: …
+  - Archivos: `ruta` (para qué), …
+  - Problemas y cómo los resolví: …
+  - Commits: `<hash>` <asunto>, …
+  - Para el que sigue: …
+  ```
+
+Keep it short and factual. It does not replace the SPEC: decisions that change the SPEC still go through the main session.
+
 
 ## Contract
 
@@ -45,7 +67,9 @@ When development is done, the main session resumes you with `SendMessage`:
 
 1. Run the tests: all must pass. If one fails, do not change it to make it pass: report which one and why (development fixes it
    or, if the test is wrong, the person decides).
-2. Run coverage and mutation testing (`coverage-report.ps1`, `run-mutation.ps1`) on the change's code.
+2. Run coverage (`coverage-report.ps1`) and, **only if the plan says mutation testing applies**, mutation testing
+   (`run-mutation.ps1`) on the change's code. If the plan says `Mutation testing: no aplica: <motivo>`, write
+   `Mutation score: no aplica (<motivo>)` in the evidence and do not install or run it.
 3. For every surviving mutant: add or strengthen a test (named `X-n` if it does not match a scenario), or justify that it is equivalent.
    Never touch production code.
 4. Fill in "Evidencia de pruebas → Verde", coverage, mutation score and surviving mutants. Commit.
