@@ -149,7 +149,7 @@ function Get-ErroresPlan($s) {
     elseif ($f[2].Trim('`') -notin $TiposTest) { "escenario $($f[0]) con tipo '$($f[2])' (debe ser $($TiposTest -join ', '))" }
   }
   # Medidas de calidad: el plan decide si el mutation testing aplica (una sola línea, con el motivo si no aplica).
-  # Vale para las SPEC que se están escribiendo; las ya aprobadas antes de esta regla (issue #30) no se reabren.
+  # Solo para las SPEC en borrador o en revisión: una SPEC aprobada no se reabre por una regla posterior.
   $mut = @(if ($s.Estado -notin 'borrador', 'en-revision') { 'aplica (alcance: no se revisa)' } else { [regex]::Matches((Get-Seccion $s 'Plan de pruebas'), '(?im)^Mutation testing:[ \t]*([^\r\n]*)\r?$') | ForEach-Object { $_.Groups[1].Value.Trim() } })
   if ($mut.Count -ne 1) { "plan de pruebas: dejá una sola línea 'Mutation testing: aplica (alcance: …)' o 'Mutation testing: no aplica: <motivo>'" }
   elseif ($mut[0] -notmatch '^(no aplica|aplica)\b') { "plan de pruebas: 'Mutation testing:' tiene que decir 'aplica (alcance: …)' o 'no aplica: <motivo>'" }

@@ -113,8 +113,7 @@ function Test-Aserciones {
   foreach ($e in $escenarios) {
     $st = Get-SinTest $e; if ($st) { $st; continue }
     if (-not $e.Tests.Count) { [pscustomobject]@{ Escenario = $e.Id; Estado = 'rechazado'; Detalle = 'sin tests' }; continue }
-    # No se busca el número literal del resultado esperado en el test: empujaba a escribir aserciones para conformar al
-    # validador. Si la aserción comprueba el resultado del plan lo decide la revisión del criterio (skill validate-tests).
+    # Si la aserción comprueba el resultado del plan lo juzga quien valida (skill validate-tests): acá no se buscan valores literales.
     $problemas = @()
     if (-not $e.Oraculo) { $problemas += 'oráculo sin justificación: el plan no dice de dónde sale el resultado esperado' }
     $problemas += foreach ($t in $e.Tests) {
@@ -166,7 +165,7 @@ function Test-Calidad {
   $cfg = if (Test-Path $cfgRuta) { Get-Content $cfgRuta -Raw | ConvertFrom-Json } else { $null }
   $mut = [regex]::Match($ev, '(?im)^Mutation score:\s*([\d.,]+)\s*%').Groups[1].Value -replace ',', '.'
   $ramas = [regex]::Match($ev, '(?im)^Cobertura:.*?ramas\s*([\d.,]+)\s*%').Groups[1].Value -replace ',', '.'
-  # La SPEC decide al diseñar si el mutation testing aplica (skill testing, paso "Estrategia"): "Mutation testing: no aplica: <motivo>"
+  # La SPEC decide al diseñar si el mutation testing aplica: "Mutation testing: no aplica: <motivo>"
   # Solo cuenta si es la única línea "Mutation testing:" del plan (una plantilla sin limpiar trae las dos)
   $lineasMut = @([regex]::Matches($plan, '(?im)^Mutation testing:[^\r\n]*'))
   $mutNoAplica = if ($lineasMut.Count -eq 1) { [regex]::Match($lineasMut[0].Value, '(?i)^Mutation testing:\s*no aplica\s*:\s*(\S.*)$').Groups[1].Value.Trim() } else { '' }

@@ -51,6 +51,12 @@ from the tests job.
   `calculation-rules` note, ASCII-only in code (`km_año` → `km_anio`).
 - Money in UYU (and USD when the price is published in dollars) as integers or fixed-precision decimals; never floats for amounts.
 - Values from the real world come from `packages/data`, never as bare numbers in code.
+- **Comments: the why, not the history** (Clean Code, chapter 4). A comment explains *why* the code is the way it is when the code
+  cannot say it: a business rule (`// R-03 …`), an external constraint, a non-obvious trap. Never write *journal* comments (what you
+  did or changed, the SPEC, issue, PR or BLOQUEO that led to it), *redundant* ones (repeat what the code says) or *mumbling* ones
+  (justify a decision to the reviewer: "para que pase el test", "como pide la SPEC", "lo dejé así porque…"). That history goes in the
+  commit message, the SPEC's "Desviaciones" or the development notes. If the code seems to need a justification, improve a name or
+  simplify it instead.
 
 ## How you work
 
