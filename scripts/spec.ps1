@@ -29,7 +29,7 @@ $Plantilla = Join-Path $Raiz 'specs/_template.md'
 $Vaults = Join-Path $Raiz 'vaults'
 New-Item -ItemType Directory -Force $Activas, $Archivo | Out-Null
 
-$TiposTest = 'unit', 'integration', 'screen', 'e2e', 'regression'
+$TiposTest = 'unit', 'integration', 'screen', 'e2e', 'regression', 'ci', 'manual'
 $Estados = 'borrador', 'en-revision', 'aprobada', 'en-desarrollo', 'implementada', 'archivada'
 $Transiciones = @{
   'borrador'      = @('en-revision')
@@ -145,6 +145,15 @@ function Get-ErroresPlan($s) {
   foreach ($f in $filas) {
     if (-not $f[1] -or -not $f[4] -or $f[2] -match '·') { "escenario $($f[0]) incompleto (escenario, tipo y resultado esperado)" }
     elseif ($f[2].Trim('`') -notin $TiposTest) { "escenario $($f[0]) con tipo '$($f[2])' (debe ser $($TiposTest -join ', '))" }
+  }
+  # Medidas de calidad: el plan decide si el mutation testing aplica (una sola línea, con el motivo si no aplica).
+  # Vale para las SPEC que se están escribiendo; las ya aprobadas antes de esta regla (issue #30) no se reabren.
+  $mut = if ($s.Estado -notin 'borrador', 'en-revision') { @('aplica') } else { @([regex]::Matches((Get-Seccion $s 'Plan de pruebas'), '(?im)^Mutation testing:[ \t]*([^\r\n]*)$') | ForEach-Object { $_.Groups[1].Value.Trim() }) }
+  if ($mut.Count -ne 1) { "plan de pruebas: dejá una sola línea 'Mutation testing: aplica (alcance: …)' o 'Mutation testing: no aplica: <motivo>'" }
+  elseif ($mut[0] -match '^no aplica' -and $mut[0] -notmatch '^no aplica\s*:\s*(?!<motivo>|…|\.\.\.)\S') { "plan de pruebas: 'Mutation testing: no aplica' necesita el motivo" }
+  elseif ($mut[0] -match '^aplica' -and $mut[0] -match '…|\.\.\.') { "plan de pruebas: completar el alcance del mutation testing" }
+  foreach ($f in $filas | Where-Object { $_[2].Trim('`') -in 'ci', 'manual' }) {
+    if (-not $f[3]) { "escenario $($f[0]) de tipo $($f[2].Trim('`')): 'Datos de entrada' tiene que decir qué check o quién lo verifica" }
   }
   $cubiertos = ($filas | ForEach-Object { $_[5] }) -join ' '
   foreach ($c in $crit) { if ($cubiertos -notmatch "\b$c\b") { "el criterio $c no tiene escenario en el plan de pruebas" } }

@@ -19,6 +19,32 @@ query the knowledge base with `search-knowledge` (`strategy`, `risks`, `golden-s
 
 Proportion rule: many unit, some integration, few E2E. One E2E per critical flow, not per criterion.
 
+## A test only when there is behaviour
+
+Before choosing a type, ask: **what behaviour fails if this test fails?** If the answer is "a config file changed" or
+"a file exists", it is not a test: it is a check. Such criteria go in the plan as scenarios without a test:
+
+| Type | When | What the plan says |
+| --- | --- | --- |
+| `ci` | A CI check already proves it (lint, format, typecheck, the tests job itself, a build) | "Datos de entrada" names the check (e.g. job `Lint`) |
+| `manual` | Only a person can check it (a deploy, an account setting, a look at production) | "Datos de entrada" says who checks what; the person signs it in the validation report |
+
+Examples from SPEC-001: "the root `package.json` has the scripts" and "the ESLint config bans `fetch` in the engine" were
+written as tests and passed before any code existed. They are `ci` (the `Lint` and `Tests` jobs run those scripts and that rule).
+Never write a test, or add an assertion, only to satisfy the validator.
+
+## Quality measures per change (decided at design time)
+
+The test plan says, for each change, whether mutation testing applies. It is decided in `specify` with the rest of the plan and
+approved with the SPEC, not argued at validation time:
+
+- **Applies** when the change has logic that can be wrong in small ways: calculation rules (`R-xx`), data validation,
+  components or functions with branches. Scope: the change's code (`testing.config.json` → `mutacion.alcance`).
+- **Does not apply** when there is nothing to mutate: scaffolding, configuration, pure rendering, constants.
+  The plan says `Mutation testing: no aplica: <motivo>`.
+
+Coverage is always reported.
+
 **Not tested:** shadcn/ui components (third-party code), Tailwind or the alternatives' prototypes.
 A screenshot is never used as a test either: a style change is not a bug.
 

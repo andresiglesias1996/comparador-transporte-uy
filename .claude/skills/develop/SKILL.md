@@ -31,6 +31,15 @@ pwsh -NoProfile -File scripts/spec.ps1 validate SPEC-NNN
 - The jobs use a smaller model (Sonnet) because **the SPEC already has the technical design and the test plan**. If `validate` flags
   gaps, go back to `specify` before launching anything.
 
+- **Approval commands:** whenever the person must approve or re-approve, give them the command ready to paste, with their real
+  name filled in (never `<name>`).
+- **Work in a separate worktree** for the SPEC branch (`git worktree add ../<repo>-spec-NNN spec/SPEC-NNN-<slug>`) and point the
+  jobs at that folder, so the person can keep working in the main folder.
+- **A project with no base yet** (no `package.json`, no test runner): the base goes **before** the red, without a BLOQUEO.
+  One development pass creates only the infrastructure the SPEC lists (manifests, dependencies, runner and TypeScript config, empty
+  entry files), with no product logic, texts or tests, committed as `chore(repo): base ...`; then the tests job writes the red.
+  Record it as a change in "Cambios durante el desarrollo" with that commit's hash, approved by the person.
+
 Move the SPEC to `en-desarrollo` (`spec.ps1 status SPEC-NNN en-desarrollo`) and commit that change.
 
 **While a job runs, do not touch the folder:** do not edit files, switch branches or commit. You can talk with the person,

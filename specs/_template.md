@@ -157,12 +157,19 @@ Qué partes toca el cambio, qué tests existentes se ven afectados y qué tipos 
 
 Cada criterio `CA-n` tiene al menos un escenario; cada estado de pantalla y cada `CE-n` automatizable, también.
 Incluí casos límite y los riesgos del cambio (ver `vaults/technical/testing/risks.md`).
-**Tipo:** `unit`, `integration`, `screen`, `e2e` o `regression`.
+**Tipo:** `unit`, `integration`, `screen`, `e2e` o `regression`; o, si no hay comportamiento que probar, `ci` (lo verifica un check del CI, nombrado en "Datos de entrada") o `manual` (lo verifica y firma una persona). Un test solo va si prueba comportamiento.
 **Oráculo:** de dónde sale el resultado esperado (cálculo a mano con la regla `R-xx`, valor de `current-values` con su `F-xx`, caso del golden set). Sin oráculo, la validación pide revisión humana.
 
 | ID | Escenario | Tipo | Datos de entrada | Resultado esperado | Cubre | Oráculo |
 | --- | --- | --- | --- | --- | --- | --- |
 | E-1 | | unit · integration · screen · e2e · regression | | | CA-1, R-xx | |
+
+### Medidas de calidad
+
+Se decide al diseñar (guía: `.claude/skills/testing/references/testing-strategy.md`). Dejá una de las dos líneas:
+
+Mutation testing: aplica (alcance: …)
+Mutation testing: no aplica: <motivo>
 
 ## Riesgos
 
@@ -204,7 +211,7 @@ se anota `pasa: protege el prototipo`.
 Resultado: `pasa` o `no aplica: <motivo>` (el motivo lo aprueba la persona al revisar el PR). Ejecución: comando local o enlace al CI.
 
 Cobertura: líneas N% · ramas N%
-Mutation score: N% (umbral N%)
+Mutation score: N% (umbral N%) · o `no aplica (<motivo del plan>)`
 
 Mutantes vivos y su justificación (o "Ninguno"):
 

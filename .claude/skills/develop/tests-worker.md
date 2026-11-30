@@ -45,7 +45,9 @@ When development is done, the main session resumes you with `SendMessage`:
 
 1. Run the tests: all must pass. If one fails, do not change it to make it pass: report which one and why (development fixes it
    or, if the test is wrong, the person decides).
-2. Run coverage and mutation testing (`coverage-report.ps1`, `run-mutation.ps1`) on the change's code.
+2. Run coverage (`coverage-report.ps1`) and, **only if the plan says mutation testing applies**, mutation testing
+   (`run-mutation.ps1`) on the change's code. If the plan says `Mutation testing: no aplica: <motivo>`, write
+   `Mutation score: no aplica (<motivo>)` in the evidence and do not install or run it.
 3. For every surviving mutant: add or strengthen a test (named `X-n` if it does not match a scenario), or justify that it is equivalent.
    Never touch production code.
 4. Fill in "Evidencia de pruebas → Verde", coverage, mutation score and surviving mutants. Commit.

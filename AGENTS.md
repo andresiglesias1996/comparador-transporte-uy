@@ -43,6 +43,9 @@ Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `op
 
 ## Reglas que no cambian
 
+- **La seguridad la decide la persona:** cualquier acción sobre la seguridad del proyecto se consulta antes con la persona y se hace
+  solo con su sí. Por ejemplo, cambiar la protección de un despliegue, exponer un endpoint, abrir o cerrar accesos, permisos,
+  claves, secretos o CORS. Un agente no la relaja por recomendación propia, aunque parezca segura.
 - **Todo es de Uruguay:** UYU (los autos en USD), nafta de URSEA/ANCAP, luz de UTE, ómnibus del STM y de cada departamento,
   IMESI de DGI, patente de SUCIVE, normativa de IMPO y MIEM. Datos de otros países solo si se piden, y aclarándolo.
   Detalle en la nota `project` de la vault business.

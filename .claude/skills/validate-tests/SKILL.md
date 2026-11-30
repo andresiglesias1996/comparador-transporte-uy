@@ -27,10 +27,10 @@ pwsh -NoProfile -File .claude/skills/validate-tests/validate.ps1 all -Spec SPEC-
 
 | Action | Checks |
 | --- | --- |
-| `traceability` | Every scenario `E-n` in the plan has one or more tests that name it |
-| `assertions` | Every test has assertions that check the result (not just that it runs); the plan's expected result appears; the scenario has an oracle |
+| `traceability` | Every scenario `E-n` in the plan has one or more tests that name it. `ci` scenarios (a CI check proves them) need no test; `manual` ones need no test but leave the verdict in `requiere-revision` until the person signs |
+| `assertions` | Every test has assertions that check the result (not just that it runs) and the scenario has an oracle. Whether the assertion checks the plan's expected result is your judgement (section 2), not a literal-number match |
 | `run` | Runs the tests, reads the JUnit report and records pass / fail / skipped per scenario |
-| `quality` | The evidence reports coverage and mutation score (produced with the `testing` skill) and they reach the `testing.config.json` thresholds |
+| `quality` | The evidence reports coverage and mutation score (produced with the `testing` skill) and they reach the `testing.config.json` thresholds. If the plan says `Mutation testing: no aplica: <motivo>`, the mutation score is not required |
 | `tdd` | Since the `docs(spec): aprueba SPEC-NNN` commit, tests arrived before the code and were only changed by `test(` commits from the tests job (ADR 0014). Compares against `-Base` (default `develop`) |
 
 Also check by hand that "Evidencia de pruebas → Rojo" has every scenario failing for the right reason (the assertion or `no implementado`).
