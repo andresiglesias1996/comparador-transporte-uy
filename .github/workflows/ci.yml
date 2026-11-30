@@ -45,6 +45,10 @@ jobs:
             ./scripts/spec.ps1 validate
           } else { 'No hay SPEC todavía.' }
 
+      - name: Tests del validador de SPEC
+        shell: pwsh
+        run: ./scripts/tests/spec-pantallas.tests.ps1
+
       - name: Enlaces de la wiki
         shell: pwsh
         run: ./.claude/skills/search-knowledge/search.ps1 broken
