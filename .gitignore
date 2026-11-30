@@ -21,3 +21,12 @@ dogfood-output/
 
 # Salida de la Action document (skill document-changes): datos para abrir el PR, no se commitean
 .docs-out/
+
+# Dependencias instaladas
+node_modules/
+
+# Salidas de build y de Playwright
+**/dist/
+test-results/
+playwright-report/
+*.tsbuildinfo

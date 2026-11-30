@@ -15,7 +15,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   deployment_status:
   schedule:
-    - cron: '0 12 * * *'   # todos los días, 09:00 de Uruguay
+    - cron: '0 12 * * *' # todos los días, 09:00 de Uruguay
   workflow_dispatch:
     inputs:
       url:
@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
-      contents: read          # solo lectura: Haiku no puede comentar ni crear issues
+      contents: read # solo lectura: Haiku no puede comentar ni crear issues
     outputs:
       correr: ${{ steps.cfg.outputs.correr }}
       modo: ${{ steps.cfg.outputs.modo }}

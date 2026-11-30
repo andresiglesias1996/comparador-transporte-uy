@@ -2,25 +2,28 @@
 .SYNOPSIS
   Validación automática de los tests de una SPEC contra su plan de pruebas.
 
-  validate.ps1 <accion> -Spec SPEC-NNN [-Command "<cmd de tests>"] [-JUnit <ruta.xml>] [-Root <repo>]
+  validate.ps1 <accion> -Spec SPEC-NNN [-Command "<cmd de tests>"] [-JUnit <ruta.xml>] [-E2EJUnit <ruta.xml>] [-Root <repo>]
 
   Acciones:
     traceability   Cada escenario E-n del plan tiene uno o más tests que lo nombran (E-1, E1 o E_1 en el nombre del test)
     assertions     Cada test tiene aserciones, no solo débiles (toBeDefined, toBeTruthy, assert True…), verifica el resultado esperado
                    del plan, y el resultado esperado tiene oráculo (de dónde sale)
-    run            Corre -Command, lee el informe JUnit (-JUnit) y registra el resultado de cada test por escenario
+    run            Corre -Command, lee el informe JUnit (-JUnit) y registra el resultado de cada test por escenario.
+                   Si existe el informe JUnit de Playwright (-E2EJUnit), suma sus testcase a los de Vitest
     quality        La evidencia informa cobertura y mutation score, y alcanzan los umbrales de testing.config.json
     tdd            Los tests se escribieron antes del código y solo los cambiaron commits `test(` (trabajo de tests, ADR 0014).
                    Compara contra -Base (por defecto develop u origin/develop) desde el commit "docs(spec): aprueba SPEC-NNN"
     all            Las cinco y escribe el informe en specs/validations/SPEC-NNN.md
 
-  Veredicto: aprobado · rechazado · requiere-revision. Exit 0 solo si es aprobado.
+  Veredicto: aprobado · rechazado · requiere-revision. Exit 0 si es aprobado, o si es requiere-revision y el informe que ya existe
+  tiene "Revisado por:" completo (la persona firmó la revisión: `all` conserva esa línea y la sección de revisión). Con rechazado, exit 1.
 #>
 param(
   [Parameter(Position = 0)][ValidateSet('traceability', 'assertions', 'run', 'quality', 'tdd', 'all', 'help')][string]$Accion = 'help',
   [string]$Spec,
   [string]$Command,
   [string]$JUnit,
+  [string]$E2EJUnit,
   [string]$Root,
   [string]$Base
 )
@@ -45,7 +48,7 @@ if (-not $escenarios) { throw "$Spec no tiene escenarios E-n en el plan de prueb
 
 # ---------- tests en el repo ----------
 $excluir = '[\\/](node_modules|\.git|vaults|specs|dist|build|\.venv|coverage)[\\/]'
-$archivosTest = Get-ChildItem $Root -Recurse -File -Include *.test.*, *.spec.*, test_*.py, *_test.*, *Test.* -ErrorAction SilentlyContinue |
+$archivosTest = Get-ChildItem $Root -Recurse -File -Include *.test.*, *.spec.*, *.e2e.*, test_*.py, *_test.*, *Test.* -ErrorAction SilentlyContinue |
   Where-Object { $_.FullName -notmatch $excluir }
 $inicioTest = '^\s*(it|test|describe)\s*\(|^\s*(async\s+)?def\s+test|^\s*@Test|^\s*func\s+Test'
 
@@ -116,6 +119,12 @@ function Invoke-Tests {
   }
   [xml]$x = Get-Content $xmlRuta -Raw
   $casos = @($x.SelectNodes('//testcase'))
+  # Los tests E2E (Playwright) tienen su propio informe: sus testcase se suman a los de Vitest
+  $e2eRuta = if ($E2EJUnit) { Join-Path $Root $E2EJUnit } else { $null }
+  if ($e2eRuta -and (Test-Path $e2eRuta)) {
+    [xml]$xe = Get-Content $e2eRuta -Raw
+    $casos += @($xe.SelectNodes('//testcase'))
+  }
   foreach ($e in $escenarios) {
     $n = $e.Id -replace 'E-', ''
     $mios = @($casos | Where-Object { $_.name -match "(?<![A-Za-z0-9])E[-_]?$n(?![0-9])" })
@@ -144,6 +153,21 @@ function Test-Calidad {
     Detalle = if ($obs) { $obs -join '; ' } else { "mutation score $mut%, ramas $ramas%" } }
 }
 
+# Filas de la tabla "Cambios durante el desarrollo" de un texto de SPEC que tienen "Aprobado por" completo: una por hash citado
+function Get-FilasCambios($t) {
+  $cambios = [regex]::Match($t, '(?s)## Cambios durante el desarrollo\s*(.*?)(\r?\n## |\z)').Groups[1].Value
+  foreach ($l in $cambios -split '\r?\n') {
+    if ($l -match '^\|\s*(\d+)\s*\|') {
+      $n = $Matches[1]
+      $c = ($l.Trim().Trim('|') -split '\|') | ForEach-Object { $_.Trim() }
+      $quien = if ($c.Count -ge 5) { $c[$c.Count - 1] } else { '' }
+      $hashes = @([regex]::Matches($l, '(?<![0-9A-Za-z])[0-9a-f]{7,40}(?![0-9A-Za-z])') | ForEach-Object { $_.Value })
+      if (-not $hashes) { [pscustomobject]@{ Hash = ''; Cambio = $n; Quien = $quien } }
+      foreach ($hs in $hashes) { [pscustomobject]@{ Hash = $hs; Cambio = $n; Quien = $quien } }
+    }
+  }
+}
+
 # TDD (ADR 0014): los tests se escriben antes del código y solo los cambia el trabajo de tests (commits "test(")
 function Test-Tdd {
   $obs = @(); $rech = @()
@@ -157,10 +181,41 @@ function Test-Tdd {
     $aprobacion = git log -F --grep="docs(spec): aprueba $Spec" --format=%H "$ref..HEAD" | Select-Object -First 1
     $desde = if ($aprobacion) { $aprobacion } else { $ref }
     if (-not $aprobacion) { $obs += "no hay commit 'docs(spec): aprueba $Spec': se revisa desde $ref" }
+    # Commits de cambios aprobados (tabla "Cambios durante el desarrollo"): la SPEC del PR la edita el mismo PR, así que la excepción
+    # solo vale si un commit "docs(spec): aprueba" ancestro del commit exceptuado ya tenía la fila con "Aprobado por" completo
+    # y un `aprobada_por` en el frontmatter que lo contiene (versión de la SPEC en ese commit, no la de hoy).
+    $aprobados = @(Get-FilasCambios $texto)
+    $aprobaciones = @(git log -F --grep="docs(spec): aprueba $Spec" --format=%H "$ref..HEAD")
+    $specRel = [IO.Path]::GetRelativePath($Root, $specFile.FullName) -replace '\\', '/'
+    $versiones = foreach ($ap in $aprobaciones) {
+      $vt = (git show "${ap}:$specRel" 2>$null) -join "`n"
+      if ($vt) { [pscustomobject]@{ Commit = $ap; Filas = @(Get-FilasCambios $vt)
+          Aprobador = [regex]::Match($vt, '(?m)^aprobada_por:\s*"?([^"\r\n]*?)"?\s*$').Groups[1].Value } }
+    }
+    function Get-Excepcion($h, $fila) {
+      $motivo = 'ningún commit "docs(spec): aprueba" anterior'
+      foreach ($v in $versiones) {
+        git merge-base --is-ancestor $v.Commit $h 2>$null
+        if ($LASTEXITCODE -ne 0) { continue }
+        $f = $v.Filas | Where-Object Cambio -eq $fila.Cambio | Select-Object -First 1
+        if (-not $f -or -not $f.Quien) { $motivo = "en la aprobación $($v.Commit.Substring(0, 7)) la fila del cambio $($fila.Cambio) no tenía 'Aprobado por'"; continue }
+        if (-not $v.Aprobador) { $motivo = "en la aprobación $($v.Commit.Substring(0, 7)) la SPEC no tenía 'aprobada_por'"; continue }
+        if (-not $f.Quien.Contains($v.Aprobador)) { $motivo = "en la aprobación $($v.Commit.Substring(0, 7)) 'Aprobado por' no contiene a '$($v.Aprobador)' (aprobada_por)"; continue }
+        return [pscustomobject]@{ Ok = $true; Motivo = '' }
+      }
+      [pscustomobject]@{ Ok = $false; Motivo = $motivo }
+    }
+    $exceptuados = @()
     $patronTest = '\.(test|spec)\.[cm]?[jt]sx?$|(^|/)e2e/'
     $hayTests = $false
     foreach ($linea in @(git log --reverse --format="%h`t%s" "$desde..HEAD")) {
       $h, $asunto = $linea -split "`t", 2
+      $ex = $aprobados | Where-Object { $_.Hash -and $_.Quien -and ($_.Hash.StartsWith($h) -or $h.StartsWith($_.Hash)) } | Select-Object -First 1
+      if ($ex) {
+        $val = Get-Excepcion $h $ex
+        if ($val.Ok) { $exceptuados += "commit $h exceptuado por el cambio $($ex.Cambio), aprobado por $($ex.Quien)"; continue }
+        $obs += "el commit $h no se exceptúa por el cambio $($ex.Cambio): $($val.Motivo)"
+      }
       $archivos = @(git diff-tree --no-commit-id --name-only -r $h)
       $tocaTest = @($archivos | Where-Object { $_ -match $patronTest }).Count -gt 0
       $tocaCodigo = @($archivos | Where-Object { $_ -match '^(apps|packages)/' -and $_ -notmatch $patronTest -and $_ -notmatch '\.states\.ts$' }).Count -gt 0
@@ -173,7 +228,7 @@ function Test-Tdd {
   } finally { Pop-Location }
   $estado = if ($rech) { 'rechazado' } elseif ($obs) { 'requiere-revision' } else { 'ok' }
   [pscustomobject]@{ Escenario = 'todos'; Estado = $estado
-    Detalle = if ($rech -or $obs) { (@($rech) + @($obs)) -join '; ' } else { 'tests antes del código y sin cambios del desarrollo' } }
+    Detalle = (@(if ($rech -or $obs) { (@($rech) + @($obs)) -join '; ' } else { 'tests antes del código y sin cambios del desarrollo' }) + @($exceptuados)) -join '; ' }
 }
 
 function Write-Tabla($titulo, $filas) {
@@ -198,12 +253,21 @@ switch ($Accion) {
     }
     $estadosGlobales = @($resumen.Estado) + @($ca.Estado) + @($td.Estado)
     $veredicto = if ($estadosGlobales -contains 'rechazado') { 'rechazado' } elseif ($estadosGlobales -contains 'requiere-revision') { 'requiere-revision' } else { 'aprobado' }
+    # Si la persona ya firmó una revisión (Revisado por + sección de revisión), se conserva al regenerar el informe
+    $destino = Join-Path $Root "specs/validations/$Spec.md"
+    $firma = ''; $revision = 'Pendiente.'
+    if (Test-Path $destino) {
+      $previo = [IO.File]::ReadAllText($destino)
+      $firma = [regex]::Match($previo, '(?m)^Revisado por:[ \t]*(\S[^\r\n]*)$').Groups[1].Value.Trim()
+      $rev = [regex]::Match($previo, '(?s)\r?\n## Revisión del criterio \(skill validate-tests\)\r?\n(.*)\z').Groups[1].Value.Trim()
+      if ($firma -and $rev -and $rev -ne 'Pendiente.') { $revision = $rev }
+    }
     $informe = @(
       "# Validación de tests: $Spec"
       ''
       "Veredicto: $veredicto"
       "Fecha: $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
-      'Revisado por: '
+      "Revisado por: $firma"
       ''
       'Comprobaciones automáticas de `validate.ps1`. La skill `validate-tests` agrega la revisión del criterio de cada test.'
       ''
@@ -220,14 +284,14 @@ switch ($Accion) {
       ''
       '## Revisión del criterio (skill validate-tests)'
       ''
-      'Pendiente.'
+      $revision
     )
     $dir = Join-Path $Root 'specs/validations'
     New-Item -ItemType Directory -Force $dir | Out-Null
-    $destino = Join-Path $dir "$Spec.md"
     [IO.File]::WriteAllText($destino, ($informe -join "`n") + "`n")
     $informe
     "`nInforme: specs/validations/$Spec.md"
-    if ($veredicto -ne 'aprobado') { exit 1 }
+    if ($veredicto -eq 'aprobado' -or ($veredicto -eq 'requiere-revision' -and $firma)) { exit 0 }
+    exit 1
   }
 }
