@@ -34,7 +34,7 @@ Decisiones de la persona (2026-11-29):
 - plan **Hobby** de Vercel, y pasar a Pro antes de monetizar;
 - incluir un **E2E mínimo con Playwright**;
 - **el MVP nivel 1 no tiene API** (ADR 0017): los datos van dentro de la web;
-- **un solo proyecto de Vercel**, `comparador-transporte-uy`, conectado al repo, que publica producción desde `main`.
+- **un solo proyecto de Vercel**, `comparador-transporte-uy`, conectado al repo, que despliega **solo `main`** (sin previews).
 
 ## Requisitos
 
@@ -134,7 +134,7 @@ Proyecto de Vercel (ya configurado el 2026-11-29; no se versiona en el repo):
 | Campo | Valor |
 | --- | --- |
 | Proyecto | `comparador-transporte-uy`, conectado a `andresiglesias1996/comparador-transporte-uy` |
-| Rama de producción | `main` |
+| Rama de producción | `main`; previews desactivados (decisión de la persona, 2026-11-29) |
 | Root Directory | `apps/web`, con "Include source files outside of the Root Directory" |
 | Framework | Vite (build `npm run build` en `apps/web`, salida `dist`) |
 | Node | 22.x |
@@ -225,11 +225,11 @@ interacción, que se reemplaza con la primera pantalla real. `design-screens` ex
 - [ ] CA-4: Para un archivo de `packages/engine`, la configuración de ESLint marca como error el uso de `fetch` (regla de motor puro del ADR 0010); para un archivo de `apps/web`, no.
 - [ ] CA-5: Con Playwright, la página de inicio servida por `vite preview` en el puerto 4173 muestra el encabezado "Comparador de transporte" y el texto "Motor 0.1.0 · Datos 0.1.0".
 
-## Verificación en el PR
+## Verificación en Vercel
 
-No se puede automatizar en el CI (necesita la cuenta de Vercel); la revisa la persona, con su sesión de Vercel:
-
-- El preview de `comparador-transporte-uy` muestra la página de inicio.
+Vercel solo despliega `main` (los previews están desactivados por decisión de la persona), así que no hay despliegue en el PR.
+Cuando el cambio llegue a `main` con un release, la persona revisa con su sesión de Vercel que la producción de
+`comparador-transporte-uy` muestre la página de inicio. En el PR, la página se prueba con el E2E (E-8) contra `vite preview`.
 
 ## Plan de pruebas
 
