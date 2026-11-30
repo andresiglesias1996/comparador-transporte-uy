@@ -2,7 +2,7 @@
 id: SPEC-001
 titulo: Esqueleto del monorepo
 issue: "#19"
-estado: en-desarrollo
+estado: en-revision
 creada: 2026-11-29
 aprobada_por: Andrés
 aprobada_el: 2026-11-29
@@ -196,6 +196,7 @@ Versiones fijas, sin `^`, salvo los `@types/*` marcados. El desarrollador no agr
 
 ### Orden de implementación
 
+0. **Base, antes del rojo (cambio 1):** el trabajo de desarrollo crea solo la infraestructura, sin lógica ni textos de producto. Crea el `package.json` raíz con workspaces, scripts y las dependencias de la tabla, el `package-lock.json`, `vitest.config.ts`, `playwright.config.ts`, los `tsconfig.json` de `tooling/`, `e2e/`, los paquetes y la web, los `package.json` de los paquetes y de la web, `apps/web/vite.config.ts` y un `apps/web/index.html` sin título ni textos (solo `#root` y el script de entrada). No crea `src/` de los paquetes ni de la web, ni tests. Commit `chore(repo): base del monorepo para los tests`. Verificable: `npm ci` termina bien y `npx vitest run` arranca (sin tests todavía). Después el trabajo de tests escribe el rojo y sigue el orden de abajo; los archivos que el paso 0 ya creó se completan, no se recrean.
 1. Raíz: `package.json` con workspaces, scripts y dependencias de desarrollo; `npm install` genera el `package-lock.json`. Verificable: `npm ci` termina bien.
 2. `packages/engine` y `packages/data` con su export, su `tsconfig.json` y sus tests; `vitest.config.ts`. Verificable: `npm test` corre y genera `reports/junit.xml`.
 3. `apps/web` (Vite, `HomePage`) y su test de build. Verificable: `npm run build` y `npm run preview --workspace @ctu/web` muestran la página.
@@ -285,6 +286,7 @@ la SPEC se actualiza y se vuelve a aprobar antes de continuar.
 
 | # | Problema | Alternativas | Decisión | Aprobado por |
 | --- | --- | --- | --- | --- |
+| 1 | El repo no tiene `package.json` ni configuración de tests: el trabajo de tests no puede escribir ni correr el rojo, y las skills no dicen quién arma esa base (BLOQUEO del 2026-11-29) | A: el trabajo de tests arma la infraestructura antes de los tests. B: una pasada previa de desarrollo arma solo la infraestructura, sin lógica ni textos, y después va el rojo | B. El paso 0 del Orden de implementación lo hace el trabajo de desarrollo; después el trabajo de tests escribe el rojo y el desarrollo implementa el resto | Andrés (2026-11-29) |
 
 ## Evidencia de pruebas
 
