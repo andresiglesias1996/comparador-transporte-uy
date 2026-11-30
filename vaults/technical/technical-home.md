@@ -60,6 +60,7 @@ Las reglas de negocio viven en la vault business.
 - [[2026-11-25-github-issues-synthesis]]: cómo escribir issues para agentes.
 - [[2026-11-27-ui-components-synthesis]]: biblioteca de componentes React (shadcn/ui, Astryx y otras).
 - [[2026-11-27-ai-dogfooder-synthesis]]: dogfooder con IA (Haiku + Playwright CLI): capa de exploración, falsos positivos altos, costo bajo.
+- [[2026-11-29-vercel-monorepo-synthesis]]: Fastify en Vercel, monorepo con dos proyectos, límites de Hobby y versiones (T9 y T11).
 - [[2026-11-27-claude-code-action-official]]: cómo funciona claude-code-action (modos, entradas, herramientas base, seguridad).
 
 ## Testing
