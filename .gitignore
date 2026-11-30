@@ -1,7 +1,9 @@
-# Estado local de Obsidian (cada persona tiene el suyo)
-vaults/*/.obsidian/workspace*.json
-vaults/*/.obsidian/cache
+# Configuración y estado local de Obsidian (cada persona tiene el suyo), en cualquier vault o carpeta
+.obsidian/
 .trash/
+# Bases que Obsidian crea sin nombre (no son contenido de la base de conocimiento)
+Sin título*.base
+Untitled*.base
 
 # Informes generados por tests, cobertura y mutation testing (la evidencia va a la SPEC y al PR)
 reports/
