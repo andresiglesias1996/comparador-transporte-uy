@@ -73,13 +73,22 @@ function Get-Subseccion([string]$texto, [string]$nombre) {
   [regex]::Match($texto, "(?s)### $([regex]::Escape($nombre))\s*(.*?)(\r?\n### |\z)").Groups[1].Value
 }
 
-# Pantallas: obligatorias si el diseño toca apps/web (ADR 0011 y 0012). Brief fijo, al menos 2 alternativas comparadas contra
-# los criterios de éxito, una elegida con su motivo, su prototipo con sus estados (states.ts) y cada estado con su escenario de prueba.
+# Pantallas: obligatorias si el diseño toca pantallas de producto, apps/web/src/screens/ (ADR 0011 y 0012).
+# Si toca otra parte de apps/web (configuración, página provisional, galería), alcanza "No aplica: <motivo>".
+# Con pantallas: brief fijo, al menos 2 alternativas comparadas contra los criterios de éxito, una elegida con su motivo,
+# su prototipo con sus estados (states.ts) y cada estado con su escenario de prueba.
 function Get-ErroresPantallas($s) {
-  $tocaWeb = (Get-Seccion $s 'Diseño') -match '\|\s*(crear|modificar|borrar)\s*\|\s*`?apps/web/'
+  $diseno = Get-Seccion $s 'Diseño'
+  $tocaWeb = $diseno -match '\|\s*(crear|modificar|borrar)\s*\|\s*`?apps/web/'
+  $tocaPantallas = $diseno -match '\|\s*(crear|modificar|borrar)\s*\|\s*`?apps/web/src/screens/'
   $p = Get-Seccion $s 'Pantallas'
   if (-not $tocaWeb) { return }
-  if ($s.Texto -notmatch '(?m)^## Pantallas\s*$' -or $p -match '^\s*No aplica') { 'el cambio toca apps/web: completar "Pantallas" (skill design-screens)'; return }
+  if ($s.Texto -notmatch '(?m)^## Pantallas\s*$') { 'el cambio toca apps/web: falta la sección "Pantallas"'; return }
+  if ($p -match '^\s*No aplica') {
+    if ($tocaPantallas) { 'el cambio toca pantallas de producto (apps/web/src/screens/): completar "Pantallas" (skill design-screens)' }
+    elseif ($p -notmatch '^\s*No aplica:\s*\S' -or $p -match '^\s*No aplica:\s*(<motivo>|<reason>|…|\.\.\.)\s*(\r?\n|$)') { 'Pantallas: "No aplica" necesita el motivo ("No aplica: <motivo>")' }
+    return
+  }
 
   # Brief: lo que no cambia entre alternativas
   $brief = Get-Subseccion $p 'Brief'

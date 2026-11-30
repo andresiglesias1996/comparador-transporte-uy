@@ -51,8 +51,10 @@ le falta (un dato, un estado, un requisito, un criterio). Pasos:
 7. **Los patrones de la elegida pasan a "Patrones establecidos"** de [[ui-design]] cuando la pantalla está implementada.
    Las alternativas siguientes parten de ahí: contradecir un patrón exige justificarlo. Así la aplicación converge.
 
-`spec.ps1 validate` exige, si la SPEC toca `apps/web/`: brief completo, al menos un `CE-n`, al menos 2 alternativas con las 5 dimensiones,
+`spec.ps1 validate` exige, si la SPEC crea o cambia pantallas de producto (`apps/web/src/screens/`): brief completo, al menos un `CE-n`, al menos 2 alternativas con las 5 dimensiones,
 cada criterio evaluado en todas, una elegida con su motivo y su prototipo promovido con sus estados (`states.ts`).
+Si solo toca otras partes de `apps/web/` (configuración, una página provisional, la galería), alcanza "No aplica: <motivo>"
+(decidido el 2026-11-29, issue #26: el esqueleto y el sistema de diseño no pueden pasar por `design-screens`, que los necesita).
 
 ## Alternativas descartadas
 

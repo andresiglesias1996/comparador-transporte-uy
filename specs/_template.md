@@ -73,7 +73,7 @@ Dependencias nuevas (paquete, versión, para qué y por qué esa) o "Ninguna". E
 
 ## Pantallas
 
-Obligatoria si el cambio toca `apps/web/`; si no, escribí "No aplica". El brief va en la versión 1 de la SPEC; el resto lo completa
+Obligatoria si el cambio crea o cambia pantallas de producto (`apps/web/src/screens/`); si no, escribí "No aplica: <motivo>". El brief va en la versión 1 de la SPEC; el resto lo completa
 la skill `design-screens` (ADR 0012) a partir de esa versión: alternativas que difieren en la forma de hacer la tarea y al final la elegida,
 como prototipo React con componentes shadcn/ui y un archivo de datos de ejemplo por estado, visto en la galería de prototipos (ADR 0011). Todas respetan la nota `ui-design`.
 El desarrollo conecta el prototipo elegido con los datos reales sin cambiar estructura, estados ni textos; si algo no se puede, es un BLOQUEO.
