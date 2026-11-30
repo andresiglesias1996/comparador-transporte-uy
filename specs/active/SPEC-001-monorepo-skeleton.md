@@ -319,7 +319,7 @@ se anota `pasa: protege el prototipo`.
 | E-4 | `tooling/lint-engine-purity.test.ts` › E-4 | pasa | `run-tests.ps1` (2026-11-29) |
 | E-5 | `tooling/lint-engine-purity.test.ts` › E-5 | pasa | `run-tests.ps1` (2026-11-29) |
 | E-6 | `apps/web/test/build.test.ts` › E-6 | pasa | `run-tests.ps1` (2026-11-29) |
-| E-7 | `apps/web/test/build.test.ts` › E-7 | pasa | `run-tests.ps1` (2026-11-29) |
+| E-7 | `apps/web/test/build.test.ts` › E-7 y `apps/web/test/home-page.test.ts` › E-7 | pasa | `run-tests.ps1` (2026-11-29) |
 | E-8 | `e2e/home.e2e.ts` › E-8 | pasa | `npx playwright test` (2026-11-29) |
 
 Resultado: `pasa` o `no aplica: <motivo>` (el motivo lo aprueba la persona al revisar el PR). Ejecución: comando local o enlace al CI.
