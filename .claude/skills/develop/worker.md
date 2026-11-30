@@ -52,7 +52,8 @@ from the tests job.
    Do not disable linter rules to pass: if a rule does not apply, justify it in the code and in "Desviaciones".
 7. Minor implementation differences (that do not change requirements, design, criteria or rules): record them in "Desviaciones".
    For anything else, follow "If the SPEC is not viable".
-8. Commit and write the PR text (repo template). **The PR must mention `SPEC-NNN` and the issue with `Refs #N`**
+8. Commit and write the PR text following `.claude/skills/open-pr/SKILL.md` ("Body"; you do not push or open it).
+   **The PR must mention `SPEC-NNN` and the issue with `Refs #N`**
    (not `Closes`: the documentation PR closes the issue). The tests job fills in the evidence table later.
 9. Final report: branch, summary, passing tests, deviations.
 

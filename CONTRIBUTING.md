@@ -21,6 +21,8 @@ Se trabaja con **git flow**: todo cambio entra a `develop` por **pull request**,
 La SPEC está viva solo mientras dura su PR; al mergear se archiva y ya no se edita (ADR 0015). Un cambio posterior lleva una SPEC nueva.
 
 El flujo completo con SPEC está en `vaults/technical/decisions/0007-spec-wiki-agents-flow.md`.
+Skills, `AGENTS.md` y este archivo van como documentación (rama `docs/`); los workflows y controles, por una rama `ci/`.
+Los agentes eligen el camino con la skill `start-change` y lo confirman con la persona antes de empezar; los PR los abren con la skill `open-pr`.
 
 ## 2. Ramas
 
@@ -34,7 +36,8 @@ El flujo completo con SPEC está en `vaults/technical/decisions/0007-spec-wiki-a
 | `fix/<issue>-<tema>` | Arreglos triviales |
 | `data/<AAAA-MM-DD>-<tema>` | Actualización de valores |
 | `research/<tema>` | Investigaciones |
-| `docs/<tema>` | Wiki (la Action de documentación usa `docs/SPEC-NNN`) |
+| `docs/<tema>` | Wiki, skills y guías (la Action de documentación usa `docs/SPEC-NNN`) |
+| `ci/<tema>` | Workflows y controles |
 | `dependabot/...` | Las crea Dependabot |
 
 Temas en minúsculas con guiones: `spec/SPEC-003-costo-energia`.
@@ -67,8 +70,9 @@ fix(api): respeta el límite de una consulta por segundo a Nominatim
 1. **Un issue = un PR.** Si no entra en un PR, se divide el issue.
 2. Completá la plantilla: qué cambia, trazabilidad, evidencia de pruebas, desviaciones y cómo probarlo.
 3. Referencias al issue:
-   - PR de código con SPEC: `Refs #N` (el issue lo cierra el PR de documentación).
-   - PR sin SPEC (trivial, datos, investigación, docs): `Closes #N`.
+   - Todo PR de un cambio (con o sin SPEC): `Refs #N`. Un issue se cierra cuando el cambio queda documentado: al mergear en `develop`,
+     la Action `document` lo evalúa, actualiza la wiki y abre el PR de documentación con `Closes #N`; al mergear ese PR se cierra el issue.
+   - Un PR `docs/` hecho a mano (wiki, skills, guías) es en sí la documentación: lleva `Closes #N` y la etiqueta `documentation`.
 4. Los checks obligatorios en verde: `SPEC y wiki`, `Lint`, `Tests`, `Secretos (Gitleaks)`, `Workflows (actionlint)`, `Dependencias (SCA)` y `CodeQL`.
    Si uno falla, se corrige la causa; no se desactiva el control.
 5. **Merge con squash** en `develop`: un commit por PR. El título del PR sigue el formato de commit.

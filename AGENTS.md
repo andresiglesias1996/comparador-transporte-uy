@@ -20,6 +20,8 @@ issue → SPEC → desarrollo con TDD → wiki. El estado actual se consulta en 
 | Cuando… | Skill |
 | --- | --- |
 | Cualquier pregunta o tarea sobre el proyecto | `search-knowledge` |
+| La persona pide un cambio en el repo (antes de tocar nada) | `start-change` |
+| Hay que abrir un PR | `open-pr` |
 | Falta un dato o hay que investigar algo nuevo | `research` |
 | Hay un issue o una idea para diseñar | `specify` (con `design-screens` si tiene pantallas) |
 | Hay una SPEC `aprobada` para construir | `develop` (sus tests siguen `testing`) |
