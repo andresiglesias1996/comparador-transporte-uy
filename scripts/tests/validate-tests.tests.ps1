@@ -153,6 +153,12 @@ $casos['e2e: encuentra el test en *.e2e.ts y lee su JUnit'] = {
 $casos['mutación: "no aplica" con motivo en el plan no pide el mutation score'] = {
   $r = New-Repo (New-Spec @($filaE1) -Mutacion 'Mutation testing: no aplica: solo configuración' -Evidencia 'Cobertura: líneas 100% · ramas 100%')
   Write-JUnit $r 'reports/junit.xml' @('E-1 suma')
+  $v = Invoke-Validate $r
+  @{ Ok = $v.Veredicto -eq 'aprobado' -and $v.Codigo -eq 0 -and $v.Informe -match 'mutation score no aplica \(solo configuración\), ramas 100%' -and $v.Informe -notmatch 'configuración\)%'; V = $v; Raiz = $r }
+}
+$casos['sin escenarios ci, el repo validado no necesita scripts/lib'] = {
+  $r = New-Repo (New-Spec @($filaE1)); Write-JUnit $r 'reports/junit.xml' @('E-1 suma')
+  Remove-Item -Force (Join-Path $r 'scripts/lib/ci-jobs.ps1')
   $v = Invoke-Validate $r; @{ Ok = $v.Veredicto -eq 'aprobado' -and $v.Codigo -eq 0; V = $v; Raiz = $r }
 }
 $casos['mutación: sin decisión en el plan y sin score pide revisión'] = {

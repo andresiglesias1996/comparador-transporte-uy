@@ -78,8 +78,12 @@ foreach ($e in $escenarios) {
 # Escenarios sin test: `ci` lo verifica un check del CI (nombrado en "Datos de entrada"); `manual` lo verifica y firma una persona.
 # Un test solo va cuando hay comportamiento que probar (skill testing).
 # Nombres de los checks del CI (`name:` de los jobs en .github/workflows): un escenario `ci` tiene que nombrar uno que exista
-. (Join-Path $Root 'scripts/lib/ci-jobs.ps1')
-$checksCi = Get-ChecksCi $Root
+# Solo hace falta si hay escenarios `ci`. La función sale del repo validado (-Root) o, si no la trae, del repo de este script.
+$checksCi = @()
+if ($escenarios | Where-Object { $_.Tipo.Trim('`').Trim() -eq 'ci' }) {
+  $lib = @((Join-Path $Root 'scripts/lib/ci-jobs.ps1'), (Join-Path $PSScriptRoot '../../../scripts/lib/ci-jobs.ps1')) | Where-Object { Test-Path $_ } | Select-Object -First 1
+  if ($lib) { . $lib; $checksCi = Get-ChecksCi $Root }
+}
 function Get-SinTest($e) {
   $tipo = $e.Tipo.Trim('`').Trim()
   if ($tipo -eq 'ci') {
@@ -175,7 +179,7 @@ function Test-Calidad {
   if (-not $ramas) { $obs += 'la evidencia no informa la cobertura de ramas' }
   elseif ($cfg -and [double]$ramas -lt $cfg.cobertura.umbral_ramas) { $obs += "cobertura de ramas $ramas% debajo del umbral $($cfg.cobertura.umbral_ramas)%" }
   [pscustomobject]@{ Escenario = 'todos'; Estado = if ($obs) { 'requiere-revision' } else { 'ok' }
-    Detalle = if ($obs) { $obs -join '; ' } else { "mutation score $mut%, ramas $ramas%" } }
+    Detalle = if ($obs) { $obs -join '; ' } elseif ($mutNoAplica) { "mutation score $mut, ramas $ramas%" } else { "mutation score $mut%, ramas $ramas%" } }
 }
 
 # Filas de la tabla "Cambios durante el desarrollo" de un texto de SPEC que tienen "Aprobado por" completo: una por hash citado
