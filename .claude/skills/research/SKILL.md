@@ -1,6 +1,6 @@
 ---
 name: research
-description: Researches a topic on the web with 3 background jobs (Haiku) in parallel, each along a different path, and documents the findings with sources in the knowledge base. When the research is part of a change, the notes go as a separate commit on that change's branch and PR, never in a PR of their own. Use it when the person asks to research, find out or look up new information (prices, tariffs, regulations, technology, competitors).
+description: Researches a topic on the web with 3 background jobs (Haiku) in parallel, each along a different path, and documents the findings with sources in the knowledge base. When the research is part of a change, the notes go as a separate commit on that change's branch and PR; only a research-only issue gets its own `research/` branch and PR. Use it when the person asks to research, find out or look up new information (prices, tariffs, regulations, technology, competitors).
 ---
 
 # Research a topic with 3 parallel jobs
