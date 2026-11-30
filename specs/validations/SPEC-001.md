@@ -1,7 +1,7 @@
 # Validación de tests: SPEC-001
 
 Veredicto: requiere-revision
-Fecha: 2026-11-30 08:36
+Fecha: 2026-11-30 08:46
 Revisado por: Andrés (2026-11-30). Acepta que SPEC-001 vaya sin mutation score: el motor todavía no tiene reglas y Stryker llega con la primera (Fuera de alcance de la SPEC). Cobertura 100 % de líneas y ramas.
 
 Comprobaciones automáticas de `validate.ps1`. La skill `validate-tests` agrega la revisión del criterio de cada test.
@@ -29,7 +29,7 @@ Comprobaciones automáticas de `validate.ps1`. La skill `validate-tests` agrega 
 | E-4 | ok | tooling/lint-engine-purity.test.ts:30 |
 | E-5 | ok | tooling/lint-engine-purity.test.ts:39 |
 | E-6 | ok | apps/web/test/build.test.ts:20 |
-| E-7 | ok | apps/web/test/build.test.ts:26 |
+| E-7 | ok | apps/web/test/build.test.ts:26, apps/web/test/home-page.test.ts:9 |
 | E-8 | ok | e2e/home.e2e.ts:3 |
 
 ## Aserciones
@@ -55,7 +55,7 @@ Comprobaciones automáticas de `validate.ps1`. La skill `validate-tests` agrega 
 | E-4 | ok | 1 ejecutados, 0 fallan, 0 salteados |
 | E-5 | ok | 1 ejecutados, 0 fallan, 0 salteados |
 | E-6 | ok | 1 ejecutados, 0 fallan, 0 salteados |
-| E-7 | ok | 1 ejecutados, 0 fallan, 0 salteados |
+| E-7 | ok | 2 ejecutados, 0 fallan, 0 salteados |
 | E-8 | ok | 1 ejecutados, 0 fallan, 0 salteados |
 
 ## Calidad (cobertura y mutation testing)
@@ -81,7 +81,7 @@ Revisé cada test al lado de su escenario. No bajo ningún escenario.
 | E-4 | Sí: nivel 2 con `fetch`, `window` y `document`, y además lintea código real con `fetch` y espera un error | Comportamiento (configuración real de ESLint) | Sin mocks; regresión probada a mano por el trabajo de tests | `eslint.config.js` y ADR 0010; legítimo |
 | E-5 | Sí: en `apps/web` la regla no incluye `fetch` y lintear `fetch` no da error | Comportamiento | Sin mocks | `eslint.config.js`; legítimo |
 | E-6 | Sí: título exacto y `lang="es-UY"` en el `index.html` construido | Comportamiento (build real de Vite) | Sin mocks | Textos clave de la SPEC; legítimo |
-| E-7 | Sí, con un margen: busca `Motor `, `Datos ` y `0.1.0` por separado, así que no prueba por sí solo que la versión venga de los paquetes. Lo cubren E-2, E-3 y E-8 juntos | Comportamiento | Sin mocks | Textos clave de la SPEC; legítimo |
+| E-7 | Sí: además del bundle (`Motor `, `Datos `, `0.1.0`), renderiza `HomePage` con los paquetes simulados (9.8.7 y 6.5.4) y espera `Motor 9.8.7 · Datos 6.5.4`, y verifica que las versiones reales son `0.1.0`. Si la versión estuviera escrita a mano, falla (probado a mano por el trabajo de tests) | Comportamiento (render real de React; solo se simulan las versiones de entrada) | Mock acotado a los dos valores de entrada; no vacía el escenario | Textos clave de la SPEC; legítimo |
 | E-8 | Sí: encabezado de nivel 1 y el texto completo `Motor 0.1.0 · Datos 0.1.0` visibles en el navegador | Comportamiento (build y `vite preview` reales) | Sin mocks | Textos clave de la SPEC; legítimo |
 
 **E-1, E-4 y E-5 pasaban antes del código de producto:** E-1 por la base del cambio 1 (aprobado), E-4 y E-5 porque la regla ya estaba en
