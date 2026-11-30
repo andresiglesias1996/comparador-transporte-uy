@@ -86,7 +86,7 @@ function Get-ErroresPantallas($s) {
   if ($s.Texto -notmatch '(?m)^## Pantallas\s*$') { 'el cambio toca apps/web: falta la sección "Pantallas"'; return }
   if ($p -match '^\s*No aplica') {
     if ($tocaPantallas) { 'el cambio toca pantallas de producto (apps/web/src/screens/): completar "Pantallas" (skill design-screens)' }
-    elseif ($p -notmatch '^\s*No aplica:\s*\S') { 'Pantallas: "No aplica" necesita el motivo ("No aplica: <motivo>")' }
+    elseif ($p -notmatch '^\s*No aplica:\s*\S' -or $p -match '^\s*No aplica:\s*(<motivo>|<reason>|…|\.\.\.)\s*(\r?\n|$)') { 'Pantallas: "No aplica" necesita el motivo ("No aplica: <motivo>")' }
     return
   }
 
