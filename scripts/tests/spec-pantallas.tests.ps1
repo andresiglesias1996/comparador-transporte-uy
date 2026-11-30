@@ -60,4 +60,5 @@ foreach ($c in $casos) {
   } finally { Remove-Item -Recurse -Force $raiz -ErrorAction SilentlyContinue }
 }
 "`n$($casos.Count) casos, $fallas fallan"
-if ($fallas) { exit 1 }
+# exit explícito: el último validate de los casos deja $LASTEXITCODE en 1 y el shell del CI lo tomaría como falla
+if ($fallas) { exit 1 } else { exit 0 }
