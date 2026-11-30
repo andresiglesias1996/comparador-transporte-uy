@@ -35,10 +35,10 @@ what you look at (the screens, if any) and what that reveals. The SPEC stays in 
 8. **SPEC version 1, with the person.** First the branch, from an up-to-date `develop` (`git switch develop` and `git pull`):
    `git switch -c spec/SPEC-NNN-<slug>` (same slug as the SPEC file). Then
    `pwsh -NoProfile -File scripts/spec.ps1 new <slug> -Issue <n>` and fill in, talking it through: context, requirements, out of scope,
-   `CA-n` criteria with example data and, if it touches `apps/web/`, the **brief** in "Pantallas" (user story, what the person does,
+   `CA-n` criteria with example data and, if it creates or changes product screens (`apps/web/src/screens/`), the **brief** in "Pantallas" (user story, what the person does,
    what they need to see, data, capabilities and success criteria). The technical design and the test plan can stay unfinished:
    they are closed in step 10. Commit it (`docs(spec): SPEC-NNN versión 1`).
-9. **Look at the screens and fix the SPEC** (only if it touches `apps/web/`; otherwise write "No aplica" in "Pantallas" and move on).
+9. **Look at the screens and fix the SPEC** (only if it creates or changes product screens in `apps/web/src/screens/`; otherwise write "No aplica: <reason>" in "Pantallas" and move on, even if it touches other parts of `apps/web/`).
    Use the `design-screens` skill from version 1. When the person sees the alternatives in the prototype gallery, they usually find
    what was missing: a piece of data that is not there, a state or case nobody thought of, a new requirement or criterion, something extra.
    - Every finding **goes back to the SPEC**: requirements, out of scope, `CA-n` and brief. Record it in
