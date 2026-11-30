@@ -83,7 +83,7 @@ When all of them finish:
    (requirements, out of scope, `CA-n`, brief) and to the "Cambios a la SPEC al ver las pantallas" list in "Elegida".
    - If the brief changes (capabilities or success criteria), the evaluation no longer holds: if it only affects the chosen one, adjust it in step 6;
      if the way of doing the task changes, go back to step 3 with new alternatives.
-   - If real-world data is missing, research it with `research`; never fill it from memory.
+   - If real-world data is missing, research it with `research`; never fill it from memory. The notes go on the `spec/` branch, in their own commit.
 
 ## 6. Refine the chosen one
 

@@ -29,7 +29,7 @@ issue → SPEC → desarrollo con TDD → wiki. El estado actual se consulta en 
 | Probar la web como una persona nueva | `dogfood` |
 | Revisar un PR o documentar uno mergeado | `review-pr` y `document-changes` (los corren las Actions) |
 
-Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `open-pr`; ramas y lo que hace la persona: `CONTRIBUTING.md`. Por qué se trabaja así: ADR `0007-spec-wiki-agents-flow`.
+Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `open-pr`; ramas, commits y lo que hace la persona: `CONTRIBUTING.md`. Por qué se trabaja así: ADR `0007-spec-wiki-agents-flow`.
 
 ## Dónde está cada cosa
 

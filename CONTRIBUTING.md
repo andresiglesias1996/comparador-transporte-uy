@@ -32,10 +32,33 @@ Lo que no cambia:
 | `ci/<tema>` | Workflows y controles |
 | `dependabot/...` | Las crea Dependabot |
 
-Temas en minúsculas con guiones. Commits y títulos de PR en [Conventional Commits](https://www.conventionalcommits.org/es/), en español:
-`tipo(alcance): qué hace, en imperativo`.
+Temas en minúsculas con guiones.
 
-## 3. Lo que hace la persona
+## 3. Commits
+
+[Conventional Commits](https://www.conventionalcommits.org/es/) en español: `tipo(alcance): qué hace, en imperativo`.
+El título del PR sigue el mismo formato.
+
+| Tipo | Para |
+| --- | --- |
+| `feat` | Funcionalidad nueva |
+| `fix` | Corrección de un error |
+| `test` | Tests nuevos o corregidos |
+| `docs` | Wiki, README, guías |
+| `data` | Valores, fuentes y vigencias |
+| `refactor` | Cambio de código sin cambio de comportamiento |
+| `ci` | Workflows y controles |
+| `chore` | Mantenimiento (dependencias, configuración) |
+
+Alcances: `web`, `api`, `engine`, `data`, `wiki`, `ci`. Ejemplos:
+
+```
+feat(engine): agrega R-12 tiempo estimado en ómnibus
+data: actualiza precio de la nafta de diciembre
+fix(api): respeta el límite de una consulta por segundo a Nominatim
+```
+
+## 4. Lo que hace la persona
 
 1. **Revisa y mergea.** Los agentes abren y actualizan PR, nunca los mergean. La Action `review` deja un comentario que ayuda a revisar:
    no aprueba ni bloquea (ADR 0015).
