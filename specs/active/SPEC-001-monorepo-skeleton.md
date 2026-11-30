@@ -326,14 +326,14 @@ Mutantes vivos y su justificación (o "Ninguno"):
 Completa el desarrollo: diferencias menores de implementación que no cambian requisitos, diseño, criterios ni reglas
 (esas van en "Cambios durante el desarrollo"). "Ninguna" si no hubo.
 
--  se agregó al  en la base (paso 0).
--  quedó fijado en 10.0.1: eslint 10.16.0 no declara qué versión de  pide.
--  usa  en lugar de leer , para que el E2E siempre sirva el build recién hecho.
--  lo creó el trabajo de tests para que el build corra; el desarrollo lo dejó como estaba.
-- : se agregaron , ,  y  (salidas de build y de Playwright que no estaban ignoradas).
--  (CA-1) fallaba en 8 archivos que ya estaban en el repo ( y los ): se formatearon con , solo formato, sin cambiar contenido.
-- : el cambio de  de la tabla de Archivos ya estaba hecho (la base lo traía), así que solo se formateó.
--  y  van sin anotación  porque la regla  del linter la rechaza; el tipo inferido es el mismo.
+- `node_modules/` se agregó al `.gitignore` en la base (paso 0).
+- `@eslint/js` quedó fijado en 10.0.1: eslint 10.16.0 no declara qué versión de `@eslint/js` pide.
+- `playwright.config.ts` usa `reuseExistingServer: false` en lugar de leer `CI`, para que el E2E siempre sirva el build recién hecho.
+- `apps/web/src/main.tsx` lo creó el trabajo de tests para que el build corra; el desarrollo lo dejó como estaba.
+- `.gitignore`: se agregaron `**/dist/`, `test-results/`, `playwright-report/` y `*.tsbuildinfo` (salidas de build y de Playwright que no estaban ignoradas).
+- `npm run format:check` (CA-1) fallaba en 8 archivos que ya estaban en el repo (`eslint.config.js` y los `.github/*.yml`): se formatearon con `prettier --write`, solo formato, sin cambiar contenido.
+- `eslint.config.js`: el cambio de `allowDefaultProject` de la tabla de Archivos ya venía hecho desde la base, así que solo se formateó.
+- `ENGINE_VERSION` y `DATA_VERSION` van sin la anotación `: string` porque la regla `no-inferrable-types` del linter la rechaza; el tipo inferido es el mismo.
 
 ## Cierre
 
