@@ -3,7 +3,7 @@ titulo: Inicio · vault business
 tipo: indice
 area: dominio
 tags: [business, indice]
-actualizado: 2026-11-27
+actualizado: 2026-11-29
 responsable: Andrés
 relacionados:
   - "[[project]]"
@@ -50,6 +50,7 @@ Carpeta `research/`: una subcarpeta por tema con las notas de los 3 investigador
 - [[2026-11-25-vehicles-synthesis]]: precios de eléctricos, mercado, garantías de batería.
 - [[2026-11-25-bus-synthesis]]: tarifas, velocidad y servicio del ómnibus.
 - [[2026-11-25-two-wheelers-synthesis]]: bici, bici eléctrica, monopatín y moto: reglas, seguridad y clima.
+- [[2026-11-29-ev-guide-synthesis]]: guía del auto eléctrico: catálogo, batería, carga, instalación en casa y service.
 
 ## Relacionado en la vault técnica
 
