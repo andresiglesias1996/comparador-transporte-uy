@@ -1,3 +1,1 @@
-export const ENGINE_VERSION: string = (() => {
-  throw new Error('no implementado')
-})()
+export const ENGINE_VERSION = '0.1.0'
