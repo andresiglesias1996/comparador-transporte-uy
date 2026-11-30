@@ -1,6 +1,6 @@
 ---
 name: research
-description: Researches a topic on the web with 3 background jobs (Haiku) in parallel, each along a different path, and documents the findings with sources in the knowledge base. Use it when the person asks to research, find out or look up new information (prices, tariffs, regulations, technology, competitors).
+description: Researches a topic on the web with 3 background jobs (Haiku) in parallel, each along a different path, and documents the findings with sources in the knowledge base. When the research is part of a change, the notes go as a separate commit on that change's branch and PR, never in a PR of their own. Use it when the person asks to research, find out or look up new information (prices, tariffs, regulations, technology, competitors).
 ---
 
 # Research a topic with 3 parallel jobs
@@ -53,6 +53,18 @@ When the 3 finish, review each file and create the synthesis in the same folder
 Add the synthesis to the vault's home note and run:
 `pwsh -NoProfile -File .claude/skills/search-knowledge/search.ps1 broken`.
 
-## 5. Report
+## 5. Where the notes go
 
-To the person: the short answer, the link to the synthesis and what could not be verified.
+Research has no branch or PR of its own when it is part of a change. Decide by what it serves:
+
+| The research | Where it goes |
+| --- | --- |
+| Part of a change (an issue with a SPEC; called from `specify`, `design-screens` or `develop`; or you are on a `spec/`, `fix/` or `data/` branch) | On **that change's branch**, in its own commit (`docs(wiki): investiga <tema>`). It travels in the change's PR with the code and the SPEC. **Do not create a branch or open a PR.** |
+| Part of a change whose branch does not exist yet (`specify` before step 8) | Leave the notes **uncommitted**. `specify` commits them as the first commit of `spec/SPEC-NNN-<slug>`. |
+| A research-only issue, with no code to build | Branch `research/<topic>` from `develop`, commit, and PR with the `open-pr` skill. |
+
+If you are not sure whether it belongs to a change, ask the person before creating a branch.
+
+## 6. Report
+
+To the person: the short answer, the link to the synthesis, what could not be verified and where the notes were committed (or that they are waiting for the SPEC branch).
