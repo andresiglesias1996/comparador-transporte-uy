@@ -238,7 +238,7 @@ Versiones fijas, sin `^`, salvo los `@types/*` marcados. El desarrollador no agr
 | E2E en el validador | `validate.ps1` suma el JUnit de Playwright | Sin esto el escenario E2E figura como "no ejecutado" aunque pase |
 | Typecheck | `tsc -b` con los proyectos listados | Las apps no son `composite` (no emiten) y no pueden ser referencias; `tsc -b` acepta varios proyectos como entrada |
 | Vitest | Un `vitest.config.ts` raíz con `test.projects` (engine, data, api, web, tooling) en entorno `node`; `resolve.conditions` y `ssr.resolve.conditions` con `source` primero | Un solo comando desde la raíz, como espera `testing.config.json` |
-| Protección de despliegues en Vercel | **A decidir por la persona** (ver Riesgos) | — |
+| Protección de despliegues en Vercel | `transport-api` sin Vercel Authentication; `transport-web` con Vercel Authentication solo en los previews (aplicado el 2026-11-29) | La API sirve datos públicos y la llama el navegador de cualquier persona; los previews de la web son solo para revisar |
 
 ### Orden de implementación
 
@@ -327,11 +327,8 @@ Mutation testing: no aplica en esta SPEC (el motor no tiene reglas; Stryker lleg
 ## Riesgos
 
 - **Vercel Hobby es solo para uso no comercial:** se arranca ahí por decisión de la persona; antes de monetizar hay que pasar a Pro.
-- **Protección de los despliegues:** los dos proyectos se crearon con Vercel Authentication en todo salvo dominios propios, incluido el
-  `.vercel.app` de producción. Así la API no se puede llamar desde el navegador de una persona. **Decisión pendiente de la persona**
-  (recomendado: sin protección en `transport-api`, porque sirve datos públicos; en `transport-web`, protección solo en los previews).
-- **Git sin conectar:** los proyectos se crearon sin repo porque el conector de Vercel no encontró el repo (`repo_not_found`), aunque la app
-  de Vercel está instalada en GitHub. La persona lo conecta desde el panel (Settings → Git) para que haya previews por PR.
+- **Protección de los despliegues:** decidida por la persona y aplicada (ver Decisiones de implementación).
+- **Git sin conectar en `transport-web` y `transport-api`:** el conector de Vercel no pudo vincular el repo (`repo_not_found`). La persona importó el repo desde el panel como un tercer proyecto, `comparador-transporte-uy` (raíz del repo, sin framework). Hay que dejar dos proyectos vinculados al repo con las raíces de Diseño; hasta entonces no hay previews por PR.
 - **Arranque en frío** de la API: sin medir; se mide con el primer despliegue (método en la investigación).
 - **Región `iad1`:** la función corre en EE. UU. este; no se verificó si Hobby permite una región más cercana a Uruguay.
 - **TypeScript 6.0.3:** cuando typescript-eslint soporte la 7, Dependabot la va a proponer; hay que revisar que pase el lint.
