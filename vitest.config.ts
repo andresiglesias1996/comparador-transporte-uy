@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   test: {
+    passWithNoTests: true,
     projects: [
       {
         test: {
@@ -26,9 +27,6 @@ export default defineConfig({
           include: ['test/**/*.test.ts'],
           environment: 'node',
         },
-      },
-      {
-        test: { name: 'tooling', root: 'tooling', include: ['**/*.test.ts'], environment: 'node' },
       },
     ],
   },

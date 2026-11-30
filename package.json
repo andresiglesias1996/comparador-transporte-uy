@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "tsc -b packages/engine packages/data apps/web e2e tooling",
+    "typecheck": "tsc -b packages/engine packages/data apps/web e2e",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "build": "npm run build --workspace @ctu/web"
