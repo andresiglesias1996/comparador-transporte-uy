@@ -286,7 +286,7 @@ la SPEC se actualiza y se vuelve a aprobar antes de continuar.
 
 | # | Problema | Alternativas | Decisión | Aprobado por |
 | --- | --- | --- | --- | --- |
-| 1 | El repo no tiene `package.json` ni configuración de tests: el trabajo de tests no puede escribir ni correr el rojo, y las skills no dicen quién arma esa base (BLOQUEO del 2026-11-29) | A: el trabajo de tests arma la infraestructura antes de los tests. B: una pasada previa de desarrollo arma solo la infraestructura, sin lógica ni textos, y después va el rojo | B. El paso 0 del Orden de implementación lo hace el trabajo de desarrollo; después el trabajo de tests escribe el rojo y el desarrollo implementa el resto | Andrés (2026-11-29) |
+| 1 | El repo no tiene `package.json` ni configuración de tests: el trabajo de tests no puede escribir ni correr el rojo, y las skills no dicen quién arma esa base (BLOQUEO del 2026-11-29) | A: el trabajo de tests arma la infraestructura antes de los tests. B: una pasada previa de desarrollo arma solo la infraestructura, sin lógica ni textos, y después va el rojo | B. El paso 0 del Orden de implementación lo hace el trabajo de desarrollo; después el trabajo de tests escribe el rojo y el desarrollo implementa el resto. Commit `0970788`. | Andrés (2026-11-29) |
 
 ## Evidencia de pruebas
 

@@ -47,7 +47,7 @@ if (-not $escenarios) { throw "$Spec no tiene escenarios E-n en el plan de prueb
 
 # ---------- tests en el repo ----------
 $excluir = '[\\/](node_modules|\.git|vaults|specs|dist|build|\.venv|coverage)[\\/]'
-$archivosTest = Get-ChildItem $Root -Recurse -File -Include *.test.*, *.spec.*, test_*.py, *_test.*, *Test.* -ErrorAction SilentlyContinue |
+$archivosTest = Get-ChildItem $Root -Recurse -File -Include *.test.*, *.spec.*, *.e2e.*, test_*.py, *_test.*, *Test.* -ErrorAction SilentlyContinue |
   Where-Object { $_.FullName -notmatch $excluir }
 $inicioTest = '^\s*(it|test|describe)\s*\(|^\s*(async\s+)?def\s+test|^\s*@Test|^\s*func\s+Test'
 
@@ -165,10 +165,26 @@ function Test-Tdd {
     $aprobacion = git log -F --grep="docs(spec): aprueba $Spec" --format=%H "$ref..HEAD" | Select-Object -First 1
     $desde = if ($aprobacion) { $aprobacion } else { $ref }
     if (-not $aprobacion) { $obs += "no hay commit 'docs(spec): aprueba $Spec': se revisa desde $ref" }
+    # Commits de cambios aprobados (tabla "Cambios durante el desarrollo"): fila con hash y "Aprobado por" completo
+    $aprobados = @()
+    $cambios = [regex]::Match($texto, '(?s)## Cambios durante el desarrollo\s*(.*?)(\r?\n## |\z)').Groups[1].Value
+    foreach ($l in $cambios -split '\r?\n') {
+      if ($l -match '^\|\s*(\d+)\s*\|') {
+        $n = $Matches[1]
+        $c = ($l.Trim().Trim('|') -split '\|') | ForEach-Object { $_.Trim() }
+        $quien = $c[$c.Count - 1]
+        if ($c.Count -ge 5 -and $quien) {
+          foreach ($m in [regex]::Matches($l, '(?<![0-9A-Za-z])[0-9a-f]{7,40}(?![0-9A-Za-z])')) { $aprobados += [pscustomobject]@{ Hash = $m.Value; Cambio = $n; Quien = $quien } }
+        }
+      }
+    }
+    $exceptuados = @()
     $patronTest = '\.(test|spec)\.[cm]?[jt]sx?$|(^|/)e2e/'
     $hayTests = $false
     foreach ($linea in @(git log --reverse --format="%h`t%s" "$desde..HEAD")) {
       $h, $asunto = $linea -split "`t", 2
+      $ex = $aprobados | Where-Object { $_.Hash.StartsWith($h) -or $h.StartsWith($_.Hash) } | Select-Object -First 1
+      if ($ex) { $exceptuados += "commit $h exceptuado por el cambio $($ex.Cambio), aprobado por $($ex.Quien)"; continue }
       $archivos = @(git diff-tree --no-commit-id --name-only -r $h)
       $tocaTest = @($archivos | Where-Object { $_ -match $patronTest }).Count -gt 0
       $tocaCodigo = @($archivos | Where-Object { $_ -match '^(apps|packages)/' -and $_ -notmatch $patronTest -and $_ -notmatch '\.states\.ts$' }).Count -gt 0
@@ -181,7 +197,7 @@ function Test-Tdd {
   } finally { Pop-Location }
   $estado = if ($rech) { 'rechazado' } elseif ($obs) { 'requiere-revision' } else { 'ok' }
   [pscustomobject]@{ Escenario = 'todos'; Estado = $estado
-    Detalle = if ($rech -or $obs) { (@($rech) + @($obs)) -join '; ' } else { 'tests antes del código y sin cambios del desarrollo' } }
+    Detalle = (@(if ($rech -or $obs) { (@($rech) + @($obs)) -join '; ' } else { 'tests antes del código y sin cambios del desarrollo' }) + @($exceptuados)) -join '; ' }
 }
 
 function Write-Tabla($titulo, $filas) {
