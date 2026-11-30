@@ -326,6 +326,15 @@ Mutantes vivos y su justificación (o "Ninguno"):
 Completa el desarrollo: diferencias menores de implementación que no cambian requisitos, diseño, criterios ni reglas
 (esas van en "Cambios durante el desarrollo"). "Ninguna" si no hubo.
 
+-  se agregó al  en la base (paso 0).
+-  quedó fijado en 10.0.1: eslint 10.16.0 no declara qué versión de  pide.
+-  usa  en lugar de leer , para que el E2E siempre sirva el build recién hecho.
+-  lo creó el trabajo de tests para que el build corra; el desarrollo lo dejó como estaba.
+- : se agregaron , ,  y  (salidas de build y de Playwright que no estaban ignoradas).
+-  (CA-1) fallaba en 8 archivos que ya estaban en el repo ( y los ): se formatearon con , solo formato, sin cambiar contenido.
+- : el cambio de  de la tabla de Archivos ya estaba hecho (la base lo traía), así que solo se formateó.
+-  y  van sin anotación  porque la regla  del linter la rechaza; el tipo inferido es el mismo.
+
 ## Cierre
 
 Completa la documentación (skill `document-changes`): diferencias con la SPEC y contradicciones encontradas.
