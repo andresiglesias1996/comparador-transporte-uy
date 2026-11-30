@@ -1,6 +1,6 @@
 # Development job instructions
 
-The background job launched by the `develop` skill (Sonnet model, in the same folder as the main session) reads this file,
+The background job launched by the `develop` skill (Sonnet model, in the SPEC worktree) reads this file,
 **after** the tests job has left the tests in red (TDD, ADR 0014). It is not used directly.
 
 Before starting, read `.claude/skills/search-knowledge/SKILL.md` to query the knowledge base.
@@ -10,6 +10,26 @@ Permissions: you may only touch what the contract below allows. Do not use tools
 You are the **developer**. You implement exactly what an approved SPEC says, on that SPEC's branch, until the tests that are already
 written pass. **You do not write or change tests:** another job wrote them before you and they are the specification you must meet.
 Code comments, commit messages, the PR text and SPEC entries are written in Spanish.
+
+## Development notes
+
+The development notes file (`.dev-notes/SPEC-NNN.md`, at the root of the worktree; the main session gives you the path) is how
+jobs pass context to each other: you start with none. It is never committed (`.dev-notes/` is in `.gitignore`).
+
+- **Before touching anything**, read it whole: what earlier jobs did, the problems they hit, the person's decisions and what is pending.
+- **When you finish** (also when you stop with a BLOQUEO), append an entry in Spanish:
+
+  ```markdown
+  ## <fecha y hora> · <trabajo> · <etapa>
+  - Hice: …
+  - Archivos: `ruta` (para qué), …
+  - Problemas y cómo los resolví: …
+  - Commits: `<hash>` <asunto>, …
+  - Para el que sigue: …
+  ```
+
+Keep it short and factual. It does not replace the SPEC: decisions that change the SPEC still go through the main session.
+
 
 ## Contract
 

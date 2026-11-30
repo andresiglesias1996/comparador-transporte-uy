@@ -77,9 +77,17 @@ foreach ($e in $escenarios) {
 
 # Escenarios sin test: `ci` lo verifica un check del CI (nombrado en "Datos de entrada"); `manual` lo verifica y firma una persona.
 # Un test solo va cuando hay comportamiento que probar (skill testing).
+# Nombres de los checks del CI (`name:` de los jobs en .github/workflows): un escenario `ci` tiene que nombrar uno que exista
+$checksCi = @(Get-ChildItem (Join-Path $Root '.github/workflows') -Filter *.yml -ErrorAction SilentlyContinue | ForEach-Object {
+    [regex]::Matches([IO.File]::ReadAllText($_.FullName), '(?m)^\s{4}name:\s*"?([^"\r\n#]+?)"?\s*$') | ForEach-Object { $_.Groups[1].Value.Trim() }
+  } | Where-Object { $_ } | Select-Object -Unique)
 function Get-SinTest($e) {
   $tipo = $e.Tipo.Trim('`').Trim()
-  if ($tipo -eq 'ci') { return [pscustomobject]@{ Escenario = $e.Id; Estado = 'ok'; Detalle = "sin test: lo verifica el CI ($($e.Entrada))" } }
+  if ($tipo -eq 'ci') {
+    $check = $checksCi | Where-Object { $e.Entrada -match "(?i)(?<![\w])$([regex]::Escape($_))(?![\w])" } | Select-Object -First 1
+    if (-not $check) { return [pscustomobject]@{ Escenario = $e.Id; Estado = 'requiere-revision'; Detalle = "tipo ci, pero 'Datos de entrada' ($($e.Entrada)) no nombra un check que exista en .github/workflows" } }
+    return [pscustomobject]@{ Escenario = $e.Id; Estado = 'ok'; Detalle = "sin test: lo verifica el check del CI '$check'" }
+  }
   if ($tipo -eq 'manual') { return [pscustomobject]@{ Escenario = $e.Id; Estado = 'requiere-revision'; Detalle = "sin test: verificación manual que firma una persona ($($e.Entrada))" } }
   $null
 }

@@ -30,3 +30,6 @@ node_modules/
 test-results/
 playwright-report/
 *.tsbuildinfo
+
+# Notas de desarrollo de una SPEC (skill develop): contexto entre trabajos, no se commitean
+.dev-notes/

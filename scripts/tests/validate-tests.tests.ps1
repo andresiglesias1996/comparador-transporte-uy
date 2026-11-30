@@ -74,6 +74,7 @@ function New-Repo([string]$spec, [hashtable]$Tests = @{ 'packages/engine/test/a.
   Write-Archivo $raiz '.claude/skills/validate-tests/validate.ps1' ([IO.File]::ReadAllText($script))
   Write-Archivo $raiz 'testing.config.json' '{ "cobertura": { "umbral_ramas": 75 }, "mutacion": { "umbral": 70 } }'
   Write-Archivo $raiz 'README.md' 'base'
+  Write-Archivo $raiz '.github/workflows/ci.yml' "name: ci`njobs:`n  lint:`n    name: Lint`n  tests:`n    name: Tests`n"
   Invoke-Git $raiz add -A; Invoke-Git $raiz commit -q -m 'chore: base'
   Invoke-Git $raiz checkout -q -b spec/SPEC-900-caso
   Write-Archivo $raiz 'specs/active/SPEC-900-caso.md' $spec
@@ -117,7 +118,11 @@ $casos['sin número literal: el test no repite el resultado esperado y no pide r
 }
 $casos['ci: escenario sin test que verifica un check del CI'] = {
   $r = New-Repo (New-Spec @($filaE1, '| E-2 | Lint en verde | ci | job Lint | sin errores | CA-2 | ADR 0010 |')); Write-JUnit $r 'reports/junit.xml' @('E-1 suma')
-  $v = Invoke-Validate $r; @{ Ok = $v.Veredicto -eq 'aprobado' -and $v.Codigo -eq 0 -and $v.Informe -match 'E-2 \| ok \| sin test: lo verifica el CI'; V = $v; Raiz = $r }
+  $v = Invoke-Validate $r; @{ Ok = $v.Veredicto -eq 'aprobado' -and $v.Codigo -eq 0 -and $v.Informe -match "E-2 \| ok \| sin test: lo verifica el check del CI 'Lint'"; V = $v; Raiz = $r }
+}
+$casos['ci: el check nombrado no existe en los workflows, pide revisión'] = {
+  $r = New-Repo (New-Spec @($filaE1, '| E-2 | Despliegue | ci | job Despliegue | sin errores | CA-2 | Diseño |')); Write-JUnit $r 'reports/junit.xml' @('E-1 suma')
+  $v = Invoke-Validate $r; @{ Ok = $v.Veredicto -eq 'requiere-revision' -and $v.Codigo -eq 1 -and $v.Informe -match 'no nombra un check que exista'; V = $v; Raiz = $r }
 }
 $casos['manual: sin firma queda en requiere-revision y sale con 1'] = {
   $r = New-Repo (New-Spec @($filaE1, '| E-2 | Producción | manual | la persona abre la web | se ve la página | CA-2 | Diseño |')); Write-JUnit $r 'reports/junit.xml' @('E-1 suma')

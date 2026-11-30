@@ -47,6 +47,8 @@ The automatic part does not see everything. Read each test next to its scenario 
 - Do mocks or test data empty the scenario (if the calculation is mocked, nothing is tested)?
 - Are the edge cases the plan asks for there?
 - Is the oracle legitimate? (A `current-values` value with its source, a hand calculation with rule `R-xx`, a golden-set case.)
+- For `ci` and `manual` scenarios: is there really no behaviour to test? A scenario labelled `ci` to skip a test that should exist is
+  lowered to `rechazado`. The validator only checks that the named CI check exists, not that it covers the scenario.
 
 Write the answers in the report's "Revisión del criterio" section. **You may lower** a scenario from `aprobado` to `requiere-revision`
 or `rechazado` with grounds. **You may not raise** a `rechazado`, nor turn a `requiere-revision` into `aprobado`: the person decides that.

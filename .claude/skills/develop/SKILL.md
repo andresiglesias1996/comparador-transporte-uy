@@ -1,11 +1,11 @@
 ---
 name: develop
-description: Implements an approved SPEC with TDD and two background jobs (Sonnet, in the same folder and on the SPEC branch) that run one after the other; first one writes the tests and checks that they fail; then another implements until they pass, without touching the tests. When done it validates and presents the result to the person. Use it when the person asks to develop a SPEC in state "aprobada" (phase 2 of the SPEC → development → documentation flow).
+description: Implements an approved SPEC with TDD and two background jobs (Sonnet, in a separate worktree of the SPEC branch) that run one after the other; first one writes the tests and checks that they fail; then another implements until they pass, without touching the tests. When done it validates and presents the result to the person. Use it when the person asks to develop a SPEC in state "aprobada" (phase 2 of the SPEC → development → documentation flow).
 ---
 
 # Develop a SPEC (TDD)
 
-Use it in your main session. The heavy work runs **in the background**, in this same folder and on the SPEC branch
+Use it in your main session. The heavy work runs **in the background**, in a separate worktree of the SPEC branch (one folder shared by the two jobs, not the person's main folder)
 (ADR 0013), split into **two jobs with separate roles** (ADR 0014):
 
 | Job | Instructions | Does | Never does |
@@ -42,13 +42,27 @@ pwsh -NoProfile -File scripts/spec.ps1 validate SPEC-NNN
 
 Move the SPEC to `en-desarrollo` (`spec.ps1 status SPEC-NNN en-desarrollo`) and commit that change.
 
-**While a job runs, do not touch the folder:** do not edit files, switch branches or commit. You can talk with the person,
+### Development notes and stage comments
+
+Each job starts with no context, so the work leaves a trail:
+
+- **Development notes** in `.dev-notes/SPEC-NNN.md` at the root of the worktree (ignored by git, never committed). Create it when
+  you move the SPEC to `en-desarrollo`, with a header: SPEC, issue, branch, worktree path and the person's decisions so far.
+  Every job reads it **before** touching anything and appends an entry **when it finishes** (format in `worker.md` and `tests-worker.md`).
+  You append too: the person's decisions, answers to a BLOQUEO, and what you checked between jobs. Pass the path in every prompt.
+  The SPEC's "Desviaciones", the PR text and the stage comments are built from these notes. Delete the file with the worktree after the merge.
+- **A comment on the issue at the end of each stage** (base if any, red, green, mutation and evidence, validation), so the person
+  can follow progress without the chat: `gh issue comment <n> --body "..."` with the stage, a two- or three-line summary taken
+  from the notes, the commit(s) and what comes next.
+
+**While a job runs, do not touch the worktree:** do not edit files, switch branches or commit. You can talk with the person,
 search the knowledge base or research. Research notes go on this `spec/` branch, in their own commit, once the job has finished.
 
 ## 2. Tests in red
 
 One Agent tool call: `subagent_type: "general-purpose"`, `model: "sonnet"`, `run_in_background: true`, no `isolation`.
-Prompt: "Leé `.claude/skills/develop/tests-worker.md` y hacé la primera vuelta (rojo) para la SPEC-NNN (`specs/active/...`)".
+Prompt: "Leé `.claude/skills/develop/tests-worker.md` y hacé la primera vuelta (rojo) para la SPEC-NNN (`specs/active/...`).
+Trabajá en `<worktree>`; las notas de desarrollo están en `.dev-notes/SPEC-NNN.md`".
 
 When it returns, check the red before going on:
 
@@ -58,7 +72,8 @@ When it returns, check the red before going on:
 
 ## 3. Implement until green
 
-Another Agent tool call with the same parameters. Prompt: "Leé `.claude/skills/develop/worker.md` y seguilo para la SPEC-NNN".
+Another Agent tool call with the same parameters. Prompt: "Leé `.claude/skills/develop/worker.md` y seguilo para la SPEC-NNN. Trabajá en `<worktree>`; las notas de
+desarrollo están en `.dev-notes/SPEC-NNN.md`".
 When it returns, run `run-tests.ps1`: everything must pass.
 
 ## 4. Mutation and evidence

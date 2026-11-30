@@ -53,6 +53,10 @@ jobs:
         shell: pwsh
         run: ./scripts/tests/validate-tests.tests.ps1
 
+      - name: Tests del plan de pruebas de spec.ps1
+        shell: pwsh
+        run: ./scripts/tests/spec-plan.tests.ps1
+
       - name: Enlaces de la wiki
         shell: pwsh
         run: ./.claude/skills/search-knowledge/search.ps1 broken
