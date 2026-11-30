@@ -78,9 +78,8 @@ foreach ($e in $escenarios) {
 # Escenarios sin test: `ci` lo verifica un check del CI (nombrado en "Datos de entrada"); `manual` lo verifica y firma una persona.
 # Un test solo va cuando hay comportamiento que probar (skill testing).
 # Nombres de los checks del CI (`name:` de los jobs en .github/workflows): un escenario `ci` tiene que nombrar uno que exista
-$checksCi = @(Get-ChildItem (Join-Path $Root '.github/workflows') -Filter *.yml -ErrorAction SilentlyContinue | ForEach-Object {
-    [regex]::Matches([IO.File]::ReadAllText($_.FullName), '(?m)^\s{4}name:\s*"?([^"\r\n#]+?)"?\s*$') | ForEach-Object { $_.Groups[1].Value.Trim() }
-  } | Where-Object { $_ } | Select-Object -Unique)
+. (Join-Path $Root 'scripts/lib/ci-jobs.ps1')
+$checksCi = Get-ChecksCi $Root
 function Get-SinTest($e) {
   $tipo = $e.Tipo.Trim('`').Trim()
   if ($tipo -eq 'ci') {

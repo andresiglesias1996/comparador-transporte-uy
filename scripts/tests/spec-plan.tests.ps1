@@ -50,6 +50,9 @@ $casos = @(
   @{ Nombre = 'aplica sin alcance'; Estado = 'borrador'; Mut = @('Mutation testing: aplica'); Error = 'completar el alcance' }
   @{ Nombre = 'SPEC ya aprobada sin la línea (no se reabre)'; Estado = 'aprobada'; Mut = @(); Error = $ok }
   @{ Nombre = 'ci sin "Datos de entrada"'; Estado = 'borrador'; Mut = @('Mutation testing: no aplica: x'); Fila = '| E-2 | Lint | ci | | sin errores | CA-1 | ADR 0010 |'; Error = "'Datos de entrada' tiene que decir" }
+  @{ Nombre = 'ci con un job que existe, entre backticks'; Estado = 'borrador'; Mut = @('Mutation testing: no aplica: x'); Fila = '| E-2 | Lint | ci | job `Lint` | sin errores | CA-1 | ADR 0010 |'; Error = $ok }
+  @{ Nombre = 'ci con el nombre sin backticks'; Estado = 'borrador'; Mut = @('Mutation testing: no aplica: x'); Fila = '| E-2 | Lint | ci | los tests del lint | sin errores | CA-1 | ADR 0010 |'; Error = 'tiene que nombrar entre backticks' }
+  @{ Nombre = 'ci con un job que no existe'; Estado = 'borrador'; Mut = @('Mutation testing: no aplica: x'); Fila = '| E-2 | Deploy | ci | job `Despliegue` | sin errores | CA-1 | Diseño |'; Error = 'tiene que nombrar entre backticks' }
   @{ Nombre = 'manual con "Datos de entrada"'; Estado = 'borrador'; Mut = @('Mutation testing: no aplica: x'); Fila = '| E-2 | Producción | manual | la persona abre la web | se ve | CA-1 | Diseño |'; Error = $ok }
 )
 
@@ -59,6 +62,9 @@ foreach ($c in $casos) {
   try {
     New-Item -ItemType Directory -Force (Join-Path $raiz 'scripts'), (Join-Path $raiz 'specs/active'), (Join-Path $raiz 'specs/archive') | Out-Null
     Copy-Item $script (Join-Path $raiz 'scripts/spec.ps1')
+    New-Item -ItemType Directory -Force (Join-Path $raiz 'scripts/lib'), (Join-Path $raiz '.github/workflows') | Out-Null
+    Copy-Item (Join-Path $PSScriptRoot '..' 'lib' 'ci-jobs.ps1') (Join-Path $raiz 'scripts/lib/ci-jobs.ps1')
+    Set-Content -Encoding utf8 (Join-Path $raiz '.github/workflows/ci.yml') "name: ci`njobs:`n  lint:`n    name: Lint`n"
     Set-Content -Encoding utf8 (Join-Path $raiz 'specs/active/SPEC-900-caso.md') (New-Spec $c.Estado $c.Mut $c.Fila)
     $salida = (& pwsh -NoProfile -File (Join-Path $raiz 'scripts/spec.ps1') validate SPEC-900 2>&1) -join "`n"
     $errores = ($salida -split "`n") | Where-Object { $_ -match 'Mutation testing|mutation testing|Datos de entrada' }

@@ -23,6 +23,8 @@ param(
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $Raiz = Resolve-Path (Join-Path $PSScriptRoot '..')
+. (Join-Path $PSScriptRoot 'lib/ci-jobs.ps1')
+$ChecksCi = Get-ChecksCi $Raiz
 $Activas = Join-Path $Raiz 'specs/active'
 $Archivo = Join-Path $Raiz 'specs/archive'
 $Plantilla = Join-Path $Raiz 'specs/_template.md'
@@ -155,6 +157,10 @@ function Get-ErroresPlan($s) {
   elseif ($mut[0] -match '^aplica' -and ($mut[0] -match '…|\.\.\.' -or $mut[0] -notmatch '^aplica\s*\(\s*alcance\s*:\s*\S')) { "plan de pruebas: completar el alcance del mutation testing ('aplica (alcance: <carpetas>)')" }
   foreach ($f in $filas | Where-Object { $_[2].Trim('`') -in 'ci', 'manual' }) {
     if (-not $f[3]) { "escenario $($f[0]) de tipo $($f[2].Trim('`')): 'Datos de entrada' tiene que decir qué check o quién lo verifica" }
+    # Lo mismo que exige validate-tests: un escenario `ci` nombra entre backticks un job que existe en .github/workflows
+    elseif ($f[2].Trim('`') -eq 'ci' -and -not ($ChecksCi | Where-Object { $f[3].Contains("``$_``") })) {
+      "escenario $($f[0]) de tipo ci: 'Datos de entrada' tiene que nombrar entre backticks un job de .github/workflows ($($ChecksCi -join ', '))"
+    }
   }
   $cubiertos = ($filas | ForEach-Object { $_[5] }) -join ' '
   foreach ($c in $crit) { if ($cubiertos -notmatch "\b$c\b") { "el criterio $c no tiene escenario en el plan de pruebas" } }

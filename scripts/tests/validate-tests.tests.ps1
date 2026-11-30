@@ -72,6 +72,7 @@ function New-Repo([string]$spec, [hashtable]$Tests = @{ 'packages/engine/test/a.
   Invoke-Git $raiz config user.email 'test@example.com'
   Invoke-Git $raiz config user.name 'Test'
   Write-Archivo $raiz '.claude/skills/validate-tests/validate.ps1' ([IO.File]::ReadAllText($script))
+  Write-Archivo $raiz 'scripts/lib/ci-jobs.ps1' ([IO.File]::ReadAllText((Join-Path $PSScriptRoot '..' 'lib' 'ci-jobs.ps1')))
   Write-Archivo $raiz 'testing.config.json' '{ "cobertura": { "umbral_ramas": 75 }, "mutacion": { "umbral": 70 } }'
   Write-Archivo $raiz 'README.md' 'base'
   Write-Archivo $raiz '.github/workflows/ci.yml' "name: ci`njobs:`n  lint:`n    name: Lint`n  tests:`n    name: Tests`n"
@@ -173,6 +174,7 @@ function New-RepoCambio([string]$quienAlAprobar) {
   Invoke-Git $raiz config user.email 'test@example.com'
   Invoke-Git $raiz config user.name 'Test'
   Write-Archivo $raiz '.claude/skills/validate-tests/validate.ps1' ([IO.File]::ReadAllText($script))
+  Write-Archivo $raiz 'scripts/lib/ci-jobs.ps1' ([IO.File]::ReadAllText((Join-Path $PSScriptRoot '..' 'lib' 'ci-jobs.ps1')))
   Write-Archivo $raiz 'testing.config.json' '{ "cobertura": { "umbral_ramas": 75 }, "mutacion": { "umbral": 70 } }'
   Invoke-Git $raiz add -A; Invoke-Git $raiz commit -q -m 'chore: base'
   Invoke-Git $raiz checkout -q -b spec/SPEC-900-caso
