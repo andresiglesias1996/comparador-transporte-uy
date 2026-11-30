@@ -2,7 +2,7 @@
 id: SPEC-001
 titulo: Esqueleto del monorepo
 issue: "#19"
-estado: borrador          # borrador → en-revision → aprobada → en-desarrollo → implementada → archivada
+estado: en-revision
 creada: 2026-11-29
 aprobada_por: ""          # solo una persona; un agente nunca completa este campo
 aprobada_el: ""

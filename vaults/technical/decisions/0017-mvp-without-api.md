@@ -9,6 +9,7 @@ relacionados:
   - "[[0009-stack-react-fastify-vercel-neon]]"
   - "[[0005-openrouteservice-routing]]"
   - "[[architecture]]"
+  - "[[2026-11-29-vercel-monorepo-synthesis]]"
 ---
 
 # ADR 0017: El MVP nivel 1 no tiene API
@@ -32,7 +33,7 @@ limitar (origen, verificación de navegador como Vercel BotID, límite de pedido
 - El proyecto de Vercel de la API no se usa en el MVP nivel 1.
 - La primera SPEC que necesite servidor (ruteo) crea `apps/api` y define, como requisitos y no como recomendaciones:
   que responda solo a la web (origen y verificación de navegador), límite de pedidos por IP, caché en la CDN y que ninguna clave llegue al navegador.
-- Para esa SPEC queda lo aprendido en la prueba de despliegue de `2026-11-29-vercel-monorepo-synthesis` (PR #25): la función de Vercel no compila
+- Para esa SPEC queda lo aprendido en la prueba de despliegue de [[2026-11-29-vercel-monorepo-synthesis]]: la función de Vercel no compila
   el TypeScript de los paquetes internos (hay que compilarlos antes) y `listen` va como en la guía de Vercel.
 
 ## Alternativas descartadas
