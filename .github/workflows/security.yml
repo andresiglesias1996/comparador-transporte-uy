@@ -7,12 +7,12 @@
 name: security
 
 on:
-  workflow_dispatch:   # para correrlo a mano (Actions → Run workflow); la revisión de dependencias (SCA) solo corre en PR
+  workflow_dispatch: # para correrlo a mano (Actions → Run workflow); la revisión de dependencias (SCA) solo corre en PR
   pull_request:
   push:
     branches: [main, develop]
   schedule:
-    - cron: '0 6 * * 1'   # lunes 06:00 UTC: re-escanear aunque no haya cambios (aparecen vulnerabilidades nuevas)
+    - cron: '0 6 * * 1' # lunes 06:00 UTC: re-escanear aunque no haya cambios (aparecen vulnerabilidades nuevas)
 
 permissions:
   contents: read
@@ -23,12 +23,12 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: read   # gitleaks-action lista los commits del PR con la API
+      pull-requests: read # gitleaks-action lista los commits del PR con la API
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0          # todo el historial: un secreto borrado en un commit posterior sigue expuesto
+          fetch-depth: 0 # todo el historial: un secreto borrado en un commit posterior sigue expuesto
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

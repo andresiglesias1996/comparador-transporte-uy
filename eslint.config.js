@@ -75,7 +75,14 @@ export default defineConfig(
       ],
       'no-restricted-imports': [
         'error',
-        { patterns: [{ group: ['node:*', 'fs', 'fs/*', 'http', 'https', 'path'], message: 'El motor no usa Node ni red.' }] },
+        {
+          patterns: [
+            {
+              group: ['node:*', 'fs', 'fs/*', 'http', 'https', 'path'],
+              message: 'El motor no usa Node ni red.',
+            },
+          ],
+        },
       ],
     },
   },

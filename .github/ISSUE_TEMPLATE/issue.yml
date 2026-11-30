@@ -1,7 +1,7 @@
 name: Nuevo issue
 description: Una idea, problema, mejora o investigación. Puede estar incompleto; se prepara después con la skill "specify".
-title: "[Tipo] "
-labels: ["status:new"]
+title: '[Tipo] '
+labels: ['status:new']
 body:
   - type: markdown
     attributes:
