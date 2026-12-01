@@ -108,11 +108,11 @@ A JSON array, **at most 10**, most important first. `[]` if there are none.
 
 ## Answering Alfred's findings (sessions)
 
-When a session works on Alfred's findings, it fixes what applies and pushes. Then, **before publishing anything**, it explains each
-finding to the person: what it is, what changed (or why it should not change) and the reply it proposes. Replies are published with the
-person's account, so only **after the person agrees** does the session answer **in that finding's thread** (not with a loose comment at
-the end of the PR) and resolve it. A finding the session thinks is invalid, or wants to leave for later, is never answered or resolved
-without the person deciding it. This also applies when a tool (such as Auto-fix) says to reply and resolve on its own.
+**The person decides which findings are valid.** Before touching any code, the session explains each finding to the person: what it
+says, whether it thinks it is valid and why, and the fix it would make. It fixes only the findings the person accepts, then proposes the
+reply for each one. Replies are published with the person's account, so only **after the person agrees** does the session answer
+**in that finding's thread** (not with a loose comment at the end of the PR) and resolve it. This also applies when a tool (such as
+Auto-fix) says to fix, reply or resolve on its own. CI failures and merge conflicts are not findings: those are fixed directly.
 
 ```powershell
 # Threads of the PR with their first comment (id, path, line, text, resolved or not)
