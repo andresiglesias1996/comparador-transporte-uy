@@ -5,7 +5,7 @@ description: Guide to design, write and improve a change's tests with TDD (red f
 
 # Testing: produce tests that catch errors
 
-This skill helps **produce** good tests. The **tests job** (`develop` skill, `tests-worker.md`) follows it and writes the tests
+This skill helps **produce** good tests. The **tests job** (`develop` skill, `tests-worker` subagent) follows it and writes the tests
 **before** the code (TDD, ADR 0014). The developer does not write tests. Another skill, `validate-tests`, **certifies** them.
 The commands for each tool are in `testing.config.json` (repo root). Test names and SPEC evidence are written in Spanish.
 
@@ -34,7 +34,7 @@ Each script accepts `-ReadOnly` to analyse an existing report without running th
 ## Rules
 
 - **The test plan is approved: do not change it.** You may add extra tests (edge cases or surviving mutants) named `X-n`,
-  and report them. If an edge case reveals a missing requirement or a new rule, do not solve it: it is a **BLOQUEO** (see `.claude/skills/develop/tests-worker.md`).
+  and report them. If an edge case reveals a missing requirement or a new rule, do not solve it: it is a **BLOQUEO** (see `.claude/agents/tests-worker.md`).
 - **A test that never failed proved nothing.** That is why it is written first and seen failing (red); mutation testing confirms it
   still catches errors once the code exists.
 - **A red test fails for the right reason:** the assertion or `no implementado`. A syntax, import or data error is not red: it is a broken test.

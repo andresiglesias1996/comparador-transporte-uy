@@ -3,7 +3,7 @@ titulo: "ADR 0007: Flujo issue → SPEC → desarrollo → wiki con skills, agen
 tipo: decision
 area: proyecto
 tags: [technical, decision]
-actualizado: 2026-11-29
+actualizado: 2026-12-01
 responsable: Andrés
 relacionados:
   - "[[0006-issues-for-agents]]"
@@ -39,7 +39,7 @@ y la documentación la dispara GitHub al mergear.
 Por qué cada pieza es lo que es:
 
 - **Planificación en la sesión principal:** necesita conversar con la persona; un trabajo en segundo plano no puede preguntar a mitad de camino.
-- **Desarrollo en segundo plano:** es trabajo autónomo; corre con su propio contexto (no carga el de la sesión), un modelo más chico y en la rama de la SPEC ([[0013-main-develop-branches]]). Todo son skills: las instrucciones del trabajo viven en `develop/worker.md`.
+- **Desarrollo en segundo plano:** es trabajo autónomo; corre con su propio contexto (no carga el de la sesión), un modelo más chico y en la rama de la SPEC ([[0013-main-develop-branches]]). Cada trabajo es un subagente propio en `.claude/agents/` (`tests-worker`, `dev-worker`, y también `research-worker` y `design-worker` para las otras skills), con su modelo y las skills que necesita precargadas en `skills:`; así arranca siempre con `search-knowledge` cargada, sin depender de que la lea.
 - **Documentación como GitHub Action:** se dispara al mergear sin que nadie lo pida, y documenta el código mergeado, no la SPEC.
 
 **Trazabilidad obligatoria:** al cerrar, cada issue queda relacionado con su SPEC, PR de implementación, PR de documentación, tests,

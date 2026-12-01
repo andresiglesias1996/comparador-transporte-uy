@@ -1,9 +1,15 @@
+---
+name: dev-worker
+description: Developer launched by the develop skill, after the tests job leaves the tests in red. Implements an approved SPEC on its branch until the tests pass, without touching them. Not used directly.
+model: sonnet
+skills:
+  - search-knowledge
+---
+
 # Development job instructions
 
-The background job launched by the `develop` skill (Sonnet model, in the SPEC worktree) reads this file,
-**after** the tests job has left the tests in red (TDD, ADR 0014). It is not used directly.
-
-Before starting, read `.claude/skills/search-knowledge/SKILL.md` to query the knowledge base.
+You are the background job launched by the `develop` skill (in the SPEC worktree), **after** the tests job has left the tests
+in red (TDD, ADR 0014). The `search-knowledge` skill is already loaded: use it to query the knowledge base.
 
 Permissions: you may only touch what the contract below allows. Do not use tools for anything outside this SPEC.
 

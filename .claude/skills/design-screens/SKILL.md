@@ -8,7 +8,7 @@ description: Designs the screens of a SPEC that touches the UI. First agrees a b
 Use it in your main session, **inside `specify`** (step 9), for every SPEC that creates or changes screens (ADR 0012 in the technical vault).
 It starts from **SPEC version 1**, the one you wrote with the person: it does not need to be complete. Seeing the screens is the fastest
 way to find what it is missing, and that goes back to the SPEC before approval.
-Each prototype is built **in the background**, with its own context, following [worker.md](worker.md).
+Each prototype is built **in the background**, with its own context, as the `design-worker` subagent ([design-worker.md](../../agents/design-worker.md), with `search-knowledge` preloaded).
 Only summaries and paths come back to your session; do not edit prototypes yourself, so the session context does not fill with code.
 Talk to the person in Uruguayan Spanish; what goes into the SPEC is written in Spanish, using the template's section names.
 
@@ -63,9 +63,9 @@ Alternatives are **test designs: they are never committed**. They live in `apps/
 only the chosen one enters the repo.
 
 Work on the SPEC branch (`spec/SPEC-NNN-<slug>`, the one `specify` created). In **a single message**, one Agent tool call per alternative, with
-`subagent_type: "general-purpose"`, `model: "sonnet"` and `run_in_background: true`, **without** `isolation: "worktree"`: they write in this
+`subagent_type: "design-worker"` and `run_in_background: true` (Sonnet comes from the subagent; do not pass `model`), **without** `isolation: "worktree"`: they write in this
 same folder, each in its own directory (`apps/web/src/screens/_alternatives/<screen>/<x>/`), so they do not collide and the prototype gallery shows them together.
-Prompt: "Leé `.claude/skills/design-screens/worker.md` y seguilo para la SPEC-NNN (`specs/active/...`), alternativa X", plus that
+Prompt: "Diseñá la alternativa X de la SPEC-NNN (`specs/active/...`)", plus that
 alternative's profile (the 5 dimensions) and any instruction from the person.
 
 ## 5. Compare with the person
