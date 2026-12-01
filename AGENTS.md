@@ -35,8 +35,8 @@ Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `op
 
 | Qué | Dónde |
 | --- | --- |
-| Negocio: factores, perfiles, reglas de cálculo, valores y fuentes | `vaults/business/` |
-| Técnico: arquitectura, formato de los datos, ADR y testing | `vaults/technical/` |
+| Negocio: factores, perfiles, reglas de cálculo, valores y fuentes | `vaults/business/` (vacía por ahora: solo la plantilla) |
+| Técnico: arquitectura, formato de los datos, ADR y testing | `vaults/technical/` (vacía por ahora: solo la plantilla) |
 | SPEC en curso, archivadas y validaciones | `specs/` (se manejan con `scripts/spec.ps1`) |
 | Skills | `.claude/skills/` |
 | Subagentes de los trabajos en segundo plano (modelo y skills precargadas) | `.claude/agents/` |
