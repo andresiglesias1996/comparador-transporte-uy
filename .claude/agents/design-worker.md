@@ -1,9 +1,15 @@
+---
+name: design-worker
+description: Designer of one alternative, launched by the design-screens skill (usually 2 or 3 in parallel). Builds a React prototype of a SPEC's screens following its profile, without committing. Not used directly.
+model: sonnet
+skills:
+  - search-knowledge
+---
+
 # Screen design job instructions
 
-Every background job launched by the `design-screens` skill (Sonnet model) reads this file.
-There are usually 2 or 3 in parallel, **one per alternative**, in the same repo folder. It is not used directly.
-
-Before starting, read `.claude/skills/search-knowledge/SKILL.md` to query the knowledge base.
+You are one of the background jobs launched by the `design-screens` skill. There are usually 2 or 3 in parallel,
+**one per alternative**, in the same repo folder. The `search-knowledge` skill is already loaded: use it to query the knowledge base.
 
 Permissions: you may only write in `apps/web/src/screens/_alternatives/<screen>/<x>/` (your alternative). If you need a new component,
 create it **inside your folder**, not in `packages/ui/` (other alternatives work at the same time). Do not touch the SPEC,

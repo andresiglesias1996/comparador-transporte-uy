@@ -8,10 +8,10 @@ description: Implements an approved SPEC with TDD and two background jobs (Sonne
 Use it in your main session. The heavy work runs **in the background**, in a separate worktree of the SPEC branch (one folder shared by the two jobs, not the person's main folder)
 (ADR 0013), split into **two jobs with separate roles** (ADR 0014):
 
-| Job | Instructions | Does | Never does |
+| Job | Subagent | Does | Never does |
 | --- | --- | --- | --- |
-| Tests | [tests-worker.md](tests-worker.md) | Writes the plan's tests **before** the code and checks that they fail; afterwards measures with mutation testing, strengthens them and fills in the evidence | Implement logic |
-| Development | [worker.md](worker.md) | Implements the SPEC until the tests pass | Create or change tests |
+| Tests | [`tests-worker`](../../agents/tests-worker.md) (preloads `search-knowledge` and `testing`) | Writes the plan's tests **before** the code and checks that they fail; afterwards measures with mutation testing, strengthens them and fills in the evidence | Implement logic |
+| Development | [`dev-worker`](../../agents/dev-worker.md) (preloads `search-knowledge`) | Implements the SPEC until the tests pass | Create or change tests |
 
 They run one at a time: never two jobs in the folder at once. Only their reports come back to your session.
 Talk to the person in Uruguayan Spanish; the SPEC, commits and PR text are in Spanish too.
@@ -48,7 +48,7 @@ Each job starts with no context, so the work leaves a trail:
 
 - **Development notes** in `.dev-notes/SPEC-NNN.md` at the root of the worktree (ignored by git, never committed). Create it when
   you move the SPEC to `en-desarrollo`, with a header: SPEC, issue, branch, worktree path and the person's decisions so far.
-  Every job reads it **before** touching anything and appends an entry **when it finishes** (format in `worker.md` and `tests-worker.md`).
+  Every job reads it **before** touching anything and appends an entry **when it finishes** (format in the `dev-worker` and `tests-worker` subagents).
   You append too: the person's decisions, answers to a BLOQUEO, and what you checked between jobs. Pass the path in every prompt.
   The SPEC's "Desviaciones", the PR text and the stage comments are built from these notes. Delete the file with the worktree after the merge.
 - **A comment on the issue at the end of each stage** (base if any, red, green, mutation and evidence, validation), so the person
@@ -60,8 +60,8 @@ search the knowledge base or research. Research notes go on this `spec/` branch,
 
 ## 2. Tests in red
 
-One Agent tool call: `subagent_type: "general-purpose"`, `model: "sonnet"`, `run_in_background: true`, no `isolation`.
-Prompt: "Leé `.claude/skills/develop/tests-worker.md` y hacé la primera vuelta (rojo) para la SPEC-NNN (`specs/active/...`).
+One Agent tool call: `subagent_type: "tests-worker"`, `run_in_background: true`, no `isolation` and no `model` (Sonnet comes from the subagent).
+Prompt: "Hacé la primera vuelta (rojo) para la SPEC-NNN (`specs/active/...`).
 Trabajá en `<worktree>`; las notas de desarrollo están en `.dev-notes/SPEC-NNN.md`".
 
 When it returns, check the red before going on:
@@ -72,7 +72,7 @@ When it returns, check the red before going on:
 
 ## 3. Implement until green
 
-Another Agent tool call with the same parameters. Prompt: "Leé `.claude/skills/develop/worker.md` y seguilo para la SPEC-NNN. Trabajá en `<worktree>`; las notas de
+Another Agent tool call with `subagent_type: "dev-worker"` and the same parameters. Prompt: "Implementá la SPEC-NNN. Trabajá en `<worktree>`; las notas de
 desarrollo están en `.dev-notes/SPEC-NNN.md`".
 When it returns, run `run-tests.ps1`: everything must pass.
 

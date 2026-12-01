@@ -5,8 +5,8 @@ description: Researches a topic on the web with 3 background jobs (Haiku) in par
 
 # Research a topic with 3 parallel jobs
 
-Use it in your main session. Each research job runs **in the background**, with its own context, and follows
-[worker.md](worker.md). Only the summaries come back to your session; the notes stay in the wiki.
+Use it in your main session. Each research job runs **in the background**, with its own context, and is the `research-worker` subagent
+([research-worker.md](../../agents/research-worker.md), with `search-knowledge` preloaded). Only the summaries come back to your session; the notes stay in the wiki.
 The notes are written in Uruguayan Spanish, like the rest of the vaults.
 
 ## 1. Check what we already know
@@ -17,7 +17,7 @@ That way the jobs do not repeat what is already there and aim at what is missing
 
 ## 2. Pick 3 different paths
 
-Define 3 angles that do not overlap, within the project context (Uruguay, UYU, and the bodies listed in [worker.md](worker.md) "Project context"). By default:
+Define 3 angles that do not overlap, within the project context (Uruguay, UYU, and the bodies listed in the `research-worker` subagent, "Project context"). By default:
 
 | Job | Path |
 | --- | --- |
@@ -29,8 +29,8 @@ Adapt them to the topic if needed (for example: technical, economic, regulatory)
 
 ## 3. Launch the 3 in parallel
 
-In **a single message**, three Agent tool calls with `subagent_type: "general-purpose"`, `model: "haiku"` and `run_in_background: true`.
-The prompt starts with "Leé `.claude/skills/research/worker.md` y seguilo" and also includes:
+In **a single message**, three Agent tool calls with `subagent_type: "research-worker"` and `run_in_background: true`
+(the model, Haiku, and the preloaded skills come from the subagent; do not pass `model`). The prompt includes:
 
 - **Topic** and **angle** (and what it must NOT cover: the other two angles).
 - **Context** of what the knowledge base already knows (step 1), in 2-3 lines.

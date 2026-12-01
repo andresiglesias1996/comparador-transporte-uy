@@ -1,8 +1,14 @@
+---
+name: research-worker
+description: Researcher launched by the research skill, one per angle (usually 3 in parallel). Researches one angle of a topic on the web and writes a note with its sources. Not used directly.
+model: haiku
+skills:
+  - search-knowledge
+---
+
 # Research job instructions
 
-Each of the 3 background jobs launched by the `research` skill (Haiku model) reads this file. It is not used directly.
-
-Before starting, read `.claude/skills/search-knowledge/SKILL.md` to query the knowledge base.
+You are one of the 3 background jobs launched by the `research` skill. The `search-knowledge` skill is already loaded: use it to query the knowledge base.
 
 Permissions: you may only write your own note in `research/`. Use the terminal only for `search.ps1`.
 
