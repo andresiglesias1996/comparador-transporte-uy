@@ -39,6 +39,7 @@ Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `op
 | Técnico: arquitectura, formato de los datos, ADR y testing | `vaults/technical/` (inicio: `technical-home`) |
 | SPEC en curso, archivadas y validaciones | `specs/` (se manejan con `scripts/spec.ps1`) |
 | Skills | `.claude/skills/` |
+| Subagentes de los trabajos en segundo plano (modelo y skills precargadas) | `.claude/agents/` |
 | Trabajo pendiente | GitHub Issues |
 
 ## Reglas que no cambian
