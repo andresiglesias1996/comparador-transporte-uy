@@ -13,7 +13,7 @@ Etapa 0: base de conocimiento, investigaciones y flujo de trabajo armados. El c�
 Cada cambio sigue el flujo **issue → SPEC → desarrollo → wiki**:
 
 1. **Planificación** (skill `specify`, en el chat): preparamos el issue y la SPEC juntos. **Vos la aprobás:**
-   `pwsh -NoProfile -File scripts/spec.ps1 status SPEC-001 aprobada -By <tu nombre>` y la etiqueta `status:approved`.
+   `pwsh -NoProfile -File scripts/spec.ps1 status SPEC-NNN aprobada -By <tu nombre>` y la etiqueta `status:approved`.
 2. **Desarrollo** (skill `develop`): la skill lanza el desarrollo en segundo plano. **Vos revisás y mergeás el PR.**
 3. **Documentación** (Action `document`, al mergear): actualiza la wiki con lo construido, archiva la SPEC y abre un PR de docs. **Vos lo mergeás y el issue se cierra.**
 
