@@ -21,7 +21,7 @@ The approval lives in the SPEC's issue, never in a file or in the chat:
 
 ```powershell
 gh issue view <n> --json comments --jq '.comments[] | {author: .author.login, createdAt, first: (.body | split("\n")[0])}'
-git log -1 --format=%cI -- specs/SPEC-NNN-*.md
+git log -1 --format=%aI -- specs/SPEC-NNN-*.md   # fecha de autor: un rebase no la cambia
 gh api repos/{owner}/{repo}/collaborators/<login>/permission --jq .permission
 ```
 

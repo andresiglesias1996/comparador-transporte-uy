@@ -39,7 +39,7 @@ Fill in the repo template (`.github/pull_request_template.md`), every section, i
 | Cómo probarlo | Steps for the reviewer |
 | Controles | The template's checklist, ticked only if true |
 
-**Issue reference:** `Closes #N` (plus `SPEC-NNN` if there is one). The wiki is updated in the same PR, so the issue is done
+**Issue reference:** `Closes #N` in the "Issue:" line of Trazabilidad (plus `SPEC-NNN` if there is one); only that line closes issues. The wiki is updated in the same PR, so the issue is done
 when it is merged: the `close-issues` workflow closes it (GitHub does not do it on its own for PRs into `develop`).
 
 If the PR depends on another one, or they must be merged together, say so in "Qué cambia".
