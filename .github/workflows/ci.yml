@@ -1,5 +1,5 @@
 # CI: corre en cada PR y en main y develop.
-# Los nombres de los jobs son los "required status checks" de la protección de main y develop.
+# Los nombres de los jobs son los "required status checks" de la protección de main y develop (lista en CONTRIBUTING.md, "Lo que hace la persona").
 # Los jobs existen siempre y, mientras no haya código, pasan sin hacer nada: así la protección de rama no cambia
 # cuando aparezca el proyecto.
 

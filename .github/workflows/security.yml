@@ -1,6 +1,6 @@
 # Controles de seguridad obligatorios en cada PR.
-# Los nombres de los jobs son los "required status checks" de la protección de main y develop:
-# si cambiás un nombre, actualizá también la regla de protección en GitHub.
+# Los nombres de los jobs son los "required status checks" de la protección de main y develop (lista en CONTRIBUTING.md, "Lo que hace la persona"):
+# si cambiás un nombre, actualizá también la regla de protección en GitHub y esa lista.
 #
 # Las actions de terceros están fijadas por SHA (Dependabot las actualiza).
 

@@ -30,7 +30,7 @@ Qué problema resuelve y por qué ahora. Enlazá el issue y las notas de las vau
 ## Diseño
 
 Diseño técnico **a nivel de código**: las decisiones quedan tomadas acá, el desarrollador implementa.
-Si al desarrollar falta una decisión, no la inventa: es un BLOQUEO. Una decisión de arquitectura nueva va además como ADR en `vaults/technical/decisions/`.
+Si al desarrollar falta una decisión, no la inventa: es un BLOQUEO. Una decisión de arquitectura nueva va además como ADR en la vault técnica.
 
 ### Archivos
 

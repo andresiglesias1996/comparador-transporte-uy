@@ -68,7 +68,7 @@ what you look at (the screens, if any) and what that reveals. The SPEC stays in 
      - **Quality measures:** decide whether mutation testing applies and leave one line in the plan:
        `Mutation testing: aplica (alcance: …)` or `Mutation testing: no aplica: <motivo>` (guide: `testing-strategy`, "Quality measures
        per change"). It is approved with the SPEC, so nobody has to argue it at validation time.
-   - "Notas de la wiki afectadas" with real paths, and an ADR marked "propuesta" if there is a new decision.
+   - "Notas de la wiki afectadas" with real paths, and an ADR in the technical vault marked "propuesta" if there is a new decision.
 11. **Validate and move to review:** `spec.ps1 validate SPEC-NNN` and `spec.ps1 status SPEC-NNN en-revision`.
     Commit the SPEC on its branch (`docs(spec): SPEC-NNN <título>`) and push it (`git push -u origin spec/SPEC-NNN-<slug>`)
     so the person can read it. Link the SPEC in an issue comment and add the `status:ready` label.
