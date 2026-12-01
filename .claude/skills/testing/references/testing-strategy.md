@@ -2,17 +2,17 @@
 
 How to choose and write the test for each scenario in this project. This guide has what you need to do it.
 For background (test levels, what runs in CI, risks, business cases and the properties the calculation always meets),
-query the knowledge base with `search-knowledge` (`strategy`, `risks`, `golden-set`).
+query the knowledge base with `search-knowledge`.
 
 ## Which test type for each part
 
 | System part | Type (in the plan) | How |
 | --- | --- | --- |
-| Calculation engine (rules `R-xx`) | `unit` (with properties) | Pure functions, no network or files. Expected values calculated by hand. Properties from `strategy` (e.g. a higher petrol price never makes the petrol car better) |
+| Calculation engine (rules `R-xx`) | `unit` (with properties) | Pure functions, no network or files. Expected values calculated by hand. Properties the calculation always meets (e.g. a higher petrol price never makes the petrol car better) |
 | Data (`data/*.yaml`) | `unit` on the schema | Every value has source, date, validity and status; nothing expired without a warning |
 | API (`apps/api`, Fastify) | `integration` with `inject` | Each route: valid input, invalid input (400 with a message) and an external service error, without starting the server |
 | Routing and external services | `integration` with recorded responses | Own interface + fixed response (never call the real service in CI). One contract test per service |
-| Complete business cases | `regression` (golden set) | Profiles from `vaults/technical/testing/golden-set.md` end to end |
+| Complete business cases | `regression` (golden set) | Golden-set profiles end to end |
 | Screens: states | `screen` (Vitest + Testing Library + axe, in jsdom) on `<Screen>.states.ts` | One case per screen state in the SPEC (empty, loading, error, not viable…): render with that data and check what it shows (warnings, texts, order, verification labels) and accessibility. The tests job writes them before the code; on the approved prototype they may pass from the start |
 | Own components in `packages/ui` | `unit`, only if they have logic | E.g. currency format or a label by verification status. A component that only renders gets no test of its own: the `screen` tests cover it |
 | Screens: flows | `e2e` (Playwright), few | Only critical flows (enter trips → see results); accessibility check with axe; mobile and desktop screenshots as evidence, not as comparison |
@@ -53,14 +53,14 @@ A screenshot is never used as a test either: a style change is not a bug.
 1. **Name:** `E-n` + rule + what it tests, in Spanish. Every `R-xx` the change touches has at least one test with its ID in the name. E.g. `test_E3_R01_costo_km_nafta` or `it('E-3 R-01 costo por km de nafta', …)`.
 2. **AAA structure:** arrange (the plan's data) → act (one call) → assert (the plan's expected result).
    Expected values are calculated by hand: leave the calculation as a comment in the test.
-3. **Data:** the plan's "Datos de entrada" column. If you use `current-values` values, reference the variable, do not copy the bare number.
+3. **Data:** the plan's "Datos de entrada" column. If you use business-vault values, reference the variable, do not copy the bare number.
 4. **One behaviour per test.** If a scenario has several results, several `E-n` tests or a case table.
 
 ## Edge cases to always look for
 
 - Zero and negatives (km, prices, trips).
 - Reasonable maximums (km per year, bike distances).
-- Missing data, or `pendiente` / `por-revalidar` in `current-values`.
+- Missing data, or `pendiente` / `por-revalidar` in the business vault.
 - Non-viable modes (no garage, no bus line, minimum age for e-scooters).
 - Rule edges (exact horizon in R-08, IMESI brackets in R-11, year change in validity periods).
 - Money rounding (never floats for amounts).

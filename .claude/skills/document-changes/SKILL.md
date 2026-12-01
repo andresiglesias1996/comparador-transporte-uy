@@ -12,7 +12,7 @@ Everything you write (wiki notes, PR body, issue comments) is in Uruguayan Spani
 
 **Document the final implementation: the merged code, read together with the SPEC as it was when the PR closed.** The SPEC says what
 was agreed and why; the code says what was done. If something was planned but not built, it does not go into the wiki as real.
-After this step the SPEC is archived as a historical record and is never edited again (ADR 0015): the wiki is what stays alive.
+After this step the SPEC is archived as a historical record and is never edited again: the wiki is what stays alive.
 
 ## Steps
 
@@ -32,7 +32,7 @@ After this step the SPEC is archived as a historical record and is never edited 
    - Business (`vaults/business/`): rules `R-xx`, transport modes, costs, factors.
    - Technical (`vaults/technical/`): architecture, modules, flows, conventions, testing.
    - ADR: implemented "propuesta" → "aceptada"; replaced → "reemplazada por …" (never deleted).
-   - Screens: if the SPEC has "Patrones que pasan a `ui-design`", add them to "Patrones establecidos" in `vaults/technical/ui-design.md`
+   - Screens: if the SPEC has "Patrones que pasan al sistema de diseño", add them to "Patrones establecidos" in the technical vault
      with the SPEC they came from.
    - In every note you touch: `actualizado:` with the date and correct `[[...]]` links.
 6. **Compare with the SPEC:** if the implementation differs, document the implementation and record the difference.
@@ -54,7 +54,7 @@ After this step the SPEC is archived as a historical record and is never edited 
       The Action's next step pushes and opens the PR with the `DOCS_PR_TOKEN` secret (so the PR triggers CI) and comments on the issue.
     - **By hand:** `git push`, `gh pr create --base develop --label documentation` with that body, and the `## Trazabilidad` comment on
       the issue (if one exists, edit it instead of creating another).
-    When the documentation PR is merged, the `close-issues` job closes the issue (`main` is the default branch, ADR 0013).
+    When the documentation PR is merged, the `close-issues` job closes the issue (`main` is the default branch).
 
 ## Traceability (mandatory)
 

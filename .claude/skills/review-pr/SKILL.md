@@ -5,7 +5,7 @@ description: Alfred's pull request review. Writes a short summary for the review
 
 # Review a PR (Alfred)
 
-The GitHub Action `review` runs it on every push to a PR (ADR 0015). The agent that signs is **Alfred**. The result has two parts:
+The GitHub Action `review` runs it on every push to a PR. The agent that signs is **Alfred**. The result has two parts:
 
 1. **A short summary**, one comment on the PR that is updated on every push: what changes and what the tests check.
 2. **Findings**, published as a GitHub **review** (type "comment": it neither approves nor requests changes) with **one comment per
@@ -42,7 +42,7 @@ Useful commands: `git log --oneline origin/<base>..HEAD`, `git diff --stat origi
    - Plan scenarios **without a test**, and tests **without a scenario** (`X-n` ones are fine if explained).
 4. **Findings:** bugs, risks (security first), SPEC vs code differences, tests that do not check what the SPEC says, comments that
    break the Clean Code rule in `AGENTS.md` (journal, redundant or justifying comments: point at the line and say where that text belongs), and
-   **TDD** (if there is a SPEC: did the `test(` commits arrive before the code and did development not touch tests, ADR 0014).
+   **TDD** (if there is a SPEC: did the `test(` commits arrive before the code and did development not touch tests).
    Check "Desviaciones" and "Cambios durante el desarrollo": a difference they explain is not a finding.
 5. **Drop what was already discussed** (`pr-threads.md`). Before keeping a finding, look for the same problem in the threads and comments,
    even if it was on another line or said with other words:

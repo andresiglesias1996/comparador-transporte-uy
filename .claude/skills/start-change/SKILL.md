@@ -23,7 +23,7 @@ on the web: a typo, a setting, a test broken for an unrelated reason. **If in do
 | Feature, calculation rule or technical improvement of the product | Issue → `specify` → the person approves → `develop` → `validate-tests` → PR | Yes | `spec/SPEC-NNN-<slug>` (`specify` creates it) |
 | Bug that changes behaviour | The same; the SPEC may be short, with a scenario that reproduces the bug | Yes | `spec/SPEC-NNN-<slug>` |
 | Trivial fix | Branch → PR | No | `fix/<issue>-<topic>` |
-| Data (prices, tariffs, taxes) | Branch → PR with sources and validity (format of each value: note `vaults/technical/conventions.md`) | No | `data/<YYYY-MM-DD>-<topic>` |
+| Data (prices, tariffs, taxes) | Branch → PR with sources and validity | No | `data/<YYYY-MM-DD>-<topic>` |
 | Research that is part of a change | `research` skill; the notes go in that change's PR, in their own commit | — | The change's branch (no branch of its own) |
 | Research-only issue, with no code | `research` skill → PR with the notes | No | `research/<topic>` |
 | Wiki, skills, `AGENTS.md`, `CONTRIBUTING.md` | Branch → PR | No | `docs/<topic>` |

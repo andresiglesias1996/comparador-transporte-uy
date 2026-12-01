@@ -11,7 +11,7 @@ pr: ""
 
 # SPEC-000: Título corto del cambio
 
-> **SPEC viva solo mientras dura su PR** (ADR 0015): se escribe por versiones, se aprueba y se ajusta en el PR si hace falta
+> **SPEC viva solo mientras dura su PR**: se escribe por versiones, se aprueba y se ajusta en el PR si hace falta
 > (registrándolo en "Cambios durante el desarrollo"). Al mergear, la documentación la cierra y la archiva: desde ahí es registro histórico
 > y no se edita. Lo que el sistema hace hoy está en las vaults.
 
@@ -74,8 +74,8 @@ Dependencias nuevas (paquete, versión, para qué y por qué esa) o "Ninguna". E
 ## Pantallas
 
 Obligatoria si el cambio crea o cambia pantallas de producto (`apps/web/src/screens/`); si no, escribí "No aplica: <motivo>". El brief va en la versión 1 de la SPEC; el resto lo completa
-la skill `design-screens` (ADR 0012) a partir de esa versión: alternativas que difieren en la forma de hacer la tarea y al final la elegida,
-como prototipo React con componentes shadcn/ui y un archivo de datos de ejemplo por estado, visto en la galería de prototipos (ADR 0011). Todas respetan la nota `ui-design`.
+la skill `design-screens` a partir de esa versión: alternativas que difieren en la forma de hacer la tarea y al final la elegida,
+como prototipo React con componentes shadcn/ui y un archivo de datos de ejemplo por estado, visto en la galería de prototipos. Todas respetan el sistema de diseño de la vault técnica.
 El desarrollo conecta el prototipo elegido con los datos reales sin cambiar estructura, estados ni textos; si algo no se puede, es un BLOQUEO.
 
 ### Brief
@@ -110,7 +110,7 @@ Evaluación contra los criterios de éxito (cumple / parcial / no, con el motivo
 
 - **Alternativa:** …
 - **Por qué:** …
-- **Patrones que pasan a `ui-design`:** … (o "Ninguno")
+- **Patrones que pasan al sistema de diseño:** … (o "Ninguno")
 - **Cambios a la SPEC al ver las pantallas:** qué se agregó, quitó o corrigió (requisitos, `CA-n`, brief, datos) … (o "Ninguno")
 
 ### Pantallas de la alternativa elegida
@@ -138,7 +138,7 @@ Textos clave:
 ## Plan de pruebas
 
 Es la estrategia de tests del cambio. Se cierra **al terminar el diseño** (pantallas incluidas), antes de desarrollar, y lo aprueba
-la persona junto con la SPEC. Con este plan, el trabajo de tests escribe los tests **antes** del código (TDD, ADR 0014).
+la persona junto con la SPEC. Con este plan, el trabajo de tests escribe los tests **antes** del código (TDD).
 
 ### Análisis de impacto
 
@@ -156,9 +156,9 @@ Qué partes toca el cambio, qué tests existentes se ven afectados y qué tipos 
 ### Escenarios
 
 Cada criterio `CA-n` tiene al menos un escenario; cada estado de pantalla y cada `CE-n` automatizable, también.
-Incluí casos límite y los riesgos del cambio (ver `vaults/technical/testing/risks.md`).
+Incluí casos límite y los riesgos del cambio.
 **Tipo:** `unit`, `integration`, `screen`, `e2e` o `regression`; o, si no hay comportamiento que probar, `ci` (lo verifica un check del CI: en "Datos de entrada", su nombre exacto entre backticks, por ejemplo job `Lint`) o `manual` (lo verifica y firma una persona). Un test solo va si prueba comportamiento.
-**Oráculo:** de dónde sale el resultado esperado (cálculo a mano con la regla `R-xx`, valor de `current-values` con su `F-xx`, caso del golden set). Sin oráculo, la validación pide revisión humana.
+**Oráculo:** de dónde sale el resultado esperado (cálculo a mano con la regla `R-xx`, valor de la vault business con su `F-xx`, caso del golden set). Sin oráculo, la validación pide revisión humana.
 
 | ID | Escenario | Tipo | Datos de entrada | Resultado esperado | Cubre | Oráculo |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -192,7 +192,7 @@ la SPEC se actualiza y se vuelve a aprobar antes de continuar.
 
 ## Evidencia de pruebas
 
-La completa el trabajo de tests (skill `develop`, ADR 0014): un renglón por escenario del plan en cada tabla.
+La completa el trabajo de tests (skill `develop`): un renglón por escenario del plan en cada tabla.
 Un cambio no está terminado porque el código funcione: tiene que haber evidencia de que cada escenario se probó.
 
 ### Rojo (antes de implementar)

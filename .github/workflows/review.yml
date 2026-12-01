@@ -1,4 +1,4 @@
-# Revisión automática de cada PR con Claude Code (claude -p, ADR 0015).
+# Revisión automática de cada PR con Claude Code (claude -p).
 # Dos jobs con permisos separados:
 #   analizar → Claude sigue la skill "review-pr" y escribe review-comment.md. Su token solo lee y no se guarda en la copia del repo.
 #              La configuración de Claude (.claude/, AGENTS.md) se toma de la rama base, para que el PR no cambie las reglas de su revisión.

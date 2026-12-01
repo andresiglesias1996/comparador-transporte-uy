@@ -5,7 +5,7 @@ description: Designs the screens of a SPEC that touches the UI. First agrees a b
 
 # Design screens
 
-Use it in your main session, **inside `specify`** (step 9), for every SPEC that creates or changes screens (ADR 0012 in the technical vault).
+Use it in your main session, **inside `specify`** (step 9), for every SPEC that creates or changes screens.
 It starts from **SPEC version 1**, the one you wrote with the person: it does not need to be complete. Seeing the screens is the fastest
 way to find what it is missing, and that goes back to the SPEC before approval.
 Each prototype is built **in the background**, with its own context, as the `design-worker` subagent ([design-worker.md](../../agents/design-worker.md), with `search-knowledge` preloaded).
@@ -13,11 +13,11 @@ Only summaries and paths come back to your session; do not edit prototypes yours
 Talk to the person in Uruguayan Spanish; what goes into the SPEC is written in Spanish, using the template's section names.
 
 The idea: **you do not pick a design, you compare ways of doing the task.** Alternatives differ in how the person reaches their goal,
-never in colours or style (the design system, note `ui-design`, fixes that). To keep them comparable, the brief is the same for all.
+never in colours or style (the design system fixes that). To keep them comparable, the brief is the same for all.
 
 ## 1. Prepare
 
-1. Read SPEC version 1 (requirements, `CA-n` and the brief, if it is there) and the `ui-design` note (principles, tokens and **patrones establecidos**).
+1. Read SPEC version 1 (requirements, `CA-n` and the brief, if it is there) and the design system in the technical vault, if there is one (principles, tokens and **patrones establecidos**).
    The technical design may still be missing: in that case each alternative proposes its screens' props from the brief's data,
    and they go into "Interfaces y tipos" later.
 2. Prerequisite: the monorepo skeleton and the design system must exist (`packages/ui` with shadcn/ui and the prototype gallery, backlog issue 8).
@@ -33,7 +33,7 @@ It is what **does not change** between alternatives:
 | Historia de usuario | As … I want … so that … |
 | Qué hace la persona | The actions, in order, to reach their goal |
 | Qué tiene que ver | The information they need to decide |
-| Datos disponibles | Which data really exists (SPEC types, `current-values` with its status) |
+| Datos disponibles | Which data really exists (SPEC types, business-vault values with their status) |
 | Capacidades requeridas | What the screen must allow no matter what (e.g. edit an assumption, compare two modes) |
 | Criterios de éxito | Observable `CE-n` (e.g. "en 375 px ve la recomendación sin desplazarse") |
 
@@ -53,7 +53,7 @@ Propose **2 or 3 profiles** that clearly differ in the 5 dimensions:
 
 Rules:
 
-- Start from the `ui-design` **patrones establecidos**. An alternative that contradicts them says so and justifies it.
+- Start from the **patrones establecidos** of the technical vault, if there are any. An alternative that contradicts them says so and justifies it.
 - Every profile meets **the whole** brief: no alternative may win by dropping a capability.
 - Show the profiles to the person in a table and adjust them with them before generating anything.
 
@@ -106,7 +106,7 @@ In the SPEC's **"Pantallas"** section:
 - In the test plan, one `E-n` scenario **per state** (type `screen`: the tests job of the `develop` skill writes it before the code, with that
   `<Screen>.states.ts` entry; no tests are written during design), one for accessibility and one per automatable success criterion.
 
-New patterns are added to "Patrones establecidos" in `ui-design` **once the screen is implemented** (the wiki describes the real
+New patterns are added to "Patrones establecidos" in the technical vault **once the screen is implemented** (the wiki describes the real
 system); until then they stay in the SPEC and the documentation phase moves them on merge.
 
 With this, `specify` goes on to its step 10 (complete technical design and test plan). The screens are approved together with the SPEC.

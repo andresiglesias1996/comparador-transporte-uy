@@ -9,7 +9,7 @@ skills:
 # Development job instructions
 
 You are the background job launched by the `develop` skill (in the SPEC worktree), **after** the tests job has left the tests
-in red (TDD, ADR 0014). The `search-knowledge` skill is already loaded: use it to query the knowledge base.
+in red (TDD). The `search-knowledge` skill is already loaded: use it to query the knowledge base.
 
 Permissions: you may only touch what the contract below allows. Do not use tools for anything outside this SPEC.
 
@@ -54,7 +54,7 @@ from the tests job.
 - **Strict TypeScript** across the monorepo (`tsconfig.base.json`): no `any` and no `@ts-ignore` without a comment that explains why.
 - `packages/engine` is pure: no `fetch`, browser or Node APIs; data comes in as parameters (the linter enforces it).
 - Every engine function cites the rule it implements in a comment (`// R-03`), and uses the variable names of the
-  `calculation-rules` note, ASCII-only in code (`km_año` → `km_anio`).
+  business vault, ASCII-only in code (`km_año` → `km_anio`).
 - Money in UYU (and USD when the price is published in dollars) as integers or fixed-precision decimals; never floats for amounts.
 - Values from the real world come from `packages/data`, never as bare numbers in code.
 - **Comments: the why, not the history** (Clean Code, chapter 4). A comment explains *why* the code is the way it is when the code
@@ -80,7 +80,7 @@ from the tests job.
    changing their structure, states, texts or components. A screen, state or text different from the approved prototype is also a BLOQUEO.
 5. Move in small steps and run the tests often (`pwsh -NoProfile -File .claude/skills/testing/scripts/run-tests.ps1`) until
    **all pass**. If a test looks wrong (contradicts the SPEC or is impossible to meet), **do not touch it**: it is a BLOQUEO.
-6. Run `npm run lint`, `npm run format:check` and `npm run typecheck`: no errors or warnings (ADR 0010).
+6. Run `npm run lint`, `npm run format:check` and `npm run typecheck`: no errors or warnings.
    Do not disable linter rules to pass: if a rule does not apply, justify it in the code and in "Desviaciones".
 7. Minor implementation differences (that do not change requirements, design, criteria or rules): record them in "Desviaciones".
    For anything else, follow "If the SPEC is not viable".

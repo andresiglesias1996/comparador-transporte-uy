@@ -6,7 +6,7 @@ description: Guide to design, write and improve a change's tests with TDD (red f
 # Testing: produce tests that catch errors
 
 This skill helps **produce** good tests. The **tests job** (`develop` skill, `tests-worker` subagent) follows it and writes the tests
-**before** the code (TDD, ADR 0014). The developer does not write tests. Another skill, `validate-tests`, **certifies** them.
+**before** the code (TDD). The developer does not write tests. Another skill, `validate-tests`, **certifies** them.
 The commands for each tool are in `testing.config.json` (repo root). Test names and SPEC evidence are written in Spanish.
 
 ## Stages

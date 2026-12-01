@@ -1,7 +1,7 @@
 # Fase 3 del flujo issue → SPEC → desarrollo → wiki.
 # Al mergear un PR de código en develop, Claude Code corre la skill "document-changes":
 # actualiza las vaults con lo que realmente se construyó, archiva la SPEC y abre un PR de documentación
-# (rama docs/..., etiqueta "documentation", hacia develop). Al mergearlo, el job close-issues cierra el issue (git flow: ADR 0013).
+# (rama docs/..., etiqueta "documentation", hacia develop). Al mergearlo, el job close-issues cierra el issue (git flow).
 #
 # Claude (claude -p) trabaja con un token que solo lee: commitea en una rama docs/... y deja en .docs-out/ los datos del PR.
 # El paso siguiente hace el push y abre el PR con el secreto DOCS_PR_TOKEN: un PR abierto con GITHUB_TOKEN no dispararía el CI y
@@ -111,7 +111,7 @@ jobs:
 
   close-issues:
     # Git flow: main es la rama principal, así que GitHub no cierra solo los issues de un PR mergeado en develop.
-    # Al mergear el PR de documentación, se cierran los issues que nombra con "Closes #N" (ADR 0013).
+    # Al mergear el PR de documentación, se cierran los issues que nombra con "Closes #N".
     # Un PR de documentación es el que abre el job anterior: rama docs/... del mismo repo Y etiqueta documentation (las dos).
     if: >
       github.event.pull_request.merged == true &&

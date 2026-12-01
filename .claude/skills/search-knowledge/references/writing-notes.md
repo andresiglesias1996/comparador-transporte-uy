@@ -29,11 +29,11 @@ The wiki describes what is implemented; what is planned lives in the SPEC until 
 
 No price, tariff, tax, regulation or statistic is written as a bare number:
 
-- Current values live only in `current-values` (business vault). Other notes link to it instead of copying the number.
+- Current values live in a single note of the business vault. Other notes link to it instead of copying the number.
 - If a note must cite a number, put its source and date next to it.
-- Every value carries: value and unit, context, source (`F-xx` from `sources`), date consulted, validity (from / to) and
+- Every value carries: value and unit, context, source (`F-xx`), date consulted, validity (from / to) and
   verification status (`verificado`, `secundario`, `aproximado`, `por-revalidar`, `pendiente`).
-- When a value changes, move the old row to "Históricos" in `current-values` with its validity closed. Never delete it.
+- When a value changes, move the old row to "Históricos" with its validity closed. Never delete it.
 
 ## Before finishing
 

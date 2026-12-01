@@ -1,5 +1,5 @@
-# CI: corre en cada PR y en main y develop (ver vaults/technical/decisions/0008-mandatory-pr-checks.md).
-# Los nombres de los jobs son los "required status checks" de la protección de main y develop (lista en el ADR 0008).
+# CI: corre en cada PR y en main y develop.
+# Los nombres de los jobs son los "required status checks" de la protección de main y develop.
 # Los jobs existen siempre y, mientras no haya código, pasan sin hacer nada: así la protección de rama no cambia
 # cuando aparezca el proyecto.
 
@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0 # para comparar con la rama base del PR
 
-      # La SPEC está viva solo mientras dura su PR; archivada queda como registro histórico y no se edita (ADR 0015).
+      # La SPEC está viva solo mientras dura su PR; archivada queda como registro histórico y no se edita.
       - name: SPEC archivadas sin cambios
         if: github.event_name == 'pull_request'
         env:
@@ -85,7 +85,7 @@ jobs:
         if: steps.proyecto.outputs.hay == 'true'
         run: npm ci
 
-      # ADR 0010: ESLint con tipos, Prettier en modo verificación y chequeo de tipos de TypeScript.
+      # ESLint con tipos, Prettier en modo verificación y chequeo de tipos de TypeScript.
       - name: ESLint
         if: steps.proyecto.outputs.hay == 'true'
         run: npm run lint -- --max-warnings=0
@@ -105,7 +105,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0 # la validación TDD revisa el orden de los commits de la rama (ADR 0014)
+          fetch-depth: 0 # la validación TDD revisa el orden de los commits de la rama
 
       - name: ¿Hay proyecto?
         id: proyecto

@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Publica la revisión de Alfred en un PR, como Copilot: un resumen corto (un comentario que se actualiza en cada push) y una review
-  de tipo "comentario" con un comentario por hallazgo en su línea. Lo corre el job "publicar" de la Action review (ADR 0015).
+  de tipo "comentario" con un comentario por hallazgo en su línea. Lo corre el job "publicar" de la Action review.
 .DESCRIPTION
   - Un hallazgo va en su línea solo si esa línea está en el diff del PR (GitHub no acepta otras); si no, va en el resumen.
   - Un hallazgo ya publicado en un push anterior (misma ruta y título) no se repite.

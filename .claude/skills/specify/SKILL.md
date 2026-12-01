@@ -62,11 +62,11 @@ what you look at (the screens, if any) and what that reveals. The SPEC stays in 
      - **Scenarios** `E-n` with type (`unit`, `integration`, `screen`, `e2e`, `regression`, or `ci` / `manual` when there is no
        behaviour to test: a config or existence check is not a test), input data, expected result,
        what it covers (`CA-n`, `R-xx`) and oracle. Every criterion has at least one scenario; so does every screen state and every
-       automatable `CE-n`. Add edge cases and the change's risks (see `vaults/technical/testing/risks.md` and `golden-set.md`).
-     - With this plan, the tests job of the `develop` skill writes the tests **before** the code (ADR 0014): it must be enough
+       automatable `CE-n`. Add edge cases and the change's risks.
+     - With this plan, the tests job of the `develop` skill writes the tests **before** the code: it must be enough
        to write them without deciding anything.
      - **Quality measures:** decide whether mutation testing applies and leave one line in the plan:
-       `Mutation testing: aplica (alcance: …)` or `Mutation testing: no aplica: <motivo>` (guide: testing-strategy, "Quality measures
+       `Mutation testing: aplica (alcance: …)` or `Mutation testing: no aplica: <motivo>` (guide: `testing-strategy`, "Quality measures
        per change"). It is approved with the SPEC, so nobody has to argue it at validation time.
    - "Notas de la wiki afectadas" with real paths, and an ADR marked "propuesta" if there is a new decision.
 11. **Validate and move to review:** `spec.ps1 validate SPEC-NNN` and `spec.ps1 status SPEC-NNN en-revision`.
@@ -83,12 +83,12 @@ what you look at (the screens, if any) and what that reveals. The SPEC stays in 
 A new factor (a subsidy, a tax change, a new cost) or a rule change always goes through a SPEC. In the SPEC, cover:
 
 - **Rule:** the new `R-xx` (next free ID) or the change to an existing one, with its formula and variables, in "Requisitos" and "Diseño".
-  `calculation-rules` is not edited now: `document-changes` adds the rule to the wiki once it is implemented.
+  The rules note is not edited now: `document-changes` adds the rule to the wiki once it is implemented.
 - **Data:** list in the SPEC every real-world value it needs, with source and validity (fields as in
   `.claude/skills/search-knowledge/references/writing-notes.md`, "Real-world numbers"). If it is missing, research it with `research`.
-  You do not edit `current-values` or `sources`: the values enter them later, with the implementation or through a `data/` branch.
-- **Tests:** at least one `E-n` scenario per new or changed `R-xx`, and a business case for `golden-set` if it changes a complete profile.
-- **"Notas de la wiki afectadas":** `factors` and `calculation-rules` always; `current-values`, `sources`, `golden-set` and `risks` when they apply.
+  You do not edit the values or their sources: the values enter them later, with the implementation or through a `data/` branch.
+- **Tests:** at least one `E-n` scenario per new or changed `R-xx`, and a business case for the golden set if it changes a complete profile.
+- **"Notas de la wiki afectadas":** the business and technical notes the change touches.
 
 ## Limits
 

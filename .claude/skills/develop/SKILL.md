@@ -5,8 +5,8 @@ description: Implements an approved SPEC with TDD and two background jobs (Sonne
 
 # Develop a SPEC (TDD)
 
-Use it in your main session. The heavy work runs **in the background**, in a separate worktree of the SPEC branch (one folder shared by the two jobs, not the person's main folder)
-(ADR 0013), split into **two jobs with separate roles** (ADR 0014):
+Use it in your main session. The heavy work runs **in the background**, in a separate worktree of the SPEC branch (one folder shared by the two jobs, not the person's main folder),
+split into **two jobs with separate roles**:
 
 | Job | Subagent | Does | Never does |
 | --- | --- | --- | --- |
