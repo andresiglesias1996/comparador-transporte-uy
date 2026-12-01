@@ -1,112 +1,95 @@
 ---
 name: develop
-description: Implements an approved SPEC with TDD and two background jobs (Sonnet, in a separate worktree of the SPEC branch) that run one after the other; first one writes the tests and checks that they fail; then another implements until they pass, without touching the tests. When done it validates and presents the result to the person. Use it when the person asks to develop a SPEC in state "aprobada" (phase 2 of the SPEC → development → documentation flow).
+description: Builds a SPEC approved in its issue, with TDD and two background jobs (Sonnet, in a separate worktree of the SPEC branch) that run one after the other; first one writes the tests and checks that they fail, then another implements until they pass without touching the tests. The main session checks the result against the SPEC, updates the wiki in the same branch and opens the PR. Use it when the person asks to develop or build a SPEC.
 ---
 
 # Develop a SPEC (TDD)
 
-Use it in your main session. The heavy work runs **in the background**, in a separate worktree of the SPEC branch (one folder shared by the two jobs, not the person's main folder),
-split into **two jobs with separate roles**:
+Use it in your main session. The heavy work runs **in the background**, in a separate worktree of the SPEC branch, split into
+**two jobs with separate roles** that run one at a time:
 
 | Job | Subagent | Does | Never does |
 | --- | --- | --- | --- |
-| Tests | [`tests-worker`](../../agents/tests-worker.md) (preloads `search-knowledge` and `testing`) | Writes the plan's tests **before** the code and checks that they fail; afterwards measures with mutation testing, strengthens them and fills in the evidence | Implement logic |
-| Development | [`dev-worker`](../../agents/dev-worker.md) (preloads `search-knowledge`) | Implements the SPEC until the tests pass | Create or change tests |
+| Tests | [`tests-worker`](../../agents/tests-worker.md) | Writes the plan's tests **before** the code and checks that they fail; afterwards strengthens them (mutation testing if the plan says so) | Implement logic |
+| Development | [`dev-worker`](../../agents/dev-worker.md) | Implements the SPEC until the tests pass | Create or change tests |
 
-They run one at a time: never two jobs in the folder at once. Only their reports come back to your session.
-Talk to the person in Uruguayan Spanish; the SPEC, commits and PR text are in Spanish too.
+You are responsible for the result: you check each step yourself and talk with the person. Everything in Uruguayan Spanish.
 
-## 1. Check that it can be developed
+## 1. Check the approval in the issue
+
+The approval lives in the SPEC's issue, never in a file or in the chat:
 
 ```powershell
-pwsh -NoProfile -File scripts/spec.ps1 list
-pwsh -NoProfile -File scripts/spec.ps1 validate SPEC-NNN
+gh issue view <n> --json comments --jq '.comments[] | {author: .author.login, createdAt, first: (.body | split("\n")[0])}'
+git log -1 --format=%cI -- specs/SPEC-NNN-*.md
+gh api repos/{owner}/{repo}/collaborators/<login>/permission --jq .permission
 ```
 
-- The SPEC must be in `aprobada`, with its **test plan and impact analysis** (closed at the end of design, in `specify`).
-  If not, **stop** and tell the person: no approval, no development.
-- You must be on the SPEC branch (`spec/SPEC-NNN-<slug>`, created from `develop`) with **everything committed**.
-  Check with `git status`; if something is missing, commit `docs(spec): aprueba SPEC-NNN`.
-- If the SPEC is large, propose splitting it before starting.
-- The jobs use a smaller model (Sonnet) because **the SPEC already has the technical design and the test plan**. If `validate` flags
-  gaps, go back to `specify` before launching anything.
+It is approved when there is a comment whose first word is **"Aprobada"** (any case), written **after** the last commit that
+changed the SPEC, by a person with `admin`, `maintain` or `write` permission, and not starting with "🤖" (agents comment with the
+person's account, always starting with "🤖"). If it is missing or older than the last version of the SPEC, **stop** and ask the
+person to comment on the issue. Never write that comment yourself.
 
-- **Approval commands:** whenever the person must approve or re-approve, give them the command ready to paste, with their real
-  name filled in (never `<name>`).
-- **Work in a separate worktree** for the SPEC branch (`git worktree add ../<repo>-spec-NNN spec/SPEC-NNN-<slug>`) and point the
-  jobs at that folder, so the person can keep working in the main folder.
-- **A project with no base yet** (no `package.json`, no test runner): the base goes **before** the red, without a BLOQUEO.
-  One development pass creates only the infrastructure the SPEC lists (manifests, dependencies, runner and TypeScript config, empty
-  entry files), with no product logic, texts or tests, committed as `chore(repo): base ...`; then the tests job writes the red.
-  Record it as a change in "Cambios durante el desarrollo" with that commit's hash, approved by the person.
+Then:
+- You must be on the SPEC branch with everything committed (`git status`).
+- If the SPEC lacks the design or the test plan the jobs need, go back to `specify` before launching anything.
+- If it is large, propose splitting it.
 
-Move the SPEC to `en-desarrollo` (`spec.ps1 status SPEC-NNN en-desarrollo`) and commit that change.
+## 2. Prepare the worktree and the notes
 
-### Development notes and stage comments
+- **Worktree:** `git worktree add ../<repo>-spec-NNN spec/SPEC-NNN-<slug>`, so the person can keep working in the main folder.
+- **Development notes:** `.dev-notes/SPEC-NNN.md` at the root of the worktree (ignored by git), with SPEC, issue, branch and the person's
+  decisions so far. Every job reads it before starting and appends an entry when it finishes; you add the person's decisions.
+  Pass the path in every prompt. Delete it with the worktree after the merge.
+- **Progress on the issue:** at the end of each stage (red, green, review), a short comment starting with "🤖" with what was done,
+  the commits and what comes next.
+- **A project with no base yet** (no `package.json` or test runner): first one development pass that creates only the
+  infrastructure the SPEC lists, committed as `chore(repo): base ...`; then the red.
 
-Each job starts with no context, so the work leaves a trail:
+**While a job runs, do not touch the worktree.** You can talk with the person, search or research.
 
-- **Development notes** in `.dev-notes/SPEC-NNN.md` at the root of the worktree (ignored by git, never committed). Create it when
-  you move the SPEC to `en-desarrollo`, with a header: SPEC, issue, branch, worktree path and the person's decisions so far.
-  Every job reads it **before** touching anything and appends an entry **when it finishes** (format in the `dev-worker` and `tests-worker` subagents).
-  You append too: the person's decisions, answers to a BLOQUEO, and what you checked between jobs. Pass the path in every prompt.
-  The SPEC's "Desviaciones", the PR text and the stage comments are built from these notes. Delete the file with the worktree after the merge.
-- **A comment on the issue at the end of each stage** (base if any, red, green, mutation and evidence, validation), so the person
-  can follow progress without the chat: `gh issue comment <n> --body "..."` with the stage, a two- or three-line summary taken
-  from the notes, the commit(s) and what comes next.
+## 3. Tests in red
 
-**While a job runs, do not touch the worktree:** do not edit files, switch branches or commit. You can talk with the person,
-search the knowledge base or research. Research notes go on this `spec/` branch, in their own commit, once the job has finished.
-
-## 2. Tests in red
-
-One Agent tool call: `subagent_type: "tests-worker"`, `run_in_background: true`, no `isolation` and no `model` (Sonnet comes from the subagent).
-Prompt: "Hacé la primera vuelta (rojo) para la SPEC-NNN (`specs/active/...`).
-Trabajá en `<worktree>`; las notas de desarrollo están en `.dev-notes/SPEC-NNN.md`".
-
-When it returns, check the red before going on:
-
-1. Run `run-tests.ps1` yourself: the new tests fail, and fail on the assertion or on `no implementado`, not on syntax, imports or data.
-2. "Evidencia de pruebas → Rojo" has one row per scenario. `screen` tests that already pass say `pasa: protege el prototipo`.
-3. No test passes without code, except those `screen` tests. If one does, send it back to the same job with `SendMessage`.
-
-## 3. Implement until green
-
-Another Agent tool call with `subagent_type: "dev-worker"` and the same parameters. Prompt: "Implementá la SPEC-NNN. Trabajá en `<worktree>`; las notas de
+Agent tool: `subagent_type: "tests-worker"`, `run_in_background: true`, no `isolation` or `model`.
+Prompt: "Hacé la primera vuelta (rojo) para la SPEC-NNN (`specs/SPEC-NNN-<slug>.md`). Trabajá en `<worktree>`; las notas de
 desarrollo están en `.dev-notes/SPEC-NNN.md`".
-When it returns, run `run-tests.ps1`: everything must pass.
 
-## 4. Mutation and evidence
+When it returns, run `run-tests.ps1` yourself: the new tests fail on the assertion or on `no implementado`, not on syntax,
+imports or data. A test that passes without code proves nothing (except a `screen` test that protects the approved prototype):
+send it back with `SendMessage`.
 
-Resume the tests job with `SendMessage` (it keeps its context): "Hacé la segunda vuelta (verde, mutación y evidencia)".
-If it adds tests and one fails, resume the development job with `SendMessage` to fix the code, and repeat this step.
+## 4. Implement until green
 
-## 5. Validate and open the PR
+Agent tool with `subagent_type: "dev-worker"` and the same parameters. Prompt: "Implementá la SPEC-NNN. Trabajá en `<worktree>`;
+las notas de desarrollo están en `.dev-notes/SPEC-NNN.md`". When it returns, run `run-tests.ps1`: everything passes.
 
-1. **Validate with the `validate-tests` skill**: it checks the plan, the red, the green and that development did not touch any test.
-   - `rechazado`: send each point to the job that owns it (tests or development) with `SendMessage`, and validate again.
-   - `requiere-revision`: show the person each point; if they accept it, it is signed in the report.
-   - `aprobado`: go on.
-2. If there are large deviations or unmet criteria, do not open the PR: show the person and decide whether to fix it or send the SPEC back to `en-revision`.
-3. **Open the PR to `develop`** with the `open-pr` skill, with the person's OK, using the text development prepared and
-   the evidence table (mentions `SPEC-NNN` and `Refs #N`).
+Then resume the tests job with `SendMessage`: "Hacé la segunda vuelta (verde y mutación si el plan la pide)". If it adds a test
+that fails, resume the development job to fix the code.
 
-## If a job returns a BLOQUEO
+## 5. Review it yourself
 
-Background jobs cannot ask a question and wait: when a decision is missing they stop and their report starts with
-`BLOQUEO SPEC-NNN`. You are the bridge to the person.
+Look at the result against the SPEC, as the person would:
 
-1. **Present to the person** the problem, the alternatives and the recommendation. Do not decide yourself.
-2. **Wait for their decision.**
-3. **Update the SPEC before continuing** (the job is stopped, so you may edit):
-   - `spec.ps1 status SPEC-NNN en-revision`
-   - Adjust design, requirements, criteria or test plan per the decision; in "Cambios durante el desarrollo" fill in Decisión and "Aprobado por".
-   - If it is a new business rule, add it to the SPEC (with its proposed `R-xx`). The wiki is updated only in the documentation phase.
-   - **The person approves again:** `spec.ps1 status SPEC-NNN aprobada -By <name>` (fails if a change is left undecided).
-   - `spec.ps1 status SPEC-NNN en-desarrollo` and commit the updated SPEC.
-4. **Resume:** if the decision changes a test, first the tests job (new red); then development. Always with `SendMessage`.
+- Every `E-n` scenario of the plan has its test, and the test checks what the plan says (expected result and oracle).
+- Every `CA-n` is met.
+- The development job did not touch tests: `git log --format='%h %s' <first red commit>..HEAD -- '*.test.*' e2e/` shows only `test(` commits.
+- `npm run lint`, `npm run format:check`, `npm run typecheck` and `run-tests.ps1` pass.
 
-## 6. Present to the person
+If something is off, send it to the job that owns it. If what is off is the SPEC itself, take it to the person.
 
-Summary of the change, deviations and how to try it. **The person reviews and merges the PR into `develop`.**
-On merge, the GitHub Action `document` updates the wiki on its own (phase 3). It reaches `main` later, through a `release/` branch.
+## 6. Wiki and PR
+
+1. **Update the vaults** with what was built (rules, data, architecture, decisions), following
+   `.claude/skills/search-knowledge/references/writing-notes.md`. Commit on the same branch (`docs(wiki): …`).
+2. **Open the PR to `develop`** with the `open-pr` skill: `SPEC-NNN`, `Closes #N` and the evidence table (scenario, test, result).
+3. Tell the person: summary, deviations and how to try it. Alfred reviews the PR; **the person merges it.**
+
+## If something is missing or not viable (BLOQUEO)
+
+Background jobs cannot ask and wait: when a decision is missing they stop with a report that starts with `BLOQUEO SPEC-NNN`.
+
+1. Present to the person the problem, the alternatives and your recommendation. Do not decide yourself.
+2. With their decision, update the SPEC (record it in "Cambios durante el desarrollo") and commit.
+3. If it changes what is built or the design, it needs a new approval: comment on the issue ("🤖" + what changed) and wait for
+   a new "Aprobada". A minor detail the person decides in the chat is recorded in the SPEC without re-approval.
+4. Resume with `SendMessage`: first the tests job if a test changes, then development.

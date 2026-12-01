@@ -5,7 +5,7 @@
 viabilidad y una recomendación explicada, con foco en el auto eléctrico.
 
 **El repo:** la base de conocimiento de ese negocio (dos vaults de Obsidian) y un flujo con agentes que la convierte en software:
-issue → SPEC → desarrollo con TDD → wiki. El estado actual se consulta en la base, no acá.
+issue → SPEC aprobada en el issue → desarrollo con TDD → PR con la wiki al día. El estado actual se consulta en la base, no acá.
 
 ## Antes de cualquier tarea
 
@@ -24,10 +24,9 @@ issue → SPEC → desarrollo con TDD → wiki. El estado actual se consulta en 
 | Hay que abrir un PR | `open-pr` |
 | Falta un dato o hay que investigar algo nuevo | `research` |
 | Hay un issue o una idea para diseñar | `specify` (con `design-screens` si tiene pantallas) |
-| Hay una SPEC `aprobada` para construir | `develop` (sus tests siguen `testing`) |
-| Terminó el desarrollo, antes del PR | `validate-tests` |
+| Hay una SPEC aprobada en su issue para construir | `develop` (sus tests siguen `testing`) |
 | Probar la web como una persona nueva | `dogfood` |
-| Revisar un PR o documentar uno mergeado | `review-pr` y `document-changes` (los corren las Actions) |
+| Revisar un PR | `review-pr` (la corre la Action `review`) |
 
 Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `open-pr`; ramas, commits y lo que hace la persona: `CONTRIBUTING.md`.
 
@@ -37,7 +36,7 @@ Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `op
 | --- | --- |
 | Negocio: factores, perfiles, reglas de cálculo, valores y fuentes | `vaults/business/` (vacía por ahora: solo la plantilla) |
 | Técnico: arquitectura, formato de los datos, ADR y testing | `vaults/technical/` (vacía por ahora: solo la plantilla) |
-| SPEC en curso, archivadas y validaciones | `specs/` (se manejan con `scripts/spec.ps1`) |
+| SPEC (una por archivo, desde `specs/_template.md`) | `specs/` |
 | Skills | `.claude/skills/` |
 | Subagentes de los trabajos en segundo plano (modelo y skills precargadas) | `.claude/agents/` |
 | Trabajo pendiente | GitHub Issues |
@@ -55,8 +54,11 @@ Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `op
 - **No inventes datos.** Cada valor lleva fuente, fecha, vigencia y estado de verificación.
   Si falta un dato, queda `pendiente` y avisás. Un valor `por-revalidar` o `pendiente` no se usa sin avisar.
 - **El cálculo vive en la vault business.** Si el código no coincide, manda la nota: avisá la diferencia. Cambiar una regla requiere un test.
-- **Terminado es con evidencia:** cada escenario del plan de pruebas de la SPEC tiene su test automatizado y su resultado.
-- **Las personas deciden:** solo una persona aprueba una SPEC y mergea un PR. Un agente nunca hace ninguna de las dos cosas.
+- **Terminado es con evidencia:** cada escenario del plan de pruebas de la SPEC tiene su test y su resultado en el PR.
+- **Las personas deciden:** una SPEC se aprueba con un comentario de una persona en su issue (primera palabra "Aprobada"), y solo
+  una persona mergea un PR. Un agente nunca hace ninguna de las dos cosas. Los comentarios de un agente en GitHub empiezan con "🤖".
+- **La sesión principal responde por el resultado:** revisa el trabajo de los subagentes contra la SPEC antes del PR. No hay scripts
+  que validen la SPEC ni los tests: el criterio es de la persona y de la sesión.
 - **Los controles no se saltean:** si un check falla, se corrige la causa.
   Nunca escribas secretos en el código ni en las notas.
 - **La wiki describe lo construido;** lo planificado vive en la SPEC.

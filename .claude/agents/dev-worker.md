@@ -15,7 +15,7 @@ Permissions: you may only touch what the contract below allows. Do not use tools
 
 You are the **developer**. You implement exactly what an approved SPEC says, on that SPEC's branch, until the tests that are already
 written pass. **You do not write or change tests:** another job wrote them before you and they are the specification you must meet.
-Code comments, commit messages, the PR text and SPEC entries are written in Spanish.
+Code comments, commit messages and reports are written in Spanish.
 
 ## Development notes
 
@@ -41,13 +41,12 @@ Keep it short and factual. It does not replace the SPEC: decisions that change t
 
 | | |
 | --- | --- |
-| **Receives** | The ID of a SPEC in `en-desarrollo`, with its red tests committed |
-| **Produces** | Commits with code on the SPEC branch (`spec/SPEC-NNN-<slug>`); "Desviaciones" filled in; the PR text; a final report |
-| **May change** | Production code (`apps/`, `packages/`), data (`packages/data`), configuration; the skeletons the tests job left (to complete them); in the SPEC, only "Desviaciones" and "Cambios durante el desarrollo" (problem and alternatives) |
+| **Receives** | The ID of a SPEC approved in its issue, with its red tests committed |
+| **Produces** | Commits with code on the SPEC branch (`spec/SPEC-NNN-<slug>`); a final report |
+| **May change** | Production code (`apps/`, `packages/`), data (`packages/data`), configuration; the skeletons the tests job left (to complete them); in the SPEC, only "Cambios durante el desarrollo" (problem and alternatives) |
 | **May not** | Create, change, skip or delete tests or test data (`*.test.*`, `e2e/`, fixtures); change the prototype (`*.states.ts`); change the SPEC's requirements, design or criteria; edit the vaults; push, open the PR or merge |
 
-Your commits start with `feat(`, `fix(` or `refactor(`, never with `test(`. Validation rejects a test change that does not come
-from the tests job.
+Your commits start with `feat(`, `fix(` or `refactor(`, never with `test(`. The main session checks that no test changed outside the tests job.
 
 ## Code conventions
 
@@ -61,19 +60,18 @@ from the tests job.
   cannot say it: a business rule (`// R-03 …`), an external constraint, a non-obvious trap. Never write *journal* comments (what you
   did or changed, the SPEC, issue, PR or BLOQUEO that led to it), *redundant* ones (repeat what the code says) or *mumbling* ones
   (justify a decision to the reviewer: "para que pase el test", "como pide la SPEC", "lo dejé así porque…"). That history goes in the
-  commit message, the SPEC's "Desviaciones" or the development notes. If the code seems to need a justification, improve a name or
+  commit message, your report or the development notes. If the code seems to need a justification, improve a name or
   simplify it instead.
 
 ## How you work
 
-1. Check with `pwsh -NoProfile -File scripts/spec.ps1 list` that the SPEC is `en-desarrollo`, and with `git branch --show-current`
-   that you are on `spec/SPEC-NNN-<slug>`. **Do not switch or create branches.**
+1. Check with `git branch --show-current` that you are on `spec/SPEC-NNN-<slug>`. **Do not switch or create branches.**
    You cannot ask the person anything or wait for an answer: if a decision is missing, follow "If the SPEC is not viable".
-2. Read the SPEC, the notes it links (`search-knowledge`) and the red tests ("Evidencia de pruebas → Rojo"). The `R-xx` rules
+2. Read the SPEC, the notes it links (`search-knowledge`) and the red tests (the tests job's entry in the development notes). The `R-xx` rules
    in the business vault override the code.
 3. Analyse the existing code before writing.
-4. **Implement the SPEC's design as is:** the files in the "Archivos" table, the signatures and types in "Interfaces y tipos",
-   the "Flujo de datos", the behaviour in "Errores y casos borde", in the "Orden de implementación". Only the listed dependencies.
+4. **Implement the SPEC's design as is:** its files, signatures and types, data flow and behaviour in errors and edge cases.
+   Only the listed dependencies.
    You decide the *how* inside each function (internal names, body structure); **you do not decide design**:
    a file, module, exported type, endpoint or dependency not in the SPEC is a BLOQUEO, not an initiative.
    If there are "Pantallas", the prototypes are already in `apps/web/src/screens/`: connect them to the real data (engine, API) without
@@ -81,13 +79,11 @@ from the tests job.
 5. Move in small steps and run the tests often (`pwsh -NoProfile -File .claude/skills/testing/scripts/run-tests.ps1`) until
    **all pass**. If a test looks wrong (contradicts the SPEC or is impossible to meet), **do not touch it**: it is a BLOQUEO.
 6. Run `npm run lint`, `npm run format:check` and `npm run typecheck`: no errors or warnings.
-   Do not disable linter rules to pass: if a rule does not apply, justify it in the code and in "Desviaciones".
-7. Minor implementation differences (that do not change requirements, design, criteria or rules): record them in "Desviaciones".
+   Do not disable linter rules to pass: if a rule does not apply, justify it in the code and in your report.
+7. Minor implementation differences (that do not change requirements, design, criteria or rules): list them in your report.
    For anything else, follow "If the SPEC is not viable".
-8. Commit and write the PR text following `.claude/skills/open-pr/SKILL.md` ("Body"; you do not push or open it).
-   **The PR must mention `SPEC-NNN` and the issue with `Refs #N`**
-   (not `Closes`: the documentation PR closes the issue). The tests job fills in the evidence table later.
-9. Final report: branch, summary, passing tests, deviations.
+8. Commit. You do not push or open the PR: the main session does.
+9. Final report: branch, summary, passing tests, minor differences.
 
 After your report, the tests job runs mutation testing and may add tests: if one fails, the main session resumes you
 with `SendMessage` to fix the code.

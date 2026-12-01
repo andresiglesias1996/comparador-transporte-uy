@@ -27,16 +27,16 @@ Before choosing a type, ask: **what behaviour fails if this test fails?** If the
 | Type | When | What the plan says |
 | --- | --- | --- |
 | `ci` | A CI check already proves it (lint, format, typecheck, the tests job itself, a build) | "Datos de entrada" names the job exactly as in `.github/workflows`, in backticks (e.g. job `Lint`) |
-| `manual` | Only a person can check it (a deploy, an account setting, a look at production) | "Datos de entrada" says who checks what; the person signs it in the validation report |
+| `manual` | Only a person can check it (a deploy, an account setting, a look at production) | "Datos de entrada" says who checks what; the person confirms it when reviewing the PR |
 
 Examples: "the root `package.json` has the scripts" and "the ESLint config bans `fetch` in the engine" were
 written as tests and passed before any code existed. They are `ci` (the `Lint` and `Tests` jobs run those scripts and that rule).
-Never write a test, or add an assertion, only to satisfy the validator.
+Never write a test, or add an assertion, only to have one per scenario.
 
 ## Quality measures per change (decided at design time)
 
 The test plan says, for each change, whether mutation testing applies. It is decided in `specify` with the rest of the plan and
-approved with the SPEC, not argued at validation time:
+approved with the SPEC, not argued when the PR is reviewed:
 
 - **Applies** when the change has logic that can be wrong in small ways: calculation rules (`R-xx`), data validation,
   components or functions with branches. Scope: the change's code (`testing.config.json` → `mutacion.alcance`).

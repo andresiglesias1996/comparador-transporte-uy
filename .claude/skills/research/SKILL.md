@@ -60,7 +60,7 @@ Research has no branch or PR of its own when it is part of a change. Decide by w
 | The research | Where it goes |
 | --- | --- |
 | Part of a change (an issue with a SPEC; called from `specify`, `design-screens` or `develop`; or you are on a `spec/`, `fix/` or `data/` branch) | On **that change's branch**, in its own commit (`docs(wiki): investiga <tema>`). It travels in the change's PR with the code and the SPEC. **Do not create a branch or open a PR.** |
-| Part of a change whose branch does not exist yet (`specify` before step 8) | Leave the notes **uncommitted**. `specify` commits them as the first commit of `spec/SPEC-NNN-<slug>`. |
+| Part of a change whose branch does not exist yet (`specify` before step 6) | Leave the notes **uncommitted**. `specify` commits them as the first commit of `spec/SPEC-NNN-<slug>`. |
 | A research-only issue, with no code to build | Branch `research/<topic>` from `develop`, commit, and PR with the `open-pr` skill. |
 
 If you are not sure whether it belongs to a change, ask the person before creating a branch.

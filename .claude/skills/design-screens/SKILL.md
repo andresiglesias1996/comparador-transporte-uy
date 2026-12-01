@@ -5,7 +5,7 @@ description: Designs the screens of a SPEC that touches the UI. First agrees a b
 
 # Design screens
 
-Use it in your main session, **inside `specify`** (step 9), for every SPEC that creates or changes screens.
+Use it in your main session, **inside `specify`** (step 7), for every SPEC that creates or changes screens.
 It starts from **SPEC version 1**, the one you wrote with the person: it does not need to be complete. Seeing the screens is the fastest
 way to find what it is missing, and that goes back to the SPEC before approval.
 Each prototype is built **in the background**, with its own context, as the `design-worker` subagent ([design-worker.md](../../agents/design-worker.md), with `search-knowledge` preloaded).
@@ -65,7 +65,7 @@ only the chosen one enters the repo.
 Work on the SPEC branch (`spec/SPEC-NNN-<slug>`, the one `specify` created). In **a single message**, one Agent tool call per alternative, with
 `subagent_type: "design-worker"` and `run_in_background: true` (Sonnet comes from the subagent; do not pass `model`), **without** `isolation: "worktree"`: they write in this
 same folder, each in its own directory (`apps/web/src/screens/_alternatives/<screen>/<x>/`), so they do not collide and the prototype gallery shows them together.
-Prompt: "Diseñá la alternativa X de la SPEC-NNN (`specs/active/...`)", plus that
+Prompt: "Diseñá la alternativa X de la SPEC-NNN (`specs/SPEC-NNN-<slug>.md`)", plus that
 alternative's profile (the 5 dimensions) and any instruction from the person.
 
 ## 5. Compare with the person
@@ -100,15 +100,15 @@ In the SPEC's **"Pantallas"** section:
 
 - **Alternativas:** table with the 5 dimensions of each one and the evaluation against the `CE-n`. It is the only record of the discarded ones.
 - **Elegida:** which one, why, which patterns go into the design system (or "Ninguno") and the changes made to the SPEC by seeing the screens.
-- **Interfaces y tipos** (in "Diseño"): the props of each chosen screen, so development connects them without deciding anything.
-- **Pantallas de la alternativa elegida:** folder, states (one per entry of `<Screen>.states.ts`) and components of each screen.
-- **Textos clave** (buttons, messages, warnings).
+- **Design** (in "Diseño"): the props of each chosen screen, so development connects them without deciding anything.
+- **Elegida** also lists, per screen: folder, states (one per entry of `<Screen>.states.ts`) and components of each screen.
+- The key texts (buttons, messages, warnings).
 - In the test plan, one `E-n` scenario **per state** (type `screen`: the tests job of the `develop` skill writes it before the code, with that
   `<Screen>.states.ts` entry; no tests are written during design), one for accessibility and one per automatable success criterion.
 
 New patterns are added to "Patrones establecidos" in the technical vault **once the screen is implemented** (the wiki describes the real
-system); until then they stay in the SPEC and the documentation phase moves them on merge.
+system); until then they stay in the SPEC, and `develop` moves them to the vault in the same PR.
 
-With this, `specify` goes on to its step 10 (complete technical design and test plan). The screens are approved together with the SPEC.
+With this, `specify` goes on to its step 8 (design and test plan). The screens are approved together with the SPEC, in the issue.
 Afterwards, development connects the chosen prototype to the real data without changing its structure, states or texts: if something
 cannot be done, it is a BLOQUEO.

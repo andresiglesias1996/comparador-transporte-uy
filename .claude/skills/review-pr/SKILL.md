@@ -29,7 +29,7 @@ Useful commands: `git log --oneline origin/<base>..HEAD`, `git diff --stat origi
 
 ## Steps
 
-1. **Find the SPEC:** `SPEC-NNN` in the description or the branch (`spec/SPEC-NNN-...`), and its file in `specs/active/`.
+1. **Find the SPEC:** `SPEC-NNN` in the description or the branch (`spec/SPEC-NNN-...`), and its file in `specs/`.
    During the PR the SPEC **is alive**: it is what was agreed, and it may have changed in this same PR. If there is no SPEC (fix, data, docs,
    Dependabot), explain the change anyway and skip what depends on it.
 2. **What changes:** group the diff by part (engine, data, API, screens, CI, wiki, other) and say in plain words what the system does

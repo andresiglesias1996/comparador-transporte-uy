@@ -16,7 +16,6 @@ Everything the person reads (title, body) is in Uruguayan Spanish. Agents open a
 ```powershell
 npm run lint; npm run format:check; npm run typecheck                                  # when there is code
 pwsh -NoProfile -File .claude/skills/testing/scripts/run-tests.ps1                      # when there are tests
-pwsh -NoProfile -File scripts/spec.ps1 validate                                         # when there is a SPEC
 pwsh -NoProfile -File .claude/skills/search-knowledge/search.ps1 broken                 # when notes changed
 ```
 
@@ -35,16 +34,13 @@ Fill in the repo template (`.github/pull_request_template.md`), every section, i
 | --- | --- |
 | Qué cambia | 2-3 lines: what the system or the repo does differently, and why |
 | Trazabilidad | Issue, SPEC and ADR, or "No aplica" in each one that does not apply |
-| Evidencia de pruebas | With a SPEC: one row per `E-n` scenario (test, result, run). Without code: "No aplica" and the checks you ran |
-| Desviaciones y cambios durante el desarrollo | "Ninguna" or the detail, as in the SPEC |
+| Evidencia de pruebas | With a SPEC: one row per `E-n` scenario (test, result, run), from the tests job's report. Without code: "No aplica" and the checks you ran |
+| Desviaciones y cambios durante el desarrollo | "Ninguna" or the detail (what the SPEC records in "Cambios durante el desarrollo") |
 | Cómo probarlo | Steps for the reviewer |
 | Controles | The template's checklist, ticked only if true |
 
-**Issue reference:** an issue is closed when its change is documented, never by the change PR.
-- Any change PR (with or without a SPEC: `spec/`, `fix/`, `data/`, `research/`, `ci/`): `Refs #N`, plus `SPEC-NNN` if there is one.
-  After the merge, the Action `document` documents it and its PR closes the issue.
-- A hand-made `docs/` PR (wiki, skills, guides) is itself the documentation: `Closes #N` and the label `documentation`
-  (`gh pr create … --label documentation`), so the `close-issues` job closes the issue when it is merged.
+**Issue reference:** `Closes #N` (plus `SPEC-NNN` if there is one). The wiki is updated in the same PR, so the issue is done
+when it is merged: the `close-issues` workflow closes it (GitHub does not do it on its own for PRs into `develop`).
 
 If the PR depends on another one, or they must be merged together, say so in "Qué cambia".
 
