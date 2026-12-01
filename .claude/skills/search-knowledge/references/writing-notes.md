@@ -8,7 +8,7 @@ The wiki describes what is implemented; what is planned lives in the SPEC until 
 
 ## File
 
-- One topic per file. File and folder names in English, lowercase with hyphens (`calculation-rules.md`).
+- One topic per file. File and folder names in English, lowercase with hyphens (`transport-costs.md`).
 - Note names are unique across both vaults, so links are never ambiguous.
 - The content is written in Uruguayan Spanish.
 
@@ -23,7 +23,7 @@ The wiki describes what is implemented; what is planned lives in the SPEC until 
 
 - Same vault: `[[note-name]]`.
 - Other vault: `[note-name (vault)](obsidian://open?vault=VAULT&file=PATH)`, with the path relative to the vault, URL-encoded and
-  without `.md` (for example `file=data%2Fcurrent-values`).
+  without `.md` (for example `file=data%2Ftransport-costs`).
 
 ## Real-world numbers
 

@@ -1,6 +1,6 @@
 // @ts-check
-// ESLint (configuración plana) para todo el monorepo. Decisión: vaults/technical/decisions/0010-typescript-eslint-prettier.md
-// Requiere las dependencias de desarrollo listadas en la ADR 0010; las instala la SPEC del esqueleto del monorepo.
+// ESLint (configuración plana) para todo el monorepo.
+// Requiere las dependencias de desarrollo del monorepo.
 
 import { defineConfig } from 'eslint/config'
 import js from '@eslint/js'
@@ -63,7 +63,7 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
 
-  // Motor de cálculo: funciones puras, sin red, navegador ni sistema de archivos (arquitectura, ADR 0009)
+  // Motor de cálculo: funciones puras, sin red, navegador ni sistema de archivos
   {
     files: ['packages/engine/**/*.ts'],
     rules: {
