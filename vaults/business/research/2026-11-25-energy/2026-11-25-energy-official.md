@@ -3,7 +3,7 @@ titulo: "Energía para moverse en Uruguay: fuentes oficiales"
 tipo: investigacion
 area: negocio
 tags: [business, investigacion]
-actualizado: 2026-11-27
+actualizado: 2026-12-01
 responsable: agente investigador
 relacionados:
   - "[[2026-11-25-energy-synthesis]]"
@@ -11,13 +11,13 @@ relacionados:
 
 # Energía para moverse en Uruguay: fuentes oficiales
 
-Nafta súper: el Poder Ejecutivo fijó en UYU 90,45/litro el precio máximo de venta al público de Nafta Súper desde el 1/11/2026 [1]. La URSEA publica mensualmente el PVP de referencia (Súper 95 UYU 89,54/l y Premium 97 UYU 92,32/l para setiembre 2026) [3]. Electricidad: las tarifas residenciales de UTE vigentes desde el 1/1/2026 son Simple, Doble Horario y Triple Horario, con cargos por kWh en UYU [4]. La carga pública de UTE tiene precios en UYU (la fuente de UTE no es consistente entre sus páginas, ver Contradicciones) [6][5].
+Nafta súper: el Poder Ejecutivo fijó en UYU 90,45/litro el precio máximo de venta al público de Nafta Súper desde el 1/10/2026 y lo mantuvo sin cambios desde el 1/11/2026 [1]. La URSEA publica mensualmente el PVP de referencia (Súper 95 UYU 89,54/l y Premium 97 UYU 92,32/l para setiembre 2026) [3]. Electricidad: las tarifas residenciales de UTE vigentes desde el 1/1/2026 son Simple, Doble Horario y Triple Horario, con cargos por kWh en UYU [4]. La carga pública de UTE tiene precios en UYU (la fuente de UTE no es consistente entre sus páginas, ver Contradicciones) [6][5].
 
 ## Hallazgos
 
 ### Nafta (URSEA / Poder Ejecutivo / ANCAP)
 
-- Precio máximo de venta al público vigente desde el 1/11/2026: Nafta Súper UYU 90,45/litro; Gasoil 50S UYU 62,79/litro. Publicado el 30/10/2026 por el Ministerio de Industria, Energía y Minería. [1]
+- Precio máximo de venta al público que se mantiene desde el 1/11/2026 (sin cambios respecto de octubre, ver Correcciones): Nafta Súper UYU 90,45/litro; Gasoil 50S UYU 62,79/litro. Publicado el 30/10/2026 por el Ministerio de Industria, Energía y Minería. [1]
 - Premium 97: el comunicado de noviembre 2026 no informa precio máximo de Premium 97. No se encontró el precio vigente de Premium 97 al público. [1]
 - PVP de referencia URSEA, mayo 2026 (1/5 al 31/5): Súper 95 UYU 89,25/l; Premium 97 UYU 91,82/l; Gasoil 50-S UYU 70,86/l. Publicado el 30/04/2026. [2]
 - PVP de referencia URSEA, setiembre 2026 (1/9 al 30/9; base PPI 26/7 al 25/8/2026): Súper 95 UYU 89,54/l; Premium 97 UYU 92,32/l; Gasoil 50-S UYU 73,18/l. Publicado el 27/08/2026. [3]
@@ -62,11 +62,17 @@ Montos en pesos uruguayos, según el decreto [4]:
 - **Decreto 339/2025:** el valor de cargo fijo y de potencia se toma del texto del decreto; no se verificó contra el pliego original.
 - **Fuentes de otros países:** no se usaron datos de otros países.
 
+## Correcciones (2026-12-01)
+
+- **Vigencia de la Súper a 90,45 UYU/l:** rigió del 1/10/2026 al 30/11/2026. Se fijó desde el 1/10/2026 ([Presidencia, 30/09/2026](https://www.gub.uy/presidencia/comunicacion/noticias/combustibles-ejecutivo-continua-estrategia-amortiguacion-fija-precios-debajo)) y se mantuvo sin cambios desde el 1/11/2026 ([MIEM, 30/10/2026](https://www.gub.uy/ministerio-industria-energia-mineria/comunicacion/noticias/precios-combustibles-se-mantienen-sin-cambios-noviembre); [URSEA, 30/10/2026](https://www.gub.uy/unidad-reguladora-servicios-energia-agua/comunicacion/noticias/ursea-determino-valor-del-pmit-poder-ejecutivo-actualizo-pvp-0)). Las fechas que daban estas notas (1/10 y 1/11) no se contradicen: una es cuando se fijó el precio y la otra cuando se mantuvo.
+- **Diciembre 2026:** desde el 1/12/2026 la Súper 95 cuesta 87,01 UYU/l y la Premium 97 89,49 UYU/l ([MIEM, 30/11/2026](https://www.gub.uy/ministerio-industria-energia-mineria/comunicacion/noticias/baja-38-precio-nafta-gasoil-se-mantiene-sin-cambios-diciembre); [URSEA, 30/11/2026](https://www.gub.uy/unidad-reguladora-servicios-energia-agua/comunicacion/noticias/ursea-determino-valor-del-pmit-poder-ejecutivo-actualizo-pvp-1)). Los valores vigentes y los históricos están en [[current-values]] (fuentes F-01, F-18 y F-19 de [[sources]]). Las cifras de 90,45 que siguen en esta nota son las que encontró la investigación del 2026-11-25.
+- **Premium 97:** el precio máximo de venta al público sí se publica, en la noticia mensual de URSEA sobre PMIT y PVP: 93,01 UYU/l desde el 1/11/2026 ([URSEA, 30/10/2026](https://www.gub.uy/unidad-reguladora-servicios-energia-agua/comunicacion/noticias/ursea-determino-valor-del-pmit-poder-ejecutivo-actualizo-pvp-0)) y 89,49 UYU/l desde el 1/12/2026. Lo que dice esta nota sobre que no se encontró ese precio queda superado.
+
 ## Fuentes
 
 | # | Fuente | Qué respalda | Fecha del dato | Consultada |
 | --- | --- | --- | --- | --- |
-| 1 | [Los precios de los combustibles se mantienen sin cambios en noviembre (gub.uy, MIEM)](https://www.gub.uy/ministerio-industria-energia-mineria/comunicacion/noticias/precios-combustibles-se-mantienen-sin-cambios-noviembre) | Nafta Súper UYU 90,45/l y Gasoil 50S UYU 62,79/l vigentes desde 1/11/2026; PVP de referencia de noviembre como alzas hipotéticas; fijación mensual por Poder Ejecutivo y ANCAP | 2026-10 | 2026-11-25 |
+| 1 | [Los precios de los combustibles se mantienen sin cambios en noviembre (gub.uy, MIEM)](https://www.gub.uy/ministerio-industria-energia-mineria/comunicacion/noticias/precios-combustibles-se-mantienen-sin-cambios-noviembre) | Nafta Súper UYU 90,45/l y Gasoil 50S UYU 62,79/l, que se mantienen desde 1/11/2026 (sin cambios respecto de octubre); PVP de referencia de noviembre como alzas hipotéticas; fijación mensual por Poder Ejecutivo y ANCAP | 2026-10 | 2026-11-25 |
 | 2 | [Precios de venta al público de referencia para gasolinas, gasoil 50-S y PMIT (gub.uy, URSEA)](https://www.gub.uy/unidad-reguladora-servicios-energia-agua/comunicacion/publicaciones/precios-venta-publico-referencia-para-gasolinas-gasoil-50-s-pmit-2) | PVP de referencia mayo 2026 (Súper 95 UYU 89,25; Premium 97 UYU 91,82; Gasoil 50-S UYU 70,86); PMIT vigentes desde 1/5/2026 | 2026-04 | 2026-11-25 |
 | 3 | [Informe de PPI y PVP de Referencia (gub.uy, URSEA)](https://www.gub.uy/unidad-reguladora-servicios-energia-agua/comunicacion/noticias/informe-ppi-pvp-referencia-2) | PVP de referencia setiembre 2026 (Súper 95 UYU 89,54; Premium 97 UYU 92,32; Gasoil 50-S UYU 73,18); cálculo mensual | 2026-08 | 2026-11-25 |
 | 4 | [Decreto 339/2025 - Fijación de tarifas de UTE, enero 2026 (IMPO)](https://www.impo.com.uy/bases/decretos/339-2025) | Tarifas Residencial Simple, Doble Horario y Triple Horario, con cargos por kWh, potencia y fijo en UYU; vigencia desde 1/1/2026 | 2026-01 | 2026-11-25 |

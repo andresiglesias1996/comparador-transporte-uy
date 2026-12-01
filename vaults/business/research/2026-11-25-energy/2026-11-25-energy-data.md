@@ -3,7 +3,7 @@ titulo: "Energía para moverse en Uruguay: datos"
 tipo: investigacion
 area: negocio
 tags: [business, investigacion]
-actualizado: 2026-11-27
+actualizado: 2026-12-01
 responsable: agente investigador
 relacionados:
   - "[[2026-11-25-energy-synthesis]]"
@@ -61,12 +61,17 @@ Nafta Súper 95 vigente en octubre de 2026: **90,45 $/litro** (precio fijado por
 
 ## Limitaciones
 
-- No hay serie verificada de la nafta para todo 2025 ni para noviembre de 2026; el dato más reciente abierto es octubre de 2026 (90,45 $/l).
+- No hay serie verificada de la nafta para todo 2025; el dato más reciente abierto en esta investigación es octubre de 2026 (90,45 $/l). Noviembre y diciembre: ver Correcciones.
 - Los PDF de URSEA e informes PPI de enero-febrero 2026 y de mayo no se pudieron leer (el PDF de enero-febrero devolvió binario). Los precios de mayo/marzo quedan como "sin verificar".
 - Tarifa de carga en casa: no se encontró el pliego vigente de UTE (la página del Ministerio enlaza a un pliego de enero 2026 pero no se pudo abrir). El dato de 2,98 $/kWh viene de una calculadora privada.
 - Precios de cargadores privados por kWh: no verificados.
 - Fuentes de costo por km: no hay consumo ni precio de nafta explícitos en la nota de abril 2025 de Montevideo Portal; el dato de 0,4 $/km no se puede reproducir con los supuestos publicados.
 - No se usaron datos de Argentina ni de otros países.
+
+## Correcciones (2026-12-01)
+
+- **Vigencia de la Súper a 90,45 UYU/l:** rigió del 1/10/2026 al 30/11/2026. Se fijó desde el 1/10/2026 ([Presidencia, 30/09/2026](https://www.gub.uy/presidencia/comunicacion/noticias/combustibles-ejecutivo-continua-estrategia-amortiguacion-fija-precios-debajo)) y se mantuvo sin cambios desde el 1/11/2026 ([MIEM, 30/10/2026](https://www.gub.uy/ministerio-industria-energia-mineria/comunicacion/noticias/precios-combustibles-se-mantienen-sin-cambios-noviembre); [URSEA, 30/10/2026](https://www.gub.uy/unidad-reguladora-servicios-energia-agua/comunicacion/noticias/ursea-determino-valor-del-pmit-poder-ejecutivo-actualizo-pvp-0)). Las fechas que daban estas notas (1/10 y 1/11) no se contradicen: una es cuando se fijó el precio y la otra cuando se mantuvo.
+- **Diciembre 2026:** desde el 1/12/2026 la Súper 95 cuesta 87,01 UYU/l y la Premium 97 89,49 UYU/l ([MIEM, 30/11/2026](https://www.gub.uy/ministerio-industria-energia-mineria/comunicacion/noticias/baja-38-precio-nafta-gasoil-se-mantiene-sin-cambios-diciembre); [URSEA, 30/11/2026](https://www.gub.uy/unidad-reguladora-servicios-energia-agua/comunicacion/noticias/ursea-determino-valor-del-pmit-poder-ejecutivo-actualizo-pvp-1)). Los valores vigentes y los históricos están en [[current-values]] (fuentes F-01, F-18 y F-19 de [[sources]]). Las cifras de 90,45 que siguen en esta nota son las que encontró la investigación del 2026-11-25.
 
 ## Fuentes
 

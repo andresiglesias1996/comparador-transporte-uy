@@ -3,7 +3,7 @@ titulo: Valores actuales
 tipo: dato
 area: datos
 tags: [business, dato]
-actualizado: 2026-11-29
+actualizado: 2026-12-01
 responsable: Andrés
 relacionados:
   - "[[sources]]"
@@ -30,8 +30,8 @@ Las fuentes (`F-xx`) están en [[sources]]. El formato de cada dato está descri
 
 | Variable | Valor | Unidad | Contexto | Fuente | Consultado | Vigente desde | Vigente hasta | Verificación |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| precio_nafta_super | 90,45 | UYU/l | Nacional, Súper 95 | F-01 | 2026-11-25 | 2026-10-01 | — | verificado |
-| precio_nafta_premium | 92,32 | UYU/l | Nacional, Premium 97, PVP de referencia | F-02 | 2026-11-25 | 2026-09-01 | 2026-09-30 | por-revalidar |
+| precio_nafta_super | 87,01 | UYU/l | Nacional, Súper 95, precio máximo de venta al público | F-01 | 2026-12-01 | 2026-12-01 | — | verificado |
+| precio_nafta_premium | 89,49 | UYU/l | Nacional, Premium 97, precio máximo de venta al público | F-18 | 2026-12-01 | 2026-12-01 | — | verificado |
 | ute_simple_kwh | 6,744 | UYU/kWh | Residencial simple, tramo 1-100 kWh/mes; cargo fijo 324,9 UYU/mes | F-03 | 2026-11-25 | 2026-01-01 | — | verificado |
 | ute_triple_valle_kwh | 2,443 | UYU/kWh | Residencial triple horario, 0 a 7 h; cargo fijo 488,0 UYU/mes | F-03 | 2026-11-25 | 2026-01-01 | — | verificado |
 | ute_triple_llano_kwh | 5,172 | UYU/kWh | Residencial triple horario, llano | F-03 | 2026-11-25 | 2026-01-01 | — | verificado |
@@ -103,6 +103,10 @@ Valores que ya no rigen. Sirven para ver tendencias; **el cálculo no los usa**.
 
 | Variable | Valor | Contexto | Fuente | Vigente desde | Vigente hasta |
 | --- | --- | --- | --- | --- | --- |
+| precio_nafta_super | 90,45 | Nacional, Súper 95, precio máximo; se mantuvo sin cambios en noviembre | F-01 | 2026-11-01 | 2026-11-30 |
+| precio_nafta_super | 90,45 | Nacional, Súper 95, precio máximo; fijado con una suba de 2% | F-19 | 2026-10-01 | 2026-10-31 |
+| precio_nafta_premium | 93,01 | Nacional, Premium 97, precio máximo | F-18 | 2026-11-01 | 2026-11-30 |
+| precio_nafta_premium | 92,32 | Nacional, Premium 97, PVP de referencia de URSEA (no es el precio máximo) | F-02 | 2026-09-01 | 2026-09-30 |
 | boleto_stm_1h_tarjeta | 50 | Montevideo, con tarjeta STM | F-17 | 2025-07 | 2026-01-04 |
 | boleto_stm_1h_tarjeta | 49 | Montevideo, con tarjeta STM | F-17 | 2025-01 | 2025-06 |
 | boleto_stm_1h_tarjeta | 45 | Montevideo, con tarjeta STM | F-17 | 2024-01 | 2024-12 |

@@ -3,7 +3,7 @@ titulo: "Energía: síntesis"
 tipo: investigacion
 area: datos
 tags: [business, investigacion]
-actualizado: 2026-11-27
+actualizado: 2026-12-01
 responsable: Andrés
 relacionados:
   - "[[2026-11-25-energy-official]]"
@@ -45,7 +45,7 @@ Los valores de UTE en la tabla están sin IVA, salvo donde se indica; hay que co
 
 ## Lo que falta
 
-- Precio máximo vigente de Premium 97 para noviembre de 2026.
+- Precio máximo vigente de Premium 97 para noviembre de 2026 (resuelto el 2026-12-01, ver Correcciones).
 - Confirmar si siguen los beneficios de UTE para particulares (la bonificación del 30% se informa terminada).
 - Tarifas de cargadores privados.
 - Datos sobre quien vive en un apartamento sin cochera (el ~80% de las cargas se hace en hogares).
@@ -56,6 +56,12 @@ Los valores de UTE en la tabla están sin IVA, salvo donde se indica; hay que co
 1. Cargar en [[current-values]]: nafta Súper 90,45 UYU/l, Premium 92,32 UYU/l (referencia), UTE Triple Horario valle 2,443 UYU/kWh, carga pública CA 10,4 y CC 11,8 UYU/kWh, con fuente y fecha.
 2. Agregar a [[sources]]: comunicado mensual del MIEM, PVP de referencia de URSEA, decreto de tarifas de UTE en IMPO y la página de precios de carga de UTE.
 3. En las reglas de cálculo, usar por defecto el plan Triple Horario para quien carga en casa de noche.
+
+## Correcciones (2026-12-01)
+
+- **Vigencia de la Súper a 90,45 UYU/l:** rigió del 1/10/2026 al 30/11/2026. Se fijó desde el 1/10/2026 ([Presidencia, 30/09/2026](https://www.gub.uy/presidencia/comunicacion/noticias/combustibles-ejecutivo-continua-estrategia-amortiguacion-fija-precios-debajo)) y se mantuvo sin cambios desde el 1/11/2026 ([MIEM, 30/10/2026](https://www.gub.uy/ministerio-industria-energia-mineria/comunicacion/noticias/precios-combustibles-se-mantienen-sin-cambios-noviembre); [URSEA, 30/10/2026](https://www.gub.uy/unidad-reguladora-servicios-energia-agua/comunicacion/noticias/ursea-determino-valor-del-pmit-poder-ejecutivo-actualizo-pvp-0)). Las fechas que daban estas notas (1/10 y 1/11) no se contradicen: una es cuando se fijó el precio y la otra cuando se mantuvo.
+- **Diciembre 2026:** desde el 1/12/2026 la Súper 95 cuesta 87,01 UYU/l y la Premium 97 89,49 UYU/l ([MIEM, 30/11/2026](https://www.gub.uy/ministerio-industria-energia-mineria/comunicacion/noticias/baja-38-precio-nafta-gasoil-se-mantiene-sin-cambios-diciembre); [URSEA, 30/11/2026](https://www.gub.uy/unidad-reguladora-servicios-energia-agua/comunicacion/noticias/ursea-determino-valor-del-pmit-poder-ejecutivo-actualizo-pvp-1)). Los valores vigentes y los históricos están en [[current-values]] (fuentes F-01, F-18 y F-19 de [[sources]]). Las cifras de 90,45 que siguen en esta nota son las que encontró la investigación del 2026-11-25.
+- **Premium 97:** el precio máximo de venta al público sí se publica, en la noticia mensual de URSEA sobre PMIT y PVP: 93,01 UYU/l desde el 1/11/2026 ([URSEA, 30/10/2026](https://www.gub.uy/unidad-reguladora-servicios-energia-agua/comunicacion/noticias/ursea-determino-valor-del-pmit-poder-ejecutivo-actualizo-pvp-0)) y 89,49 UYU/l desde el 1/12/2026. Lo que dice esta nota sobre que no se encontró ese precio queda superado.
 
 ## Fuentes
 

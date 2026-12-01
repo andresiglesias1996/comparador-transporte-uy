@@ -3,7 +3,7 @@ titulo: Fuentes de datos
 tipo: fuente
 area: datos
 tags: [business, fuente]
-actualizado: 2026-11-29
+actualizado: 2026-12-01
 responsable: Andrés
 relacionados:
   - "[[current-values]]"
@@ -23,7 +23,7 @@ en las investigaciones del 2026-11-25; cada valor de [[current-values]] cita una
 
 | ID | Dato | Fuente | Cambia | Última revisión |
 | --- | --- | --- | --- | --- |
-| F-01 | Precio de la nafta Súper | [MIEM: precios de combustibles (comunicado mensual)](https://www.gub.uy/ministerio-industria-energia-mineria/comunicacion/noticias/precios-combustibles-se-mantienen-sin-cambios-noviembre) | Mensual | 2026-11-25 |
+| F-01 | Precio de la nafta Súper | [MIEM: comunicado mensual de combustibles, diciembre 2026](https://www.gub.uy/ministerio-industria-energia-mineria/comunicacion/noticias/baja-38-precio-nafta-gasoil-se-mantiene-sin-cambios-diciembre); noviembre 2026: [MIEM, 30/10/2026](https://www.gub.uy/ministerio-industria-energia-mineria/comunicacion/noticias/precios-combustibles-se-mantienen-sin-cambios-noviembre) | Mensual | 2026-12-01 |
 | F-02 | PVP de referencia (Súper y Premium) | [URSEA: precios de venta al público de referencia](https://www.gub.uy/unidad-reguladora-servicios-energia-agua/comunicacion/publicaciones/precios-venta-publico-referencia-para-gasolinas-gasoil-50-s-pmit-2) | Mensual | 2026-11-25 |
 | F-03 | Tarifas residenciales de UTE | [IMPO: decreto 339/2025](https://www.impo.com.uy/bases/decretos/339-2025) | Anual | 2026-11-25 |
 | F-04 | Carga pública de UTE | [UTE: precios de carga en la vía pública](https://www.ute.com.uy/nuevos-precios-de-carga-en-la-viapublica) | Variable | 2026-11-25 |
@@ -40,6 +40,8 @@ en las investigaciones del 2026-11-25; cada valor de [[current-values]] cita una
 | F-15 | Días de lluvia | [INE: días con precipitación](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/anuario-estadistico-nacional-2025-vol-102/12-clima/124-total-dias) | Anual | 2026-11-25 |
 | F-17 | Serie histórica del boleto STM | [DatosUruguay: precio del boleto](https://datosuruguay.com/boleto) | Anual | 2026-11-25 |
 | F-16 | Estacionamiento tarifado | [Montevideo Portal: tarifado en Carrasco, Pocitos y Punta Carretas](https://www.montevideo.com.uy/Noticias/IM-estudia-si-aplicar-tarifado-en-Carrasco-Pocitos-y-Punta-Carretas-quienes-lo-pagarian-uc944750) | Ocasional | 2026-11-25 |
+| F-18 | Precios máximos de venta al público de los combustibles (Súper 95, Premium 97, gasoil, supergás) | [URSEA: PMIT y PVP de diciembre 2026](https://www.gub.uy/unidad-reguladora-servicios-energia-agua/comunicacion/noticias/ursea-determino-valor-del-pmit-poder-ejecutivo-actualizo-pvp-1); noviembre 2026: [URSEA, 30/10/2026](https://www.gub.uy/unidad-reguladora-servicios-energia-agua/comunicacion/noticias/ursea-determino-valor-del-pmit-poder-ejecutivo-actualizo-pvp-0) | Mensual | 2026-12-01 |
+| F-19 | Precio de la nafta Súper de octubre 2026 | [Presidencia: combustibles de octubre 2026](https://www.gub.uy/presidencia/comunicacion/noticias/combustibles-ejecutivo-continua-estrategia-amortiguacion-fija-precios-debajo) | Mensual | 2026-12-01 |
 
 ## Sin fuente verificada todavía
 
