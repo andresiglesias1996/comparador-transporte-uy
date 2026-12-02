@@ -7,29 +7,48 @@ creada: AAAA-MM-DD
 
 # SPEC-000: Título corto del cambio
 
-> Se escribe con la persona, por versiones, en la rama `spec/SPEC-NNN-<slug>`, y se enlaza en el issue.
-> **Se aprueba con un comentario de una persona en el issue** (por ejemplo "Aprobada"). Si cambia después, se vuelve a aprobar ahí.
-> Las secciones que no aplican se borran o dicen "No aplica". Lo que el sistema hace hoy está en las vaults.
+> **La escribe el orquestador (la sesión principal) con lo que se acordó en la conversación con la persona.** La persona no tiene que
+> traer las decisiones técnicas: se exploran y se toman juntos, y acá quedan registradas, explicadas en palabras simples, para que la
+> persona las revise y apruebe la SPEC con un comentario "Aprobada" en el issue. Si después cambia, se vuelve a aprobar ahí.
+> Las secciones que no aplican se borran o dicen "No aplica".
 
-## Contexto
+## Problema
 
-Qué problema resuelve y por qué ahora. Notas de las vaults que lo explican.
+Qué le pasa a quién y por qué conviene resolverlo ahora, con las palabras de la conversación.
+
+## Qué se investigó
+
+- **Repo:** qué hay hoy en el código que toca el cambio.
+- **Vaults:** qué dicen las notas (reglas, datos, decisiones anteriores).
+- **Afuera:** qué se investigó con `research` y qué quedó sin confirmar.
+
+## Alternativas y decisión
+
+| Alternativa | A favor | En contra |
+| --- | --- | --- |
+| A | | |
+| B | | |
+
+**Decidimos:** … **Por qué:** … (lo que pesó en la conversación). Lo que decidió la persona y lo que propuso el orquestador, dicho así.
 
 ## Qué se hace
 
-1. El sistema debe…
+1. El sistema va a…
 
 **Fuera de alcance:** …
 
 ## Criterios de aceptación
 
-- [ ] CA-1: verificable y concreto, con datos de ejemplo y resultado esperado.
+Cómo se comprueba que quedó bien, con un ejemplo concreto cada uno.
 
-## Diseño
+- [ ] CA-1: …
 
-Las decisiones que el desarrollo (un modelo más chico) no tiene que tomar: archivos a crear o cambiar, tipos y firmas exportadas,
-flujo de datos, errores y casos borde, dependencias nuevas y por qué. Si al desarrollar falta una decisión, se para y se consulta.
-Una decisión de arquitectura nueva va además como ADR en la vault técnica.
+## Diseño técnico
+
+Lo propone el orquestador a partir de la decisión, para que el agente desarrollador implemente sin tener que decidir nada:
+archivos a crear o cambiar, tipos y firmas, flujo de datos, errores y casos borde, dependencias nuevas.
+Cada decisión técnica que importe lleva una línea en palabras simples: qué se eligió y qué implica.
+Si al desarrollar falta una decisión, el agente se para y se consulta. Una decisión de arquitectura nueva va además como ADR en la vault técnica.
 
 ```ts
 // export interface ...
@@ -38,24 +57,21 @@ Una decisión de arquitectura nueva va además como ADR en la vault técnica.
 
 ## Pantallas
 
-Solo si cambia algo que la persona ve en la web (skill `design-screens`).
-
-- **Brief:** historia de usuario, qué hace la persona, qué tiene que ver, datos disponibles y criterios de éxito (`CE-n`).
-- **Alternativas:** cuáles se probaron y en qué difieren.
-- **Elegida:** cuál, por qué y qué cambió en la SPEC al verla.
+Solo si cambia algo que la persona ve en la web (skill `design-screens`): qué tiene que poder hacer y ver, qué alternativas se
+miraron y cuál se eligió.
 
 ## Plan de pruebas
 
-Los tests se escriben antes del código, a partir de esta tabla (guía de tipos: `.claude/skills/testing/references/testing-strategy.md`).
-**Oráculo:** de dónde sale el resultado esperado (cálculo a mano con la regla `R-xx`, un valor de la vault business con su fuente, un caso del golden set).
+Lo arma el orquestador a partir de los criterios. Los tests se escriben antes del código
+(guía de tipos: `.claude/skills/testing/references/testing-strategy.md`).
 
-| ID | Escenario | Tipo | Datos de entrada | Resultado esperado | Cubre | Oráculo |
+| ID | Escenario | Tipo | Datos de entrada | Resultado esperado | Cubre | De dónde sale el resultado |
 | --- | --- | --- | --- | --- | --- | --- |
 | E-1 | | unit · integration · screen · e2e · regression | | | CA-1 | |
 
 Mutation testing: aplica (alcance: …) · o no aplica: <motivo>
 
-## Riesgos
+## Riesgos y preguntas abiertas
 
 - …
 

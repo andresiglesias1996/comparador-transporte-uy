@@ -1,46 +1,57 @@
 ---
 name: specify
-description: Turns an issue or an idea into a SPEC, written with the person in the main chat, version by version (architect/analyst role). Searches the knowledge base, challenges contradictions, weighs alternatives, agrees the acceptance criteria, the design and the test plan, and links the SPEC in the issue so a person approves it with a comment there. Use it when there is a new issue or an idea to design before coding.
+description: Turns an issue or an idea into a SPEC. First the person and the orchestrator (the main session) talk the problem through - they investigate the repo, query the vaults, research what is missing, weigh alternatives and take the technical decisions together - and then the orchestrator consolidates what was agreed into a SPEC and links it in the issue, where a person approves it with a comment. Use it when there is a new issue or an idea to design before coding.
 ---
 
-# Specify: from issue to SPEC
+# Specify: from conversation to SPEC
 
-Run by the **main chat**, talking with the person; never delegated to a background job, because it needs back and forth.
+Run by the **main session** (the orchestrator), talking with the person; never delegated to a background job.
 Everything the person reads (issue comments, the SPEC, questions) is in Uruguayan Spanish.
 
-The SPEC is a working document between the person and the agents, not a form: keep it as short as the change allows and drop
-the template sections that do not apply. Nothing validates its format; the person and you are responsible for it being clear.
+**The SPEC records the outcome of the conversation; it does not require the person to bring technical decisions.** The person knows
+the problem and decides; you bring the repo, the vaults, the research and the technical options, explain them in plain words and
+recommend one. Ask the person only what is really theirs to decide (what the web should do, trade-offs, priorities), never to
+fill in the SPEC or to know the code. Nothing validates the SPEC's format: it is a working document between the person and the agents.
 
-## Steps
+The flow: (1) conversation → (2) the orchestrator writes the SPEC → (3) the person approves it in the issue → (4) the developer
+agents build it (`develop`) → (5) review and PR.
 
-1. **The issue.** If there is none, propose its text (type, goal, what is known) and create it with the person's OK
-   (`gh issue create`). If there is one, read it (`gh issue view N --comments`). If it is ambiguous, ask.
-2. **What is already known:** `search-knowledge` (rules `R-xx`, ADR, architecture, research) and the code the change touches.
-3. **Challenge:** show the person contradictions (issue vs wiki vs code), unsourced assumptions and risks.
-4. **What is missing from the real world:** `research`. Never make data up. Until the SPEC branch exists, leave the notes uncommitted.
-5. **Alternatives:** compare them by cost, risk and effort, and recommend one.
+## 1. Conversation (person + orchestrator)
 
 Research-only or documentation issues need no SPEC: they are solved with `research` or by editing the wiki.
 
-6. **SPEC version 1, with the person.** From an up-to-date `develop`: `git switch -c spec/SPEC-NNN-<slug>` (next free number in
-   `specs/`). If step 4 left notes, commit them first (`docs(wiki): investiga <tema>`). Copy `specs/_template.md` to
-   `specs/SPEC-NNN-<slug>.md` and fill in, talking it through: context, what is done, out of scope and `CA-n` criteria with example data.
-   Commit it (`docs(spec): SPEC-NNN versión 1`).
-7. **Screens**, only if the change alters something a person sees on the web: the `design-screens` skill, from version 1.
-   What the person discovers by seeing them (missing data, a state, a new criterion) goes back to the SPEC.
-8. **Close design and test plan:**
-   - **Design:** the decisions the developer (a smaller model) must not take: files, exported types and signatures, data flow,
-     errors and edge cases, new dependencies. Test: could someone who only reads the SPEC and the code implement it without
-     deciding anything about design? Signatures yes, function bodies no.
-   - **Test plan:** one `E-n` scenario per criterion (and per screen state), with type, input data, expected result and oracle,
-     enough for the tests job to write them before the code. Say whether mutation testing applies
+1. **The issue.** If there is none, propose its text (type, goal, what is known) and create it with the person's OK (`gh issue create`).
+   If there is one, read it (`gh issue view N --comments`). Then the branch, from an up-to-date `develop`:
+   `git switch -c spec/SPEC-NNN-<slug>` (next free number in `specs/`). Research notes and prototypes go there.
+2. **Understand the problem** with the person: what happens, to whom, what would be a good result. If it is ambiguous, ask.
+3. **Investigate:** the code the change touches, the vaults (`search-knowledge`: rules `R-xx`, ADR, architecture, data) and what is
+   missing from the real world (`research`, notes committed on the branch; never make data up).
+4. **Show what you found:** contradictions (issue vs wiki vs code), unsourced assumptions and risks, briefly.
+5. **Alternatives:** two or three ways to solve it, with what each implies (cost, risk, effort, what the person would see),
+   in plain words. Recommend one and decide **together**. Technical details the person does not care about, you propose and say so.
+6. **Screens**, only if the change alters something a person sees on the web: write a first draft of the SPEC with what is agreed
+   so far (problem, what is done, criteria; the designers read it) and use the `design-screens` skill. Seeing the screens usually
+   shows what was missing; it goes back to the conversation.
+
+## 2. The orchestrator writes the SPEC
+
+7. Copy `specs/_template.md` to `specs/SPEC-NNN-<slug>.md` (or complete the draft from step 6) and write it **yourself**, with what was agreed: problem, what was
+   investigated, alternatives and decision (who decided what, and why), what is done, criteria with examples, technical design,
+   test plan, risks and open questions. Drop the sections that do not apply.
+   - **Technical design:** enough for the developer agent (a smaller model) to build it without deciding anything: files, types and
+     signatures, data flow, errors and edge cases, dependencies. Each decision that matters gets one plain-words line.
+   - **Test plan:** one `E-n` scenario per criterion (and per screen state), with input data, expected result and where that result
+     comes from, so the tests can be written before the code. Say whether mutation testing applies
      (guide: `.claude/skills/testing/references/testing-strategy.md`).
-9. **Link it in the issue.** Commit, push the branch (`git push -u origin spec/SPEC-NNN-<slug>`) and comment on the issue:
-   a two- or three-line summary, the link to the SPEC file on the branch, and that it is approved with a comment there
-   (a comment whose first word is "Aprobada"). From then on, every new version of the SPEC gets a short comment in the issue saying what changed.
-   Your comments use the person's `gh` account, so **they always start with "🤖"** and never with "Aprobada".
-10. **Approval is the person's.** Never write the approval comment or approve on their behalf. When they approve,
-    the `develop` skill takes over.
+   - If writing it shows that something was not decided, do not fill the gap yourself: go back to the person with the question.
+8. Commit (`docs(spec): SPEC-NNN <título>`) and push (`git push -u origin spec/SPEC-NNN-<slug>`).
+
+## 3. Approval in the issue
+
+9. Comment on the issue: a short summary of what was decided, the link to the SPEC file on the branch, and that it is approved with
+    a comment whose first word is "Aprobada". Your comments use the person's `gh` account, so **they always start with "🤖"**.
+    Every later version of the SPEC gets a short comment saying what changed, and needs a new approval.
+10. **Approval is the person's.** Never write the approval comment. When they approve, `develop` takes over.
 
 ## When the change adds a factor or changes a calculation rule
 
@@ -51,5 +62,5 @@ researched with `research` if it is missing; and at least one `E-n` scenario per
 ## Rules
 
 - One issue = one SPEC = one PR. If it does not fit in one PR, split the issue.
-- Write the SPEC with the person: show each version and ask what is missing, do not present it all at the end.
+- Talk first, write after: do not hand the person a template to fill in, and do not present decisions they did not hear about.
 - During specify you change the issue, the SPEC, research notes and the screens (through `design-screens`); not production code or tests.

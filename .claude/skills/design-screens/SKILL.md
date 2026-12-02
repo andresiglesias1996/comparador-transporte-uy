@@ -5,8 +5,8 @@ description: Designs the screens of a SPEC that touches the UI. First agrees a b
 
 # Design screens
 
-Use it in your main session, **inside `specify`** (step 7), for every SPEC that creates or changes screens.
-It starts from **SPEC version 1**, the one you wrote with the person: it does not need to be complete. Seeing the screens is the fastest
+Use it in your main session, **inside `specify`** (step 6), for every SPEC that creates or changes screens.
+It starts from the **SPEC draft** the orchestrator wrote with what was agreed so far: it does not need to be complete. Seeing the screens is the fastest
 way to find what it is missing, and that goes back to the SPEC before approval.
 Each prototype is built **in the background**, with its own context, as the `design-worker` subagent ([design-worker.md](../../agents/design-worker.md), with `search-knowledge` preloaded).
 Only summaries and paths come back to your session; do not edit prototypes yourself, so the session context does not fill with code.
@@ -109,6 +109,6 @@ In the SPEC's **"Pantallas"** section:
 New patterns are added to "Patrones establecidos" in the technical vault **once the screen is implemented** (the wiki describes the real
 system); until then they stay in the SPEC, and `develop` moves them to the vault in the same PR.
 
-With this, `specify` goes on to its step 8 (design and test plan). The screens are approved together with the SPEC, in the issue.
+With this, `specify` goes on to write the full SPEC (its step 7). The screens are approved together with the SPEC, in the issue.
 Afterwards, development connects the chosen prototype to the real data without changing its structure, states or texts: if something
 cannot be done, it is a BLOQUEO.
