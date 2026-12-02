@@ -4,6 +4,24 @@ How to choose and write the test for each scenario in this project. This guide h
 For background (test levels, what runs in CI, risks, business cases and the properties the calculation always meets),
 query the knowledge base with `search-knowledge`.
 
+## When TDD applies
+
+TDD (the test first, seen failing, then the code) is the **default for logic and behaviour**, not a rule for every file changed.
+The test plan says it per scenario through its type: a test type means TDD; `ci` or `manual` means no test of its own.
+
+| Kind of change | TDD |
+| --- | --- |
+| Business rules, calculations and tariffs | Yes |
+| Data processing | Yes |
+| API and services | Yes |
+| Bug fixes | Yes: first a test that reproduces the bug |
+| Visual changes | Partial: `screen` tests on the states of the approved prototype; layout and style are checked by looking |
+| Configuration and documentation | No: `ci` or `manual` scenarios |
+| Exploring alternatives (prototypes in `design-screens`) | No |
+
+TDD does not make a wrong test right: if the oracle is wrong, everything passes and the feature is still wrong. That is why every
+scenario in the SPEC carries its oracle, agreed with the person before approval.
+
 ## Which test type for each part
 
 | System part | Type (in the plan) | How |

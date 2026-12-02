@@ -78,12 +78,15 @@ Your commits start with `feat(`, `fix(` or `refactor(`, never with `test(`. The 
    changing their structure, states, texts or components. A screen, state or text different from the approved prototype is also a BLOQUEO.
 5. Move in small steps and run the tests often (`pwsh -NoProfile -File .claude/skills/testing/scripts/run-tests.ps1`) until
    **all pass**. If a test looks wrong (contradicts the SPEC or is impossible to meet), **do not touch it**: it is a BLOQUEO.
-6. Run `npm run lint`, `npm run format:check` and `npm run typecheck`: no errors or warnings.
+   Implement the minimum that makes each test pass; do not add behaviour no test or SPEC asks for.
+6. **Refactor** with the tests green: clearer names, less duplication, simpler structure, inside the SPEC's design. Run the tests
+   after each change; they keep passing.
+7. Run `npm run lint`, `npm run format:check` and `npm run typecheck`: no errors or warnings.
    Do not disable linter rules to pass: if a rule does not apply, justify it in the code and in your report.
-7. Minor implementation differences (that do not change requirements, design, criteria or rules): list them in your report.
+8. Minor implementation differences (that do not change requirements, design, criteria or rules): list them in your report.
    For anything else, follow "If the SPEC is not viable".
-8. Commit. You do not push or open the PR: the main session does.
-9. Final report: branch, summary, passing tests, minor differences.
+9. Commit. You do not push or open the PR: the main session does.
+10. Final report: branch, summary, passing tests, minor differences.
 
 After your report, the tests job runs mutation testing and may add tests: if one fails, the main session resumes you
 with `SendMessage` to fix the code.

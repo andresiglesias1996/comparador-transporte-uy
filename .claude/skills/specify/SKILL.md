@@ -30,11 +30,11 @@ talk → adjust the SPEC. The SPEC grows with the conversation and is consolidat
 | # | Task | What it means | Goes into the SPEC |
 | --- | --- | --- | --- |
 | 1 | **Understand the problem** | Talk with the person: what happens, to whom, what a good result looks like | Problema |
-| 2 | **Investigate the repo and the vaults** | The code the change touches; the vaults with `search-knowledge` (rules `R-xx`, ADR, data); what is missing from the real world with `research` (never make data up) | Qué se investigó |
+| 2 | **Investigate the repo and the vaults** | You do it yourself, because you need that context to talk: the code the change touches (for a wide sweep of the repo, the `Explore` subagent) and the vaults with `search-knowledge` (rules `R-xx`, ADR, data). What is missing from the real world goes to `research`, which launches the `research-worker` subagents on the web (never make data up) | Qué se investigó |
 | 3 | **Map affected components and architecture** | Which modules, packages and screens change, how they fit the existing architecture, which tests are affected | Componentes afectados |
 | 4 | **Propose technical alternatives** | When there is an important decision: two or three options with what each implies (cost, risk, effort, what the person would see), and your recommendation. Minor technical details: propose them and say so | Alternativas y decisión |
 | 5 | **Discuss the design** | Interfaces and types, files, data flow, errors and edge cases, dependencies, explained in plain words | Diseño técnico |
-| 6 | **Design the test scenarios** | One `E-n` per criterion (and per screen state) with input data, expected result and its **oracle** (where the expected result comes from); whether mutation testing applies (guide: `.claude/skills/testing/references/testing-strategy.md`) | Plan de pruebas |
+| 6 | **Design the test scenarios** | One `E-n` per criterion (and per screen state) with input data, expected result and its **oracle** (where the expected result comes from), checked with the person; TDD for logic and behaviour, not for configuration or documentation; whether mutation testing applies (guide: `.claude/skills/testing/references/testing-strategy.md`) | Plan de pruebas |
 | 7 | **Detect ambiguities** | Contradictions (issue vs wiki vs code), unsourced assumptions, gaps. **Ask before assuming**: an unanswered question stays in the SPEC, never filled in by you | Preguntas abiertas |
 | 8 | **Update the SPEC progressively** | After each round, write what was agreed and show the person what changed, in a few lines. Commit it (`docs(spec): SPEC-NNN …`) | Everything |
 | 9 | **Prepare it for approval** | Below | — |

@@ -71,8 +71,10 @@ miraron y cuál se eligió.
 
 ## Plan de pruebas
 
-Lo arma el orquestador a partir de los criterios. Los tests se escriben antes del código
-(guía de tipos: `.claude/skills/testing/references/testing-strategy.md`).
+Lo arma el orquestador a partir de los criterios. Los escenarios de lógica y comportamiento van con TDD: el test se escribe antes
+del código. Configuración y documentación no llevan test propio (tipo `ci` o `manual`); los cambios visuales, solo los estados de
+pantalla (guía: `.claude/skills/testing/references/testing-strategy.md`, "When TDD applies").
+El oráculo se acuerda con la persona: si está mal, los tests pasan igual y el resultado sale mal.
 
 | ID | Escenario | Tipo | Datos de entrada | Resultado esperado | Cubre | De dónde sale el resultado |
 | --- | --- | --- | --- | --- | --- | --- |
