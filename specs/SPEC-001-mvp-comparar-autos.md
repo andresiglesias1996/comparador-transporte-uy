@@ -25,8 +25,11 @@ dispersas y cambian según el auto. La web todavía no muestra nada útil: este 
   - los precios 0 km del BYD Seagull y del Chevrolet Onix;
   - el dólar.
 
-  Seguro y depreciación son estimaciones (`aproximado`). Faltan con fuente el consumo de los dos autos, el precio de un usado a
-  nafta y el mantenimiento a nafta.
+  También hay, con fuente secundaria o aproximada:
+  - el consumo del Seagull: 9,4 a 9,6 kWh/100 km, sin ciclo de medición;
+  - el precio de un Onix usado 2018-2021: mediana US$ 11.495 en 48 avisos.
+
+  Seguro y depreciación son estimaciones (`aproximado`). Faltan con fuente el consumo del Onix y el mantenimiento a nafta.
 
 ## Alternativas y decisión
 
