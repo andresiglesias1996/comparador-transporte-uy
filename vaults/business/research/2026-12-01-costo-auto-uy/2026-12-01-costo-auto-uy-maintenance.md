@@ -12,9 +12,22 @@ relacionados:
 
 # Costo total mensual de tener un auto en Uruguay: mantenimiento a nafta
 
-Respuesta principal: no hay en fuentes abiertas un precio de service a nafta verificado en pesos uruguayos (UYU) ni en dólares, ni para el Chevrolet Onix ni para el Hyundai HB20. El único intervalo verificado es el de Chevrolet Uruguay: service cada 10.000 km (campaña de 2020, sin precio). El precio del service del Onix que circula (Argentina, 2025) no es aplicable a Uruguay y no se convierte. El costo anual a 12.000 km/año queda **pendiente**.
+Respuesta principal: no hay en fuentes abiertas un precio de service a nafta en Uruguay. Como valor provisorio, con el OK de la
+persona (2026-12-01), se usa el precio fijo de los services del Onix 2026 en Brasil: R$ 4.524 por los primeros 60.000 km, unos
+R$ 0,075 por km. Con un real a unos 7,25 pesos (aproximado) da cerca de 0,55 $/km. El estado es `por-revalidar` hasta tener un
+presupuesto de un concesionario uruguayo.
 
 ## Hallazgos
+
+- **Brasil, services de precio fijo del Onix 2026** (dato de otro país, provisorio) [6]:
+  - Precio igual para el 1.0 aspirado y el 1.0 turbo: R$ 456 (10.000 km o 12 meses), R$ 808 (20.000), R$ 732 (30.000),
+    R$ 896 (40.000), R$ 824 (50.000) y R$ 808 (60.000). Total: R$ 4.524.
+  - Es un blog que cita el precio divulgado en el lanzamiento, sin enlace a la tabla oficial de Chevrolet. Avisa que el precio
+    puede cambiar según la concesionaria y la región. Estado: `por-revalidar`.
+  - Cálculo propio: R$ 4.524 / 60.000 km = R$ 0,0754 por km. Con 7,25 $/R$ [7] da unos 0,55 $/km, o sea unos $ 6.560 por año a
+    12.000 km/año. No incluye cubiertas, pastillas ni mano de obra fuera del plan.
+  - Cotización del real: las fuentes dan entre 7,25 y 7,97 $ por R$ según la fecha. Se toma 7,25 (12/11/2026) como `aproximado`;
+    la cotización del BCU queda `pendiente`.
 
 - Chevrolet Uruguay fija los servicios de mantenimiento cada 10.000 km. En la campaña de abril de 2020 agregó 3.000 km adicionales a esos servicios. Es un dato de 2020 y no dice si sigue vigente. [1]
 - No se encontró en prensa ni en las páginas abiertas un precio de service del Onix en UYU ni en USD. El sitio oficial de Chevrolet Uruguay respondió 403 y no se pudo abrir. [1][2][3]
@@ -23,7 +36,7 @@ Respuesta principal: no hay en fuentes abiertas un precio de service a nafta ver
 - Costos de cambio de aceite y filtros, pastillas de freno y cubiertas en talleres de Montevideo: no se encontró ningún precio en UYU de mano de obra ni de servicio en fuentes abiertas. Queda **pendiente** para los tres.
 - Cubiertas (precio de producto, no instaladas): los listados de Mercado Libre Uruguay que aparecieron en la búsqueda muestran una 175/65 R14 a US$95 y otra a US$89,25. No se pudo abrir la página (403), así que es **sin verificar**.
 - Comparación de mantenimiento eléctrico vs nafta en Uruguay, en pesos o dólares: no se encontró. El dato de service del BYD (USD 130 cada 20.000 km) viene de la nota de práctica, con estado secundario; no hay un par comparable a nafta en fuentes uruguayas. [[2026-12-01-costo-auto-uy-practice]]
-- Cálculo propio (no es una cifra de fuente): a 12.000 km/año, con un service cada 10.000 km, son unos 1,2 services por año. El costo anual en UYU no se puede calcular sin el precio de service de Uruguay, y tampoco entran aceite, pastillas ni cubiertas sin precio local. Queda **pendiente**.
+- Cálculo propio (no es una cifra de fuente): a 12.000 km/año, con un service cada 10.000 km, son unos 1,2 services por año. El costo en Uruguay sigue **pendiente**: se usa el de Brasil como provisorio (ver arriba).
 
 ## Contradicciones o dudas
 
@@ -58,5 +71,7 @@ Respuesta principal: no hay en fuentes abiertas un precio de service a nafta ver
 | 3 | [Chevrolet redobla su apuesta en Uruguay (Autoblog)](https://www.autoblog.com.uy/2026/09/chevrolet-redobla-su-apuesta-en-uruguay.html) | Sin datos de mantenimiento; solo precios de venta de Spark EUV, Captiva EV y PHEV | 2026-09 | 2026-12-01 |
 | 4 | [Elonce: service del Onix y Onix Plus (citando a Infobae, Argentina)](https://www.elonce.com/uid-851499) | Referencia externa: services AR $199.110 (10.000 km), $255.410 (20.000 km), $210.320 (30.000 km), $277.870 (100.000 km); no es Uruguay | 2025-09-18 | 2026-12-01 |
 | 5 | [cuantomecuesta.com/uy](https://cuantomecuesta.com/uy/) | Sin precios de mantenimiento para Uruguay; no sirve para esta nota | Actualizado abril 2026 (según la página) | 2026-12-01 |
+| 6 | [Trocando Marcha: revisão do Onix, preço de cada etapa](https://trocandomarcha.com.br/revisao-do-onix-preco/) | Brasil: services del Onix 2026 a precio fijo, R$ 456 a R$ 896, total R$ 4.524 hasta 60.000 km | 2026-10-30 | 2026-12-01 |
+| 7 | [exchangerate.guru: BRL a UYU](https://exchangerate.guru/brl/uyu/) | 1 R$ = 7,25 $ (referencia del 12/11/2026, no es BCU) | 2026-11-12 | 2026-12-01 (solo resultado de búsqueda) |
 
 Páginas abiertas sin dato utilizable: el PDF de Hyundai (`hyundai.com.uy/.../BASES_Y_CONDICIONES_SERVICE_ESENCIAL_2026.pdf`) devolvió binario ilegible; no se usa.

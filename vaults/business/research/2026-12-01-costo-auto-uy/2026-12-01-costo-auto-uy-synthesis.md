@@ -35,12 +35,16 @@ conoce como porcentaje del valor de mercado. El consumo del Seagull (9,4 a 9,6 k
 - **Consumo:**
   - BYD Seagull: 9,4 kWh/100 km (EV300) y 9,6 kWh/100 km (EV380). Son de prensa uruguaya y no dicen el ciclo de medición.
     El Seagull Surf da 15,6 kWh/100 km WLTP.
-  - Chevrolet Onix: sin dato. Ni el registro de etiquetado de URSEA ni la web de Chevrolet Uruguay lo publican.
+  - Chevrolet Onix: no hay dato uruguayo (ni URSEA ni Chevrolet Uruguay lo publican). Como provisorio, con el OK de la persona,
+    se usa el dato de Brasil (PBEV 2026, INMETRO): 13,7 km/l en ciudad y 17,7 km/l en ruta con gasolina, versión manual.
+    Queda `por-revalidar`.
 
   Ver [[2026-12-01-costo-auto-uy-consumption]].
 - **Onix usado 2018-2021:** precio de aviso entre US$ 8.990 y 15.490, mediana US$ 11.495 (48 avisos de Mercado Libre Uruguay al
   2026-12-01). Es el 61 % del 0 km. Ver [[2026-12-01-costo-auto-uy-used]].
-- **Mantenimiento a nafta:** Chevrolet hace service cada 10.000 km (dato de 2020), sin precio en Uruguay. Ver [[2026-12-01-costo-auto-uy-maintenance]].
+- **Mantenimiento a nafta:** sin precio en Uruguay. Como provisorio se usan los services de precio fijo del Onix en Brasil:
+  R$ 4.524 hasta 60.000 km, unos 0,55 $/km con el real a 7,25 $ (`por-revalidar`, cotización `aproximado`).
+  Ver [[2026-12-01-costo-auto-uy-maintenance]].
 - **Seguro (estimación):** terceros completo para un auto de US$ 15.000 en Montevideo: $U 16.625 a 18.594 por año.
 - **Depreciación (estimación):** un usado de 3 a 5 años vale 70 % del 0 km y uno de 6 a 10 años vale 45 %.
 - **Mantenimiento:** service de un BYD cada 20.000 km, unos USD 130 (secundario). Para nafta no hay cifra. Ver [[2026-12-01-costo-auto-uy-practice]].
@@ -54,9 +58,10 @@ conoce como porcentaje del valor de mercado. El consumo del Seagull (9,4 a 9,6 k
   - IVA de la tarifa residencial: el decreto no lo dice y la prensa da los mismos valores × 1,22.
   - Batería del Seagull: 38,00 o 38,88 kWh.
   - Costo de la carga en casa cada 100 km: $37 o cerca de $45, según los kWh/100 km que se supongan.
-- **Faltan:**
-  - El consumo del Onix (L/100 km) y el ciclo de medición del consumo del Seagull.
+- **Faltan (con dato de Brasil provisorio):**
+  - El consumo del Onix en Uruguay y el ciclo de medición del consumo del Seagull.
   - El mantenimiento a nafta en pesos.
+- **Faltan además:**
   - Los km por año de un conductor (no hacen falta para el MVP, porque la persona carga sus recorridos).
   - La patente en pesos por modelo.
   - Una tarifa publicada de seguro.
