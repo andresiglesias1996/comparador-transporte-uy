@@ -17,23 +17,27 @@ dispersas y cambian según el auto. La web todavía no muestra nada útil: este 
 
 - **Repo:** monorepo con `apps/web` (React 19 + Vite, solo una portada con título y versiones), `packages/engine` y
   `packages/data` (solo exportan su versión). Tests: `apps/web/test/build.test.ts` (E-6, build) y `e2e/home.e2e.ts` (E-8, portada).
-- **Vaults:** vacías (solo la plantilla). No hay reglas de cálculo ni valores cargados.
-- **Afuera:** [[2026-12-01-costo-auto-uy-synthesis]] (vault business). Con fuente están:
+- **Vaults:** no había reglas de cálculo ni valores cargados.
+- **Afuera:** [[2026-12-01-costo-auto-uy-synthesis]] (vault business), con sus seis notas. Con fuente están:
   - las tarifas de UTE: simple, doble horario y carga pública;
   - la nafta Súper (90,45 $/l);
   - las alícuotas de patente;
   - los precios 0 km del BYD Seagull y del Chevrolet Onix;
   - el dólar.
 
-  También hay, con fuente secundaria o aproximada:
-  - el consumo del Seagull: 9,4 a 9,6 kWh/100 km, sin ciclo de medición;
-  - el precio de un Onix usado 2018-2021: mediana US$ 11.495 en 48 avisos.
+  Con fuente secundaria o aproximada:
+  - el consumo del Seagull: 9,4 kWh/100 km, sin ciclo de medición;
+  - el precio de un Onix usado 2018-2021: mediana US$ 11.495 en 48 avisos de Mercado Libre;
+  - el seguro;
+  - la depreciación.
 
-  Seguro y depreciación son estimaciones (`aproximado`). Faltan con fuente el consumo del Onix y el mantenimiento a nafta.
+  Con dato de Brasil, provisorio y `por-revalidar` (la persona lo aprobó el 2026-12-01):
+  - el consumo del Onix (PBEV 2026 de INMETRO);
+  - el mantenimiento a nafta (services del Onix a precio fijo).
 
 ## Alternativas y decisión
 
-Decisiones de producto que tomó la persona en la primera ronda:
+Decisiones de producto que tomó la persona:
 
 | Tema | Decidimos | Por qué |
 | --- | --- | --- |
@@ -41,9 +45,119 @@ Decisiones de producto que tomó la persona en la primera ronda:
 | Qué autos se comparan | **Un auto típico fijo por tipo** (eléctrico, nafta nuevo, nafta usado), con datos investigados y fuente | Hay menos datos que mantener; elegir modelos queda para después |
 | Dónde se carga el eléctrico | **Lo elige la persona** (en casa con tarifa simple de UTE, en casa con doble horario o en cargadores públicos) y el cálculo de la energía cambia según lo que elija | Cambia mucho el costo de la energía |
 | Para qué parte del país | **Todo Uruguay** | La patente, la nafta y la luz tienen precio nacional. El seguro se toma como un valor de referencia nacional |
+| Datos que faltan en Uruguay | **Dato de Brasil como provisorio** (consumo y mantenimiento del Onix), marcado `por-revalidar` y avisado en la web | Permite avanzar; se reemplaza cuando se consiga el dato de URSEA o un presupuesto de un concesionario |
+
+Supuestos de cálculo que propone el orquestador (a confirmar por la persona, ver "Preguntas abiertas"):
+
+| Tema | Propuesta | Alternativa descartada |
+| --- | --- | --- |
+| Autos típicos | Eléctrico: BYD Seagull EV300 (US$ 18.990). Nafta nuevo: Chevrolet Onix LT 1.0 (US$ 18.990). Nafta usado: Chevrolet Onix 2018-2021 (US$ 11.495, mediana de avisos) | Seagull EV380 o Surf: más caros y con consumo menos claro |
+| Ciudad o ruta | La persona marca cada recorrido como ciudad o ruta. El Onix usa su consumo de ciudad o de ruta. El Seagull usa un único consumo | Un único consumo mixto: obliga a inventar qué parte es ciudad |
+| Cuánto tiempo se tiene el auto | 5 años, fijo y dicho en la web | Que lo elija la persona: suma un campo más al MVP |
+| Depreciación | Caída anual compuesta: 6,9 % para un 0 km y 10 % para un usado. Se derivan de los factores del comparador (70 % del 0 km a los 5 años; 45 % a los 8 años). El eléctrico usa la misma tasa que el nafta nuevo, porque no hay dato de reventa de eléctricos en Uruguay | Los escalones del comparador tal cual: hacen que el usado pierda más dólares que el nuevo, cosa que no tiene sentido |
+| Precio de la luz en casa | El kWh del tramo de 101 a 600 kWh de la tarifa simple (8,452 $/kWh), o el fuera de punta de la doble horario (4,771 $/kWh). Las dos con IVA (× 1,22), porque el decreto parece no incluirlo | Calcular la factura completa del hogar: pide el consumo de la casa |
+| Carga pública | Corriente alterna (10,4 $/kWh) más un cargo base de 54,8 $ por carga, contando una carga por cada 30,08 kWh (la batería del EV300) | Carga rápida: es más cara y no es la de todos los días |
+| Seguro | El mismo para los tres autos: $U 16.625 por año (BSE, terceros completo) | Seguro distinto por auto: no hay fuente por modelo |
+| Patente | Alícuota sobre el precio del auto sin IVA (precio / 1,22). Eléctrico 3 %, nafta 0 km 5 %, nafta usado 4,5 % | Patente en pesos por modelo: no hay fuente |
+| Recomendación | El auto con menor costo total mensual. Si el segundo está a menos de 5 % de distancia, la web dice que están parejos y explica en qué gana cada uno | Recomendar siempre el más barato aunque la diferencia sea mínima |
+
+## Qué se hace
+
+1. La persona carga uno o más recorridos habituales. Cada uno tiene distancia en km, si es de ida y vuelta, cuántas veces por
+   semana y si es en ciudad o en ruta.
+2. La web calcula los km por mes y los muestra.
+3. La persona elige dónde carga el eléctrico: en casa con tarifa simple, en casa con doble horario o en cargadores públicos.
+4. La web muestra para cada auto (eléctrico, nafta nuevo y nafta usado):
+   - el costo total mensual en UYU, desglosado en energía o nafta, mantenimiento, patente, seguro y depreciación;
+   - el precio del auto en USD.
+5. La web recomienda un auto y explica por qué, en lenguaje simple.
+6. Cada valor usado muestra su fuente, su fecha y su estado. Los `por-revalidar`, `aproximado` y `pendiente` llevan un aviso visible.
+7. Si la persona cambia los recorridos o el lugar de carga, todo se recalcula en el momento.
+
+**Fuera de alcance:**
+- Otros medios de transporte: ómnibus, bici, monopatín y moto.
+- Elegir marca o modelo.
+- Cuentas de usuario y guardar los recorridos.
+- Financiación y costo del dinero.
+- Wallbox, garaje y peajes.
+- Tiempo de viaje: es el mismo para los tres autos.
+
+## Criterios de aceptación
+
+- [ ] CA-1: los km por mes salen de los recorridos cargados. Ejemplo: 20 km, ida y vuelta, 5 veces por semana → 866,67 km/mes.
+- [ ] CA-2: para cada auto se ven el costo total mensual en UYU y su desglose en cinco componentes, y la suma del desglose es el total.
+- [ ] CA-3: cambiar el lugar de carga cambia solo la energía del eléctrico. Ejemplo (CA-1): simple 840 $, doble horario 474 $ y pública 996 $.
+- [ ] CA-4: el consumo del Onix depende de si el recorrido es en ciudad o en ruta.
+- [ ] CA-5: la web recomienda el auto de menor costo total y explica la diferencia por mes y en qué componente gana. Si los dos primeros están a menos de 5 %, dice que están parejos.
+- [ ] CA-6: cada valor muestra fuente, fecha y estado. Los valores no verificados (consumo y mantenimiento del Onix, de Brasil) tienen un aviso visible.
+- [ ] CA-7: sin recorridos, o con valores inválidos (distancia ≤ 0, veces por semana fuera de 1 a 14), la web no calcula y dice qué corregir.
+- [ ] CA-8: se usa bien en el celular (375 px) y en la compu.
+
+## Reglas de cálculo
+
+Valores y fuentes en `packages/data` y en la nota de valores vigentes de la vault business, que se crea al desarrollar. Constante:
+4,3333 semanas por mes (52 / 12).
+
+- **R-01 km por mes:** `km_mes = Σ (km × (ida_y_vuelta ? 2 : 1) × veces_semana) × 52 / 12`, separado en ciudad y ruta.
+- **R-02 energía del eléctrico:** `kWh_mes = km_mes × 9,4 / 100`.
+  - Casa, tarifa simple: `kWh_mes × 8,452 × 1,22`.
+  - Casa, doble horario: `kWh_mes × 4,771 × 1,22`.
+  - Pública: `kWh_mes × 10,4 + (kWh_mes / 30,08) × 54,8`.
+- **R-03 nafta:** `litros_mes = km_ciudad / 13,7 + km_ruta / 17,7` y `costo = litros_mes × 90,45`. Se usa igual para el nuevo y el usado.
+- **R-04 mantenimiento:**
+  - Eléctrico: `km_mes × 130 / 20.000 × dólar`.
+  - Nafta: `km_mes × 4.524 / 60.000 × real`, con el real a 7,25 $.
+- **R-05 patente:** `precio_USD / 1,22 × alícuota × dólar / 12`.
+- **R-06 seguro:** `16.625 / 12` para cada auto.
+- **R-07 depreciación:** `precio_USD × (1 − (1 − tasa)^5) / 60 × dólar`, con tasa 6,9 % (0 km) o 10 % (usado).
+- **R-08 total:** la suma de R-02 o R-03, R-04, R-05, R-06 y R-07.
+- **R-09 recomendación:** el auto con menor total. Si `(segundo − primero) / primero < 5 %`, se dice que están parejos.
+
+El dólar es 40,188 $ (interbancario al 30/10/2026).
+
+## Componentes afectados
+
+| Parte | Qué cambia | Tests existentes afectados |
+| --- | --- | --- |
+| `packages/data` | Valores con fuente, fecha, vigencia y estado | Ninguno |
+| `packages/engine` | Reglas R-01 a R-09 como funciones puras | Ninguno |
+| `apps/web` | Formulario de recorridos, elección de carga, resultados y fuentes | E-8 (`e2e/home.e2e.ts`): la portada cambia y el test se actualiza |
+| Vault business | Nota de valores vigentes y una nota por regla, al cerrar el desarrollo | Ninguno |
+
+Todo corre en el navegador: es una web estática, sin servidor ni base de datos.
+
+## Diseño técnico
+
+Pendiente de la próxima ronda, cuando la persona confirme los supuestos.
+
+## Pantallas
+
+Pendiente (`design-screens`), cuando la persona confirme los supuestos.
+
+## Plan de pruebas
+
+Borrador. Los resultados esperados se calcularon a mano con las reglas R-01 a R-09.
+
+| ID | Escenario | Datos de entrada | Resultado esperado | Cubre | Oráculo |
+| --- | --- | --- | --- | --- | --- |
+| E-1 | Solo ciudad | 20 km, ida y vuelta, 5 por semana, ciudad, carga en casa con tarifa simple | 866,67 km/mes. Totales: eléctrico 7.838,74 $; nafta nuevo 14.010,55 $; nafta usado 12.154,00 $. Recomienda el eléctrico | CA-1, CA-2, R-01 a R-09 | Cálculo a mano |
+| E-2 | Lugar de carga | E-1 con doble horario y con pública | Energía del eléctrico 474,19 $ y 995,67 $; los otros autos no cambian | CA-3 | Cálculo a mano |
+| E-3 | Ciudad y ruta | E-1 más 100 km, ida y vuelta, 1 por semana, ruta | 1.733,33 km/mes; 112,22 l/mes; nafta 10.150,71 $ | CA-4 | Cálculo a mano |
+| E-4 | Parejos | Totales inventados a 3 % de distancia | Dice que están parejos | CA-5 | Regla R-09 |
+| E-5 | Entradas inválidas | Distancia 0, 15 veces por semana, sin recorridos | No calcula y dice qué corregir | CA-7 | Criterio |
+| E-6 | Fuentes y avisos | Cualquier cálculo | Cada valor muestra fuente y fecha; consumo y mantenimiento del Onix con aviso | CA-6 | `packages/data` |
+| E-7 | Celular | Viewport de 375 px | Se puede cargar un recorrido y ver los resultados sin scroll horizontal | CA-8 | Inspección (E2E) |
+
+Mutation testing: aplica a `packages/engine` (reglas R-01 a R-09).
+
+## Riesgos
+
+- Con estos datos el eléctrico gana siempre. El Seagull y el Onix cuestan lo mismo, así que la depreciación empata y el eléctrico
+  gasta mucho menos en energía. Es lo que dicen los datos, pero conviene revisarlo con datos verificados.
+- Los valores de Brasil y los aproximados pueden mover los totales. La web los avisa.
+- La tarifa de carga pública vence el 31/12/2026: hay que revalidarla en enero.
 
 ## Preguntas abiertas
 
-- Valores de Uruguay a investigar con `research` (ninguno está en las vaults): tarifas residenciales simple y doble horario de UTE
-  y precio de la carga pública; precio de la nafta súper 95 (URSEA/ANCAP); patente SUCIVE para eléctrico y nafta; precio y consumo
-  de un auto típico eléctrico, nafta nuevo y nafta usado; mantenimiento; seguro; depreciación; cotización del dólar (BCU).
+- ¿Confirma la persona los supuestos de cálculo de la tabla de "Alternativas y decisión"? (autos típicos, 5 años, depreciación,
+  precio de la luz, carga pública, seguro, patente y umbral de 5 %)
