@@ -32,8 +32,8 @@ In one or two lines: what you understood, the path and why. If it goes with a SP
 
 ## Issues
 
-- An issue is closed when its PR is merged into `develop`: the PR says `Closes #N` and the `close-issues` workflow closes it.
-- Agents comment on issues with the person's account: their comments always start with "🤖".
+Searching, creating and following issues, SPEC approvals and closing are in `github-workflow`. In short: search before proposing,
+create only with the person's OK, and the `close-issues` workflow closes the issue when its PR is merged into `develop`.
 
 ## Limits
 

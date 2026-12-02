@@ -18,10 +18,10 @@ talk → adjust the SPEC. The SPEC grows with the conversation and is consolidat
 
 ## Start
 
-- **The issue.** If there is none, propose its text (type, goal, what is known) and create it with the person's OK (`gh issue create`).
-  If there is one, read it (`gh issue view N --comments`).
+- **The issue**, with `github-workflow`: search whether one already exists (open or closed) and, if not, propose its text with
+  verifiable criteria and create it with the person's OK. If there is one, read it (`gh issue view N --comments`).
 - Research-only or documentation issues need no SPEC: solve them with `research` or by editing the wiki.
-- **The branch**, from an up-to-date `develop`: `git switch -c spec/SPEC-NNN-<slug>` (next free number in `specs/`).
+- **The branch** (`github-workflow`, "SPEC branch"): `spec/SPEC-NNN-<slug>` from an up-to-date `develop`.
   Copy [spec-template.md](spec-template.md) to `specs/SPEC-NNN-<slug>.md` with only the header and the problem as understood so far.
   Research notes and prototypes also go on this branch.
 
@@ -55,10 +55,9 @@ When the person agrees the design is complete:
 
 1. **Consolidate:** reread the SPEC as a whole; it must read as one document, not a log of rounds. "Preguntas abiertas" is empty or says
    what stays open on purpose. Sections that do not apply are removed or say "No aplica".
-2. Commit and push (`git push -u origin spec/SPEC-NNN-<slug>`).
-3. **Comment on the issue:** a short summary of what was decided, the link to the SPEC file on the branch, and that it is approved
-   with a comment whose first word is "Aprobada". Your comments use the person's `gh` account, so **they always start with "🤖"**.
-   Any later version of the SPEC gets a short comment saying what changed, and needs a new approval.
+2. Check that the SPEC's criteria keep the intent of the issue's criteria.
+3. **Publish the version** with `github-workflow` ("Publish a SPEC version"): commit, push and a 🤖 comment on the issue with the
+   commit, the hash of the SPEC file and a summary. The approval is for that exact version; any later change is a new version.
 4. **Approval is the person's.** Never write the approval comment. When they approve, `develop` takes over.
 
 ## Rules

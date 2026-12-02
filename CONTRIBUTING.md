@@ -14,7 +14,8 @@ Lo que no cambia:
 
 - **Un issue = un PR.** Todo lo que el cambio necesita (SPEC, investigación, código, tests y wiki) va en su PR, cada parte en su commit.
   Si no entra en un PR, se divide el issue.
-- **Una SPEC se aprueba en su issue:** la sesión la enlaza ahí y una persona comenta "Aprobada". Si la SPEC cambia, se vuelve a aprobar.
+- **Una SPEC se aprueba en su issue:** la sesión publica una versión (commit y hash del archivo) y una persona comenta "Aprobada".
+  Si la SPEC cambia, es otra versión y se vuelve a aprobar.
 
 ## 2. Ramas
 

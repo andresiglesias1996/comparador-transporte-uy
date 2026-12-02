@@ -1,6 +1,6 @@
 ---
 name: open-pr
-description: Opens a pull request in this repo the way the project expects - checks run locally first, base develop, a title in Conventional Commits, the repo template filled in (what changes, traceability, test evidence, deviations, how to try it, checks), Refs or Closes for the issue. Use it whenever a PR is about to be opened, from start-change, develop or by hand. It never merges.
+description: Opens a pull request in this repo the way the project expects (step 8 of github-workflow) - checks run locally first, base develop, a title in Conventional Commits, the repo template filled in (what changes, traceability, test evidence, deviations, how to try it, checks), Refs or Closes for the issue. Use it whenever a PR is about to be opened, from start-change, develop or by hand. It never merges.
 ---
 
 # Open a PR

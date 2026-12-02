@@ -55,6 +55,7 @@ CONTRIBUTING.md                   ← cómo se agrega algo al repo: git flow, ra
 ├── agents/                       ← subagentes de los trabajos en segundo plano (tests, desarrollo, diseño, investigación)
 └── skills/                       ← las instrucciones de cada tarea
     ├── start-change/             ← decide cómo entra un cambio (con o sin SPEC, qué rama)
+    ├── github-workflow/          ← issues (con su plantilla), ramas SPEC, aprobación versionada, PR y cierre
     ├── open-pr/                  ← abre el PR como lo espera el repo
     ├── search-knowledge/         ← search.ps1: le pasás la pregunta y devuelve notas
     ├── research/                 ← lanza 3 investigadores Haiku

@@ -15,20 +15,22 @@ Use it in your main session. The heavy work runs **in the background**, in a sep
 
 You are responsible for the result: you check each step yourself and talk with the person. Everything in Uruguayan Spanish.
 
+## The protocol
+
+| Stage | Who | Result |
+| --- | --- | --- |
+| Test design | Orchestrator + person (`specify`) | Scenarios and oracles in the approved SPEC |
+| Red | Tests job | Tests that fail because the behaviour is missing |
+| Green | Development job | The minimum implementation that makes them pass |
+| Refactor | Development job | Better code, tests still green |
+| Verification | Tests job | Quality of the tests; mutation testing where the plan asks for it |
+| Audit | Orchestrator (you) | The SPEC is met |
+
 ## 1. Check the approval in the issue
 
-The approval lives in the SPEC's issue, never in a file or in the chat:
-
-```powershell
-gh issue view <n> --json comments --jq '.comments[] | {author: .author.login, createdAt, first: (.body | split("\n")[0])}'
-git log -1 --format=%aI -- specs/SPEC-NNN-*.md   # fecha de autor: un rebase no la cambia
-gh api repos/{owner}/{repo}/collaborators/<login>/permission --jq .permission
-```
-
-It is approved when there is a comment whose first word is **"Aprobada"** (any case), written **after** the last commit that
-changed the SPEC, by a person with `admin`, `maintain` or `write` permission, and not starting with "🤖" (agents comment with the
-person's account, always starting with "🤖"). If it is missing or older than the last version of the SPEC, **stop** and ask the
-person to comment on the issue. Never write that comment yourself.
+The approval lives in the SPEC's issue and is tied to one version of the SPEC file (its content hash). Verify it as
+`github-workflow` says ("Approval"): a valid "Aprobada" after the 🤖 comment that published the version, and the SPEC file at
+`HEAD` with exactly that hash. If anything fails, **stop** and tell the person. Never write the approval yourself.
 
 Then:
 - You must be on the SPEC branch with everything committed (`git status`).
@@ -41,8 +43,7 @@ Then:
 - **Development notes:** `.dev-notes/SPEC-NNN.md` at the root of the worktree (ignored by git), with SPEC, issue, branch and the person's
   decisions so far. Every job reads it before starting and appends an entry when it finishes; you add the person's decisions.
   Pass the path in every prompt. Delete it with the worktree after the merge.
-- **Progress on the issue:** at the end of each stage (red, green, review), a short comment starting with "🤖" with what was done,
-  the commits and what comes next.
+- **Progress on the issue:** short 🤖 comments at the moments `github-workflow` lists (start, block, new approval, end, PR).
 - **A project with no base yet** (no `package.json` or test runner): first one development pass that creates only the
   infrastructure the SPEC lists, committed as `chore(repo): base ...`; then the red.
 
@@ -90,6 +91,6 @@ Background jobs cannot ask and wait: when a decision is missing they stop with a
 
 1. Present to the person the problem, the alternatives and your recommendation. Do not decide yourself.
 2. With their decision, update the SPEC (record it in "Cambios durante el desarrollo") and commit.
-3. If it changes what is built or the design, it needs a new approval: comment on the issue ("🤖" + what changed) and wait for
-   a new "Aprobada". A minor detail the person decides in the chat is recorded in the SPEC without re-approval.
+3. Any change to the SPEC file is a new version: publish it in the issue (`github-workflow`, "Publish a SPEC version") and wait
+   for a new "Aprobada" before resuming.
 4. Resume with `SendMessage`: first the tests job if a test changes, then development.
