@@ -1,8 +1,8 @@
-# Controles de seguridad obligatorios en cada PR (ver vaults/technical/decisions/0008-mandatory-pr-checks.md).
-# Los nombres de los jobs son los "required status checks" de la protección de main y develop (lista en el ADR 0008):
-# si cambiás un nombre, actualizá también la regla de protección en GitHub y el ADR.
+# Controles de seguridad obligatorios en cada PR.
+# Los nombres de los jobs son los "required status checks" de la protección de main y develop (lista en CONTRIBUTING.md, "Lo que hace la persona"):
+# si cambiás un nombre, actualizá también la regla de protección en GitHub y esa lista.
 #
-# Las actions de terceros están fijadas por SHA (Dependabot las actualiza); ver "Permisos de los workflows" en el ADR 0008.
+# Las actions de terceros están fijadas por SHA (Dependabot las actualiza).
 
 name: security
 

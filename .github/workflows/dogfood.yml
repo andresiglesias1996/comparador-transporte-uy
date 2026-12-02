@@ -1,4 +1,4 @@
-# Dogfooding: un usuario nuevo (Claude Haiku + Playwright CLI) prueba la web y reporta (skill dogfood, ADR 0016).
+# Dogfooding: un usuario nuevo (Claude Haiku + Playwright CLI) prueba la web y reporta (skill dogfood).
 #   PR          → web levantada dentro del runner → un comentario en el PR (se actualiza en cada push).
 #   Producción  → todos los días, después de cada deploy a producción y a mano → los critical/high que confirma una segunda
 #                 corrida son issues con priority:high asignados a DOGFOOD_ASSIGNEE (o al dueño del repo); el resto, un issue de resumen.

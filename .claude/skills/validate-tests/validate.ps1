@@ -13,7 +13,7 @@
                    Si existe el informe JUnit de Playwright (-E2EJUnit), suma sus testcase a los de Vitest
     quality        La evidencia informa cobertura y mutation score, y alcanzan los umbrales de testing.config.json.
                    Si el plan de pruebas dice "Mutation testing: no aplica: <motivo>" (decidido al diseñar), no se exige el mutation score
-    tdd            Los tests se escribieron antes del código y solo los cambiaron commits `test(` (trabajo de tests, ADR 0014).
+    tdd            Los tests se escribieron antes del código y solo los cambiaron commits `test(` (trabajo de tests).
                    Compara contra -Base (por defecto develop u origin/develop) desde el commit "docs(spec): aprueba SPEC-NNN"
     all            Las cinco y escribe el informe en specs/validations/SPEC-NNN.md
 
@@ -196,7 +196,7 @@ function Get-FilasCambios($t) {
   }
 }
 
-# TDD (ADR 0014): los tests se escriben antes del código y solo los cambia el trabajo de tests (commits "test(")
+# TDD: los tests se escriben antes del código y solo los cambia el trabajo de tests (commits "test(")
 function Test-Tdd {
   $obs = @(); $rech = @()
   Push-Location $Root

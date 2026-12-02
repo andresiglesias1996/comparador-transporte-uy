@@ -2,7 +2,7 @@
 
 Se trabaja con **git flow**: todo cambio entra a `develop` por **pull request**, con los controles en verde y revisión de una persona.
 `main` es la rama principal y lo publicado: solo recibe PR de `release/*` y `hotfix/*`. Nunca se commitea directo en ninguna de las dos
-(están protegidas). Decisión: ADR `0013-main-develop-branches`.
+(están protegidas).
 
 ## 1. Qué camino sigue cada cambio
 
@@ -14,7 +14,7 @@ Lo que no cambia:
 
 - **Un issue = un PR.** Todo lo que el cambio necesita (SPEC, investigación, código, tests, validación) va en su PR, cada parte en su commit.
   Si no entra en un PR, se divide el issue.
-- **Si hay dudas, va con SPEC.** El flujo completo está en `vaults/technical/decisions/0007-spec-wiki-agents-flow.md`.
+- **Si hay dudas, va con SPEC.**
 
 ## 2. Ramas
 
@@ -61,13 +61,13 @@ fix(api): respeta el límite de una consulta por segundo a Nominatim
 ## 4. Lo que hace la persona
 
 1. **Revisa y mergea.** Los agentes abren y actualizan PR, nunca los mergean. La Action `review` deja un comentario que ayuda a revisar:
-   no aprueba ni bloquea (ADR 0015).
+   no aprueba ni bloquea.
 2. **Merge con squash** en `develop`: un commit por PR.
 3. **Los checks obligatorios en verde:** `SPEC y wiki`, `Lint`, `Tests`, `Secretos (Gitleaks)`, `Workflows (actionlint)`,
-   `Dependencias (SCA)` y `CodeQL`. Si uno falla, se corrige la causa; no se desactiva el control (ADR 0008).
+   `Dependencias (SCA)` y `CodeQL`. Si uno falla, se corrige la causa; no se desactiva el control.
 4. **Versión:** cuando `develop` está lista, crea `release/AAAA-MM-DD` desde `develop`, abre el PR a `main` y lo mergea con
    **merge commit** (no squash). Después mergea `main` en `develop` para que no se separen. Un `hotfix/` sigue el mismo camino desde `main`.
 5. **Cierra el issue mergeando el PR de documentación.** Un issue se cierra cuando su cambio queda documentado: la Action `document`
-   abre ese PR con `Closes #N` después del merge en `develop` (ADR 0013).
+   abre ese PR con `Closes #N` después del merge en `develop`.
 
 Nunca subas secretos: las claves van en variables de entorno o en los secretos de GitHub y Vercel.

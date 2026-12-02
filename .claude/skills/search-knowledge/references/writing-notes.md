@@ -8,7 +8,7 @@ The wiki describes what is implemented; what is planned lives in the SPEC until 
 
 ## File
 
-- One topic per file. File and folder names in English, lowercase with hyphens (`calculation-rules.md`).
+- One topic per file. File and folder names in English, lowercase with hyphens (`transport-costs.md`).
 - Note names are unique across both vaults, so links are never ambiguous.
 - The content is written in Uruguayan Spanish.
 
@@ -23,17 +23,17 @@ The wiki describes what is implemented; what is planned lives in the SPEC until 
 
 - Same vault: `[[note-name]]`.
 - Other vault: `[note-name (vault)](obsidian://open?vault=VAULT&file=PATH)`, with the path relative to the vault, URL-encoded and
-  without `.md` (for example `file=data%2Fcurrent-values`).
+  without `.md` (for example `file=data%2Ftransport-costs`).
 
 ## Real-world numbers
 
 No price, tariff, tax, regulation or statistic is written as a bare number:
 
-- Current values live only in `current-values` (business vault). Other notes link to it instead of copying the number.
+- Current values live in a single note of the business vault. Other notes link to it instead of copying the number.
 - If a note must cite a number, put its source and date next to it.
-- Every value carries: value and unit, context, source (`F-xx` from `sources`), date consulted, validity (from / to) and
+- Every value carries: value and unit, context, source (`F-xx`), date consulted, validity (from / to) and
   verification status (`verificado`, `secundario`, `aproximado`, `por-revalidar`, `pendiente`).
-- When a value changes, move the old row to "Históricos" in `current-values` with its validity closed. Never delete it.
+- When a value changes, move the old row to "Históricos" with its validity closed. Never delete it.
 
 ## Before finishing
 

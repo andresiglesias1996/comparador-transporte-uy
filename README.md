@@ -10,10 +10,10 @@ Etapa 0: base de conocimiento, investigaciones y flujo de trabajo armados. El c�
 
 ## Cómo se trabaja
 
-Cada cambio sigue el flujo **issue → SPEC → desarrollo → wiki** (ver `vaults/technical/decisions/0007-spec-wiki-agents-flow.md`):
+Cada cambio sigue el flujo **issue → SPEC → desarrollo → wiki**:
 
 1. **Planificación** (skill `specify`, en el chat): preparamos el issue y la SPEC juntos. **Vos la aprobás:**
-   `pwsh -NoProfile -File scripts/spec.ps1 status SPEC-001 aprobada -By <tu nombre>` y la etiqueta `status:approved`.
+   `pwsh -NoProfile -File scripts/spec.ps1 status SPEC-NNN aprobada -By <tu nombre>` y la etiqueta `status:approved`.
 2. **Desarrollo** (skill `develop`): la skill lanza el desarrollo en segundo plano. **Vos revisás y mergeás el PR.**
 3. **Documentación** (Action `document`, al mergear): actualiza la wiki con lo construido, archiva la SPEC y abre un PR de docs. **Vos lo mergeás y el issue se cierra.**
 
@@ -30,13 +30,12 @@ Cada cambio sigue el flujo **issue → SPEC → desarrollo → wiki** (ver `vaul
    cada job pide lo que necesita.
 2. Etiquetas: `pwsh -File scripts/create-labels.ps1`.
 3. En Settings → Security: activar Dependabot alerts, Dependabot security updates y el dependency graph.
-4. Crear la rama `develop` desde `main` (git flow, ADR 0013). `main` sigue siendo la rama principal.
+4. Crear la rama `develop` desde `main` (git flow). `main` sigue siendo la rama principal.
 5. Esperar a que corran una vez `ci` y `security` (los checks tienen que existir antes de exigirlos).
-6. Proteger `main` y `develop` en Settings → Rules (o Branches), con las mismas reglas: exigir PR, los checks obligatorios del ADR 0008, rama al día,
+6. Proteger `main` y `develop` en Settings → Rules (o Branches), con las mismas reglas: exigir PR, los checks obligatorios (los jobs de `ci` y `security`), rama al día,
    conversaciones resueltas, sin force push ni borrado, y revisión humana.
-   Si los agentes usan tu cuenta, leé "Revisión humana y agentes" en el ADR 0008 antes de exigir aprobaciones.
 
-Controles obligatorios en cada PR: Gitleaks, revisión de dependencias, CodeQL, actionlint, lint, tests y validaciones (ADR 0008).
+Controles obligatorios en cada PR: Gitleaks, revisión de dependencias, CodeQL, actionlint, lint, tests y validaciones.
 
 ## Estructura
 
@@ -73,19 +72,13 @@ specs/
 ├── active/                       ← SPEC en curso (viva solo durante su PR)
 ├── validations/                  ← informes de validación de tests
 └── archive/                      ← SPEC implementadas (registro histórico, no se edita)
-apps/  packages/                  ← código (todavía vacío): web, API, motor y datos (ADR 0009)
+apps/  packages/                  ← código (todavía vacío): web, API, motor y datos
 testing.config.json               ← comandos y umbrales de tests, E2E, cobertura y mutation testing
-eslint.config.js · .prettierrc.json · tsconfig.base.json · .editorconfig   ← lint, formato y TypeScript (ADR 0010)
+eslint.config.js · .prettierrc.json · tsconfig.base.json · .editorconfig   ← lint, formato y TypeScript
 vaults/
 ├── business/                     ← vault de Obsidian: el problema
-│   ├── business-home.md
-│   ├── project · factors · user-profiles · calculation-rules · glossary
-│   ├── data/  (sources, current-values)
 │   └── _templates/note.md
 └── technical/                    ← vault de Obsidian: el software
-    ├── technical-home.md
-    ├── architecture · conventions · ui-design
-    ├── decisions/  testing/  agents/
     └── _templates/note.md
 ```
 
@@ -93,7 +86,6 @@ vaults/
 
 1. En Obsidian: **Abrir carpeta como vault** → `vaults/business`. Repetí con `vaults/technical`.
 2. No renombres las vaults: los enlaces entre vaults usan los nombres `business` y `technical`.
-3. Empezá por `business-home` o `technical-home`.
 
 ## Buscar desde la terminal
 

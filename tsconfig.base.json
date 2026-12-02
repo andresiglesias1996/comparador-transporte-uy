@@ -1,4 +1,4 @@
-// Base estricta para todo el monorepo (ADR 0010). Cada app y paquete la extiende y define module, lib y outDir.
+// Base estricta para todo el monorepo. Cada app y paquete la extiende y define module, lib y outDir.
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {

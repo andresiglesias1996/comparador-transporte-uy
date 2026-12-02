@@ -48,7 +48,7 @@ When the 3 finish, review each file and create the synthesis in the same folder
 - What the sources agree on, what contradicts and what is missing.
 - `[[...]]` links to the 3 notes.
 - A single source table (no duplicates).
-- Proposed changes to the knowledge base (e.g. new values for `current-values`), **not applied** until the person approves.
+- Proposed changes to the knowledge base (e.g. new values), **not applied** until the person approves.
 
 Add the synthesis to the vault's home note and run:
 `pwsh -NoProfile -File .claude/skills/search-knowledge/search.ps1 broken`.

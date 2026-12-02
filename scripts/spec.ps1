@@ -75,7 +75,7 @@ function Get-Subseccion([string]$texto, [string]$nombre) {
   [regex]::Match($texto, "(?s)### $([regex]::Escape($nombre))\s*(.*?)(\r?\n### |\z)").Groups[1].Value
 }
 
-# Pantallas: obligatorias si el diseño toca pantallas de producto, apps/web/src/screens/ (ADR 0011 y 0012).
+# Pantallas: obligatorias si el diseño toca pantallas de producto, apps/web/src/screens/.
 # Si toca otra parte de apps/web (configuración, página provisional, galería), alcanza "No aplica: <motivo>".
 # Con pantallas: brief fijo, al menos 2 alternativas comparadas contra los criterios de éxito, una elegida con su motivo,
 # su prototipo con sus estados (states.ts) y cada estado con su escenario de prueba.
@@ -185,7 +185,7 @@ function Get-ErrorValidacion($s) {
   "la validación de tests está '$ver'"
 }
 
-# Evidencia (TDD, ADR 0014): cada escenario tiene su test en rojo antes de implementar (o un test screen que protege el prototipo)
+# Evidencia (TDD): cada escenario tiene su test en rojo antes de implementar (o un test screen que protege el prototipo)
 # y en verde después (pasa o no aplica con motivo), con ejecución registrada
 function Get-ErroresEvidencia($s) {
   $plan = @(Get-Filas (Get-Seccion $s 'Plan de pruebas') | Where-Object { $_[0] -match '^E-\d+$' } | ForEach-Object { $_[0] })

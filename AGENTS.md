@@ -29,14 +29,14 @@ issue → SPEC → desarrollo con TDD → wiki. El estado actual se consulta en 
 | Probar la web como una persona nueva | `dogfood` |
 | Revisar un PR o documentar uno mergeado | `review-pr` y `document-changes` (los corren las Actions) |
 
-Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `open-pr`; ramas, commits y lo que hace la persona: `CONTRIBUTING.md`. Por qué se trabaja así: ADR `0007-spec-wiki-agents-flow`.
+Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `open-pr`; ramas, commits y lo que hace la persona: `CONTRIBUTING.md`.
 
 ## Dónde está cada cosa
 
 | Qué | Dónde |
 | --- | --- |
-| Negocio: factores, perfiles, reglas de cálculo, valores y fuentes | `vaults/business/` (inicio: `business-home`) |
-| Técnico: arquitectura, formato de los datos, ADR y testing | `vaults/technical/` (inicio: `technical-home`) |
+| Negocio: factores, perfiles, reglas de cálculo, valores y fuentes | `vaults/business/` (vacía por ahora: solo la plantilla) |
+| Técnico: arquitectura, formato de los datos, ADR y testing | `vaults/technical/` (vacía por ahora: solo la plantilla) |
 | SPEC en curso, archivadas y validaciones | `specs/` (se manejan con `scripts/spec.ps1`) |
 | Skills | `.claude/skills/` |
 | Subagentes de los trabajos en segundo plano (modelo y skills precargadas) | `.claude/agents/` |
@@ -52,13 +52,12 @@ Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `op
   el issue), comentarios redundantes ni justificaciones para quien revisa: eso va en el commit, la SPEC o las notas de desarrollo.
 - **Todo es de Uruguay:** UYU (los autos en USD), nafta de URSEA/ANCAP, luz de UTE, ómnibus del STM y de cada departamento,
   IMESI de DGI, patente de SUCIVE, normativa de IMPO y MIEM. Datos de otros países solo si se piden, y aclarándolo.
-  Detalle en la nota `project` de la vault business.
-- **No inventes datos.** Los valores salen de `current-values`, con fuente, fecha, vigencia y estado de verificación (formato en `conventions`).
+- **No inventes datos.** Cada valor lleva fuente, fecha, vigencia y estado de verificación.
   Si falta un dato, queda `pendiente` y avisás. Un valor `por-revalidar` o `pendiente` no se usa sin avisar.
-- **El cálculo vive en `calculation-rules`.** Si el código no coincide, manda la nota: avisá la diferencia. Cambiar una regla requiere un test.
+- **El cálculo vive en la vault business.** Si el código no coincide, manda la nota: avisá la diferencia. Cambiar una regla requiere un test.
 - **Terminado es con evidencia:** cada escenario del plan de pruebas de la SPEC tiene su test automatizado y su resultado.
 - **Las personas deciden:** solo una persona aprueba una SPEC y mergea un PR. Un agente nunca hace ninguna de las dos cosas.
-- **Los controles no se saltean:** si un check falla, se corrige la causa (ADR `0008-mandatory-pr-checks`).
+- **Los controles no se saltean:** si un check falla, se corrige la causa.
   Nunca escribas secretos en el código ni en las notas.
 - **La wiki describe lo construido;** lo planificado vive en la SPEC.
 - **Notas:** para crear o cambiar una nota (formato, enlaces entre vaults, `actualizado:`, `search.ps1 broken`), seguí la skill `search-knowledge`.

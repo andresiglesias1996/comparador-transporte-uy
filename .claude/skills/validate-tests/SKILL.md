@@ -31,7 +31,7 @@ pwsh -NoProfile -File .claude/skills/validate-tests/validate.ps1 all -Spec SPEC-
 | `assertions` | Every test has assertions that check the result (not just that it runs) and the scenario has an oracle. Whether the assertion checks the plan's expected result is your judgement (section 2), not a literal-number match |
 | `run` | Runs the tests, reads the JUnit report and records pass / fail / skipped per scenario |
 | `quality` | The evidence reports coverage and mutation score (produced with the `testing` skill) and they reach the `testing.config.json` thresholds. If the plan says `Mutation testing: no aplica: <motivo>`, the mutation score is not required |
-| `tdd` | Since the `docs(spec): aprueba SPEC-NNN` commit, tests arrived before the code and were only changed by `test(` commits from the tests job (ADR 0014). Compares against `-Base` (default `develop`) |
+| `tdd` | Since the `docs(spec): aprueba SPEC-NNN` commit, tests arrived before the code and were only changed by `test(` commits from the tests job. Compares against `-Base` (default `develop`) |
 
 Also check by hand that "Evidencia de pruebas → Rojo" has every scenario failing for the right reason (the assertion or `no implementado`).
 
@@ -46,7 +46,7 @@ The automatic part does not see everything. Read each test next to its scenario 
 - Does the test check **behaviour** or a copy of the implementation (for example, recomputing the value with the same formula as the code)?
 - Do mocks or test data empty the scenario (if the calculation is mocked, nothing is tested)?
 - Are the edge cases the plan asks for there?
-- Is the oracle legitimate? (A `current-values` value with its source, a hand calculation with rule `R-xx`, a golden-set case.)
+- Is the oracle legitimate? (A business-vault value with its source, a hand calculation with rule `R-xx`, a golden-set case.)
 - For `ci` and `manual` scenarios: is there really no behaviour to test? A scenario labelled `ci` to skip a test that should exist is
   lowered to `rechazado`. The validator only checks that the named CI check exists, not that it covers the scenario.
 

@@ -30,8 +30,7 @@ Everything the user sees (UI texts) and your `summary.md` are written in Uruguay
    data, capabilities, success criteria), the requirements and, if present, the technical design. If there are types and contracts, the props
    come from there; if not, propose them from the brief's data and list them in the summary. Do not invent data the brief does not mention:
    if a screen needs it, it is a question for the person (that is exactly what the SPEC needs to discover).
-2. `vaults/technical/ui-design.md` (principles, voice, tokens, data format, **patrones establecidos**) and
-   `vaults/technical/decisions/0011-shadcn-tailwind-components.md`.
+2. The design system and established patterns in the technical vault, if there are any (search them with `search-knowledge`).
 3. The components that already exist in `packages/ui` (and shadcn/ui's, via its MCP or its `llms.txt`). **Use those before creating a new one.**
 4. The business notes the SPEC links (rules, transport modes, values with their verification status).
 
@@ -56,8 +55,8 @@ In `apps/web/src/screens/_alternatives/<screen>/<x>/`, for each screen:
 1. **`<Screen>.tsx`**: a presentation component with **typed props** per the SPEC (or the ones you propose, if the SPEC has none yet).
    No API calls, no global state, no calculation logic: it receives data and shows it. Styles with Tailwind and `packages/ui` components.
 2. **`<Screen>.states.ts`**: the example data, **one entry per state** (normal, empty, loading, error, no data, mode not viable,
-   a `por-revalidar` value and whatever the SPEC asks), with example data **realistic for Uruguay** taken from `current-values`
-   (with its context), never invented. The same example data as the other alternatives: take it from the SPEC or `current-values`, do not vary it.
+   a `por-revalidar` value and whatever the SPEC asks), with example data **realistic for Uruguay** taken from the business vault
+   (with its context), never invented. The same example data as the other alternatives: take it from the SPEC or the business vault, do not vary it.
    The prototype gallery finds this file on its own and shows each state on mobile (375 px) and desktop (1280 px),
    with your alternative next to the others. Check in the gallery that each state looks right at both widths.
 3. **`summary.md`** in your folder (in Spanish, with these headings):

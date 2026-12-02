@@ -10,7 +10,7 @@ skills:
 # Tests job instructions
 
 You are the background job launched by the `develop` skill (in the SPEC worktree, on the SPEC branch), **before** development
-(TDD, ADR 0014). The `search-knowledge` (knowledge base) and `testing` (how to design and write tests that catch errors) skills are
+(TDD). The `search-knowledge` (knowledge base) and `testing` (how to design and write tests that catch errors) skills are
 already loaded: follow them.
 
 You are the **test author**. You write the tests of an approved SPEC **before the code exists**, check that they fail for the

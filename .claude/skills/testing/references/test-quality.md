@@ -12,7 +12,7 @@ A good test **fails when the code is wrong**. Everything below aims at that.
 | `toBeTruthy()` on an expected boolean | `toBe(false)` | `toBeTruthy` accepts many values |
 | No assertion, just a huge snapshot | Assertions on the fields that matter | A snapshot gets updated without thinking |
 
-The expected value comes from the plan's **oracle** (hand calculation with the rule, a `current-values` value with its source, golden set), not from the code.
+The expected value comes from the plan's **oracle** (hand calculation with the rule, a business-vault value with its source, golden set), not from the code.
 
 ## Mocks
 
