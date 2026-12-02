@@ -9,14 +9,18 @@ relacionados:
   - "[[2026-12-01-costo-auto-uy-official]]"
   - "[[2026-12-01-costo-auto-uy-data]]"
   - "[[2026-12-01-costo-auto-uy-practice]]"
+  - "[[2026-12-01-costo-auto-uy-consumption]]"
+  - "[[2026-12-01-costo-auto-uy-used]]"
+  - "[[2026-12-01-costo-auto-uy-maintenance]]"
 ---
 
 # Costo total mensual del auto en Uruguay: síntesis
 
 La energía y el combustible tienen valores oficiales vigentes: luz de UTE (simple, doble horario y carga pública) y nafta Súper
 (90,45 $/l desde el 01/10/2026). Para los autos típicos hay precios 0 km en USD (BYD Seagull y Chevrolet Onix). La patente se
-conoce como porcentaje del valor de mercado. Seguro y depreciación solo tienen estimaciones de un comparador. Faltan con fuente el
-**consumo** de los dos autos, el **precio de un usado** a nafta y el **mantenimiento** del auto a nafta.
+conoce como porcentaje del valor de mercado. El consumo del Seagull (9,4 a 9,6 kWh/100 km) y el precio de un Onix usado
+(mediana US$ 11.495) tienen fuente secundaria o aproximada. Seguro y depreciación solo tienen estimaciones. Faltan con fuente el
+**consumo del Onix** y el **mantenimiento** del auto a nafta.
 
 ## Respuesta
 
@@ -28,6 +32,15 @@ conoce como porcentaje del valor de mercado. Seguro y depreciación solo tienen 
 - **Patente 2026:** eléctrico 3 % (0 km) y 2,25 % (usado); combustión 5 % (0 km) y 4,5 % (usado), sobre el valor de mercado sin IVA.
 - **Autos típicos (ventas 2025, ACAU):** eléctrico BYD Seagull (US$ 18.990 a 22.990 según versión); nafta nuevo Chevrolet Onix
   (Onix LT 1.0, US$ 18.990). Ver [[2026-12-01-costo-auto-uy-data]].
+- **Consumo:**
+  - BYD Seagull: 9,4 kWh/100 km (EV300) y 9,6 kWh/100 km (EV380). Son de prensa uruguaya y no dicen el ciclo de medición.
+    El Seagull Surf da 15,6 kWh/100 km WLTP.
+  - Chevrolet Onix: sin dato. Ni el registro de etiquetado de URSEA ni la web de Chevrolet Uruguay lo publican.
+
+  Ver [[2026-12-01-costo-auto-uy-consumption]].
+- **Onix usado 2018-2021:** precio de aviso entre US$ 8.990 y 15.490, mediana US$ 11.495 (48 avisos de Mercado Libre Uruguay al
+  2026-12-01). Es el 61 % del 0 km. Ver [[2026-12-01-costo-auto-uy-used]].
+- **Mantenimiento a nafta:** Chevrolet hace service cada 10.000 km (dato de 2020), sin precio en Uruguay. Ver [[2026-12-01-costo-auto-uy-maintenance]].
 - **Seguro (estimación):** terceros completo para un auto de US$ 15.000 en Montevideo: $U 16.625 a 18.594 por año.
 - **Depreciación (estimación):** un usado de 3 a 5 años vale 70 % del 0 km y uno de 6 a 10 años vale 45 %.
 - **Mantenimiento:** service de un BYD cada 20.000 km, unos USD 130 (secundario). Para nafta no hay cifra. Ver [[2026-12-01-costo-auto-uy-practice]].
@@ -42,8 +55,7 @@ conoce como porcentaje del valor de mercado. Seguro y depreciación solo tienen 
   - Batería del Seagull: 38,00 o 38,88 kWh.
   - Costo de la carga en casa cada 100 km: $37 o cerca de $45, según los kWh/100 km que se supongan.
 - **Faltan:**
-  - El consumo (kWh/100 km y L/100 km) de los autos típicos, con fuente.
-  - El precio de un usado a nafta de 5 a 8 años.
+  - El consumo del Onix (L/100 km) y el ciclo de medición del consumo del Seagull.
   - El mantenimiento a nafta en pesos.
   - Los km por año de un conductor (no hacen falta para el MVP, porque la persona carga sus recorridos).
   - La patente en pesos por modelo.
@@ -64,6 +76,8 @@ conoce como porcentaje del valor de mercado. Seguro y depreciación solo tienen 
 | Seguro | [Cuánto me cuesta, seguro](https://cuantomecuesta.com/uy/seguro-automotor/) | 2026-04 | aproximado |
 | Depreciación | [Cuánto me cuesta, comprar auto](https://cuantomecuesta.com/uy/comprar-auto/) | 2026-04 | aproximado |
 | Service BYD | [datosuruguay](https://datosuruguay.com/autos-electricos/byd/experiencias/mantenimiento-y-fallas?page=3) | sin fecha | secundario |
+| Consumo Seagull | [Autoblog, lanzamiento BYD Seagull](https://www.autoblog.com.uy/2024/10/lanzamiento-byd-seagull-my2025.html) | 2024-10-16 | secundario |
+| Onix usado | [Mercado Libre Uruguay](https://autos.mercadolibre.com.uy/chevrolet/onix/2018-2021/) | 2026-12-01 | aproximado |
 | Dólar | [DGI, cotizaciones](https://www.gub.uy/direccion-general-impositiva/datos-y-estadisticas/datos/cotizaciones-interbancarias) | 2026-10-30 | verificado |
 
 ## Cambios propuestos a la base (no aplicados)
@@ -72,11 +86,11 @@ Se aplican solo con el OK de la persona:
 
 - Crear la nota de valores vigentes del auto (`vaults/business/data/`) con los valores de "Respuesta", cada uno con su fuente,
   vigencia y estado.
-- Marcar como `pendiente` el consumo, el precio del usado a nafta y el mantenimiento a nafta hasta tener fuente.
+- Marcar como `pendiente` el consumo del Onix y el mantenimiento a nafta hasta tener fuente.
 
 ## Preguntas abiertas
 
-- TODO: consumo kWh/100 km del BYD Seagull y L/100 km del Chevrolet Onix (etiquetado MIEM o ficha oficial de Uruguay).
-- TODO: precio en USD de un Onix (u otro nafta típico) usado de 5 a 8 años en avisos uruguayos.
-- TODO: costo anual de mantenimiento de un auto a nafta en Uruguay.
+- TODO: consumo L/100 km del Chevrolet Onix con fuente (registro de URSEA, consulta al 0800 8773 o ficha oficial).
+- TODO: ciclo de medición del consumo del BYD Seagull.
+- TODO: costo anual de mantenimiento de un auto a nafta en Uruguay (presupuesto de un concesionario).
 - TODO: confirmar si las tarifas residenciales de UTE del Decreto 339/2025 llevan IVA.
