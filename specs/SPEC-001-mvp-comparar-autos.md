@@ -18,7 +18,15 @@ dispersas y cambian según el auto. La web todavía no muestra nada útil: este 
 - **Repo:** monorepo con `apps/web` (React 19 + Vite, solo una portada con título y versiones), `packages/engine` y
   `packages/data` (solo exportan su versión). Tests: `apps/web/test/build.test.ts` (E-6, build) y `e2e/home.e2e.ts` (E-8, portada).
 - **Vaults:** vacías (solo la plantilla). No hay reglas de cálculo ni valores cargados.
-- **Afuera:** pendiente.
+- **Afuera:** [[2026-12-01-costo-auto-uy-synthesis]] (vault business). Con fuente están:
+  - las tarifas de UTE: simple, doble horario y carga pública;
+  - la nafta Súper (90,45 $/l);
+  - las alícuotas de patente;
+  - los precios 0 km del BYD Seagull y del Chevrolet Onix;
+  - el dólar.
+
+  Seguro y depreciación son estimaciones (`aproximado`). Faltan con fuente el consumo de los dos autos, el precio de un usado a
+  nafta y el mantenimiento a nafta.
 
 ## Alternativas y decisión
 
