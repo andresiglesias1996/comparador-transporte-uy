@@ -5,74 +5,56 @@ description: Designs a change with the person and builds its SPEC iteratively - 
 
 # Specify: design a change with the person
 
-Run by the **main session** (the orchestrator), talking with the person; never delegated to a background job.
-Everything the person reads (issue comments, the SPEC, questions) is in Uruguayan Spanish. The SPEC template is
-[spec-template.md](spec-template.md), in this skill.
+Run by the **main session** (the orchestrator), talking with the person in Uruguayan Spanish; never delegated. Template:
+[spec-template.md](spec-template.md).
 
-**The SPEC records the outcome of the conversation; it does not require the person to bring technical decisions.** The person knows
-the problem and decides; you bring the repo, the vaults, the research and the technical options, explain them in plain words and
-recommend. Ask the person only what is really theirs to decide (what the web should do, trade-offs, priorities).
-
-**It is iterative, never one shot.** Do not produce a complete SPEC in a single run. Each round is: investigate → propose →
-talk → adjust the SPEC. The SPEC grows with the conversation and is consolidated only at the end.
+- **The SPEC records the outcome of the conversation.** The person knows the problem and decides; you bring the repo, the vaults,
+  the research and the technical options, in plain words, with a recommendation. Ask only what is theirs to decide (what the web
+  should do, trade-offs, priorities); never hand them the template to fill in.
+- **Iterative, never one shot.** Each round: investigate → propose → talk → adjust the SPEC. It is consolidated only at the end.
 
 ## Start
 
-- **The issue**, with the `issues` skill: search whether one already exists (open or closed) and, if not, propose it and create it
-  with the person's OK. If there is one, read it.
-- Research-only or documentation issues need no SPEC: solve them with `research` or by editing the wiki.
-- **The branch:** `spec/SPEC-NNN-<slug>` from an up-to-date `develop` (`NNN`: next free number in `specs/`). One branch per change.
-  Copy [spec-template.md](spec-template.md) to `specs/SPEC-NNN-<slug>.md` with only the header and the problem as understood so far.
-  Research notes and prototypes also go on this branch.
+1. **The issue** (skill `issues`): search whether it exists; if not, propose it and create it with the person's OK.
+   Research-only or documentation issues need no SPEC: `research` or a wiki edit.
+2. **The branch:** `spec/SPEC-NNN-<slug>` from an up-to-date `develop` (`NNN`: next free number in `specs/`). Copy the template to
+   `specs/SPEC-NNN-<slug>.md` with only the header and the problem so far. Research notes and prototypes go on this branch too.
 
-## What the skill does (in rounds, not in order)
+## In each round (in the order the conversation needs)
 
-| # | Task | What it means | Goes into the SPEC |
-| --- | --- | --- | --- |
-| 1 | **Understand the problem** | Talk with the person: what happens, to whom, what a good result looks like | Problema |
-| 2 | **Investigate the repo and the vaults** | You do it yourself, because you need that context to talk: the code the change touches (for a wide sweep of the repo, the `Explore` subagent) and the vaults with `search-knowledge` (rules `R-xx`, ADR, data). What is missing from the real world goes to `research`, which launches the `research-worker` subagents on the web (never make data up) | Qué se investigó |
-| 3 | **Map affected components and architecture** | Which modules, packages and screens change, how they fit the existing architecture, which tests are affected | Componentes afectados |
-| 4 | **Propose technical alternatives** | When there is an important decision: two or three options with what each implies (cost, risk, effort, what the person would see), and your recommendation. Minor technical details: propose them and say so | Alternativas y decisión |
-| 5 | **Discuss the design** | Interfaces and types, files, data flow, errors and edge cases, dependencies, explained in plain words | Diseño técnico |
-| 6 | **Design the test scenarios** | One `E-n` per criterion (and per screen state) with input data, expected result and its **oracle** (where the expected result comes from), checked with the person; TDD for logic and behaviour, not for configuration or documentation; whether mutation testing applies (guide: `.claude/skills/testing/references/testing-strategy.md`) | Plan de pruebas |
-| 7 | **Detect ambiguities** | Contradictions (issue vs wiki vs code), unsourced assumptions, gaps. **Ask before assuming**: an unanswered question stays in the SPEC, never filled in by you | Preguntas abiertas |
-| 8 | **Update the SPEC progressively** | After each round, write what was agreed and show the person what changed, in a few lines. Commit it (`docs(spec): SPEC-NNN …`) | Everything |
-| 9 | **Prepare it for approval** | Below | — |
+1. **Understand the problem** with the person → "Problema".
+2. **Investigate** yourself, since you need that context to talk: the code (the `Explore` subagent for a wide sweep), the vaults
+   (`search-knowledge`), and what is missing from the real world with `research`. Never make data up → "Qué se investigó".
+3. **Map the affected components:** modules, packages, screens, how they fit the architecture, which tests change → "Componentes afectados".
+4. **Propose alternatives** when a decision matters: two or three, what each implies, your recommendation. Minor details: propose
+   them and say so → "Alternativas y decisión".
+5. **Discuss the design:** files, types and signatures, data flow, errors and edge cases, dependencies. Enough for the developer
+   agent (a smaller model) to decide nothing; signatures yes, function bodies no → "Diseño técnico".
+6. **Design the test scenarios** with the person: input, expected result and its oracle; TDD for logic and behaviour; whether
+   mutation testing applies (`.claude/skills/testing/references/testing-strategy.md`) → "Plan de pruebas".
+7. **Detect ambiguities** (issue vs wiki vs code, unsourced assumptions) and **ask before assuming**: an unanswered question stays in
+   "Preguntas abiertas", never filled in by you.
+8. **Update the SPEC**, show the person what changed in a few lines and commit (`docs(spec): SPEC-NNN …`).
 
-**Screens:** if the change alters something a person sees on the web, use the `design-screens` skill once the problem, what is
-done and the criteria are in the SPEC (the designers read it). What the person discovers by seeing the screens starts a new round.
+**Screens:** if a person will see something different on the web, use `design-screens` once the problem, what is done and the
+criteria are in the SPEC; what seeing them reveals starts a new round.
+**A new factor or calculation rule:** the `R-xx` with formula and variables, every real-world value with source and validity
+(`.claude/skills/search-knowledge/references/writing-notes.md`), and at least one scenario per rule.
 
-**Technical design, how far:** enough for the developer agent (a smaller model) to build it without deciding anything: files, types
-and signatures, data flow, errors and edge cases, dependencies. Signatures yes, function bodies no.
-
-**A new factor or calculation rule** always goes through a SPEC: the new or changed `R-xx` with formula and variables, every
-real-world value with source and validity (fields in `.claude/skills/search-knowledge/references/writing-notes.md`), and at least one
-`E-n` per rule.
-
-## 9. Prepare it for approval
+## Prepare it for approval
 
 When the person agrees the design is complete:
 
-1. **Consolidate:** reread the SPEC as a whole; it must read as one document, not a log of rounds. "Preguntas abiertas" is empty or says
-   what stays open on purpose. Sections that do not apply are removed or say "No aplica".
-2. Check that the SPEC's criteria keep the intent of the issue's criteria.
-3. **Publish the version.** Commit and push, then identify it by the commit and the hash of the SPEC file's content (a rebase
-   does not change it):
+1. **Consolidate:** one document, not a log of rounds; "Preguntas abiertas" empty or open on purpose; what does not apply removed.
+   The criteria keep the intent of the issue's.
+2. **Publish the version:** commit and push, then take the commit and the hash of the SPEC file (a rebase does not change it):
+   `git log -1 --format=%h -- specs/SPEC-NNN-<slug>.md` and `git rev-parse HEAD:specs/SPEC-NNN-<slug>.md`.
+   Comment on the issue: SPEC id, link to the file on the branch, commit, `Versión: <hash>`, a short summary and "Para aprobar
+   esta versión, comentá `Aprobada`." Never with open questions that block the implementation.
+3. **Approval is the person's:** their "Aprobada" is the record, and development starts when they ask for it in the session
+   (`develop`). Never write it. Any later change to the SPEC is a new version: publish it again with what changed.
 
-   ```powershell
-   git log -1 --format=%h -- specs/SPEC-NNN-<slug>.md
-   git rev-parse HEAD:specs/SPEC-NNN-<slug>.md
-   ```
+## Limits
 
-   Comment on the issue (skill `issues`): SPEC id, link to the file on the branch, commit, `Versión: <hash>`, a short summary of
-   what was decided and "Para aprobar esta versión, comentá `Aprobada`." It is not offered for approval with open questions that
-   block the implementation.
-4. **Approval is the person's:** their "Aprobada" on the issue is the record, and development starts when they ask for it in
-   the session (`develop`, step 1). Never write it. Any later change to the SPEC file is a
-   new version: publish it again with what changed.
-
-## Rules
-
-- One issue = one SPEC = one PR. If it does not fit in one PR, split the issue.
-- Never present decisions the person did not hear about, and never hand them the template to fill in.
-- During specify you change the issue, the SPEC, research notes and the screens (through `design-screens`); not production code or tests.
+One issue = one SPEC = one PR (if it does not fit, split the issue). During specify you change the issue, the SPEC, research notes
+and the screens (through `design-screens`); never production code or tests.

@@ -48,5 +48,5 @@ Everything the person reads is in Uruguayan Spanish.
 Jobs cannot ask and wait: when a decision is missing they stop with `BLOQUEO SPEC-NNN`.
 
 1. Present the problem, the alternatives and your recommendation to the person, and wait for their decision.
-2. Update the SPEC ("Cambios durante el desarrollo"), commit, and publish the new version in the issue (`specify`, step 9).
+2. Update the SPEC ("Cambios durante el desarrollo"), commit, and publish the new version in the issue (`specify`, "Prepare it for approval").
 3. When the person confirms, resume with `SendMessage`: first the tests job if a test changes, then development.
