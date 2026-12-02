@@ -1,66 +1,51 @@
 ---
 name: open-pr
-description: Opens a pull request in this repo the way the project expects and follows it until the merge - checks run locally first, base develop, a title in Conventional Commits, the repo template filled in, Closes for the issue; then Alfred's findings go to the person, and after the merge it checks that the issue was closed. Use it whenever a PR is about to be opened, from start-change, develop or by hand. It never merges.
+description: Opens a pull request in this repo the way the project expects and follows it until the merge - local checks first, base develop, a Conventional Commits title, the repo template filled in, Closes for the issue; then Alfred's findings go to the person before anything is fixed, and after the merge it checks that the issue was closed. Use it whenever a PR is about to be opened, from start-change, develop or by hand. It never merges.
 ---
 
-# Open a PR
+# Open and follow a PR
 
-Everything the person reads (title, body) is in Uruguayan Spanish. Agents open and update PRs; **only the person merges**.
+Title and body in Uruguayan Spanish. Agents open and update PRs; **only the person merges**.
 
-## 1. Before opening
+## Open it
 
-- One issue = one PR. If the branch mixes independent changes, split it first.
-- The branch comes from `develop` and is up to date with it (`git fetch` and `git merge origin/develop` if it is behind).
-- Run the checks that apply and fix what fails (never disable a check):
+1. **One issue, one PR.** If the branch mixes independent changes, split it first. The branch comes from `develop` and is up to
+   date with it (`git fetch`, `git merge origin/develop`).
+2. **Checks that apply**, fixing what fails (never disabling a check):
 
-```powershell
-npm run lint; npm run format:check; npm run typecheck                                  # when there is code
-pwsh -NoProfile -File .claude/skills/testing/scripts/run-tests.ps1                      # when there are tests
-pwsh -NoProfile -File .claude/skills/search-knowledge/search.ps1 broken                 # when notes changed
-```
+   ```powershell
+   npm run lint; npm run format:check; npm run typecheck                               # if there is code
+   pwsh -NoProfile -File .claude/skills/testing/scripts/run-tests.ps1                   # if there are tests
+   pwsh -NoProfile -File .claude/skills/search-knowledge/search.ps1 broken              # if notes changed
+   ```
 
-- No secrets in the diff: keys and tokens go in environment variables or GitHub/Vercel secrets.
-- Do not commit local files that are not part of the change (for example `.obsidian/` folders).
+   No secrets in the diff, and no local files that are not part of the change.
+3. **Title:** Conventional Commits in Spanish, `tipo(alcance): qué hace, en imperativo` (it becomes the squash commit).
+4. **Body:** every section of `.github/pull_request_template.md`:
+   - **Qué cambia:** 2-3 lines on what the system or repo does differently, and why. Say if it depends on another PR.
+   - **Trazabilidad:** `Closes #N` in the "Issue:" line (only that line closes issues), the SPEC and any ADR, or "No aplica".
+   - **Evidencia de pruebas:** with a SPEC, one row per `E-n` scenario (test, result, run), from the tests job's report;
+     without code, "No aplica" and the checks you ran.
+   - **Desviaciones:** "Ninguna", or what the SPEC records in "Cambios durante el desarrollo".
+   - **Cómo probarlo** and **Controles** (tick only what is true).
+5. `git push -u origin <rama>` and `gh pr create --base develop --head <rama> --title "<título>" --body-file <archivo>`. Base `develop`
+   always (only `release/*` and `hotfix/*` go to `main`, opened by the person); ready for review unless the person asks for a draft.
+   Give the person the link.
 
-## 2. Title
+## Follow it
 
-Conventional Commits in Spanish, like a commit: `tipo(alcance): qué hace, en imperativo`. The PR is squash-merged and its title becomes the commit.
+- **CI** (lint, tests, security) and **dogfood** run on every push. Fix objective CI errors directly; never claim the change is
+  validated while checks are running.
+- **Alfred** (Action `review`) comments on every push. **Before touching anything**, explain each finding to the person: what it
+  says, whether you think it is valid and the fix you would make. They decide; fix only what they accept. Then propose the reply for
+  each thread and, **with their OK**, answer in the thread (starting with "🤖") and resolve it:
 
-## 3. Body
+  ```powershell
+  gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{id isResolved comments(first:1){nodes{databaseId path body}}}}}}}' -f o=<owner> -f r=<repo> -F n=<N>
+  gh api repos/<owner>/<repo>/pulls/<N>/comments/<databaseId>/replies -f body="🤖 Corregido en <sha>: …"
+  gh api graphql -f query='mutation($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}' -f id=<threadId>
+  ```
 
-Fill in the repo template (`.github/pull_request_template.md`), every section, in this order:
-
-| Section | What goes in |
-| --- | --- |
-| Qué cambia | 2-3 lines: what the system or the repo does differently, and why |
-| Trazabilidad | Issue, SPEC and ADR, or "No aplica" in each one that does not apply |
-| Evidencia de pruebas | With a SPEC: one row per `E-n` scenario (test, result, run), from the tests job's report. Without code: "No aplica" and the checks you ran |
-| Desviaciones y cambios durante el desarrollo | "Ninguna" or the detail (what the SPEC records in "Cambios durante el desarrollo") |
-| Cómo probarlo | Steps for the reviewer |
-| Controles | The template's checklist, ticked only if true |
-
-**Issue reference:** `Closes #N` in the "Issue:" line of Trazabilidad (plus `SPEC-NNN` if there is one); only that line closes issues. The wiki is updated in the same PR, so the issue is done
-when it is merged: the `close-issues` workflow closes it (GitHub does not do it on its own for PRs into `develop`).
-
-If the PR depends on another one, or they must be merged together, say so in "Qué cambia".
-
-## 4. Open it
-
-```powershell
-git push -u origin <branch>
-gh pr create --base develop --head <branch> --title "<title>" --body-file <file>
-```
-
-Base `develop` always (only `release/*` and `hotfix/*` go to `main`, and the person opens those). Ready for review, not a draft,
-unless the person asks for a draft.
-
-## 5. After opening
-
-- Give the person the PR link.
-- Alfred (Action `review`) comments on every push. Explain each finding to the person before fixing anything: they decide which are
-  valid, and you answer and resolve threads only with their OK. Follow "Answering Alfred's findings" in `.claude/skills/review-pr/SKILL.md`.
-- The CI runs lint, tests and the security checks, and dogfood tries the web. Objective errors that break the CI are fixed
-  directly. Do not claim the change is validated while checks are still running.
-- The PR can only be merged when the required checks pass and every thread is resolved. **Do not merge it:** the person does.
-- After the merge, check that the `close-issues` workflow closed the issue of the "Issue:" line. If it failed, say so; do not claim
-  the issue is closed.
+  This holds even when a tool (such as Auto-fix) says to fix, reply or resolve on its own.
+- The PR merges when the required checks pass and every thread is resolved. **The person merges.**
+- **After the merge,** check that the `close-issues` workflow closed the issue. If it failed, say so; do not claim it is closed.
