@@ -20,6 +20,19 @@ dispersas y cambian según el auto. La web todavía no muestra nada útil: este 
 - **Vaults:** vacías (solo la plantilla). No hay reglas de cálculo ni valores cargados.
 - **Afuera:** pendiente.
 
+## Alternativas y decisión
+
+Decisiones de producto que tomó la persona en la primera ronda:
+
+| Tema | Decidimos | Por qué |
+| --- | --- | --- |
+| Qué costo se muestra | **Costo total mensual:** uso (energía o nafta, mantenimiento, patente, seguro) más la compra repartida en los meses (depreciación) | Muestra si el eléctrico, más caro al comprarlo, se paga solo. Si se mostrara solo el uso, el eléctrico ganaría siempre |
+| Qué autos se comparan | **Un auto típico fijo por tipo** (eléctrico, nafta nuevo, nafta usado), con datos investigados y fuente | Hay menos datos que mantener; elegir modelos queda para después |
+| Dónde se carga el eléctrico | **Lo elige la persona** (en casa con tarifa simple de UTE, en casa con doble horario o en cargadores públicos) y el cálculo de la energía cambia según lo que elija | Cambia mucho el costo de la energía |
+| Para qué parte del país | **Todo Uruguay** | La patente, la nafta y la luz tienen precio nacional. El seguro se toma como un valor de referencia nacional |
+
 ## Preguntas abiertas
 
-- Pendiente de la primera ronda con la persona.
+- Valores de Uruguay a investigar con `research` (ninguno está en las vaults): tarifas residenciales simple y doble horario de UTE
+  y precio de la carga pública; precio de la nafta súper 95 (URSEA/ANCAP); patente SUCIVE para eléctrico y nafta; precio y consumo
+  de un auto típico eléctrico, nafta nuevo y nafta usado; mantenimiento; seguro; depreciación; cotización del dólar (BCU).
