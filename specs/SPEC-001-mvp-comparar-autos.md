@@ -47,7 +47,8 @@ Decisiones de producto que tomó la persona:
 | Para qué parte del país | **Todo Uruguay** | La patente, la nafta y la luz tienen precio nacional. El seguro se toma como un valor de referencia nacional |
 | Datos que faltan en Uruguay | **Dato de Brasil como provisorio** (consumo y mantenimiento del Onix), marcado `por-revalidar` y avisado en la web | Permite avanzar; se reemplaza cuando se consiga el dato de URSEA o un presupuesto de un concesionario |
 
-Supuestos de cálculo que propone el orquestador (a confirmar por la persona, ver "Preguntas abiertas"):
+Supuestos de cálculo que propuso el orquestador y **confirmó la persona** (2026-12-01). La persona preguntó por el descuento de patente
+del eléctrico: ya está en R-05 (3 % contra 5 % en 0 km). Las exoneraciones de cada intendencia y la patente 2027 quedan `pendiente`.
 
 | Tema | Propuesta | Alternativa descartada |
 | --- | --- | --- |
@@ -128,7 +129,162 @@ Todo corre en el navegador: es una web estática, sin servidor ni base de datos.
 
 ## Diseño técnico
 
-Pendiente de la próxima ronda, cuando la persona confirme los supuestos.
+**Separación:**
+- `packages/data` tiene solo valores: cada número con su fuente.
+- `packages/engine` tiene solo reglas, como funciones puras que reciben los valores por parámetro. Así se testea con valores fijos
+  y no se rompe cuando cambia un precio.
+- `apps/web` junta las dos cosas y muestra el resultado.
+
+No hay dependencias nuevas de producción. Para el mutation testing se suman como devDependencies `@stryker-mutator/core` y
+`@stryker-mutator/vitest-runner` (`testing.config.json` ya espera `npx stryker run`), con un `stryker.config.json` que apunta a
+`packages/engine/src/**`.
+
+### `packages/data`
+
+`src/valores.ts`:
+
+```ts
+export type Estado = 'verificado' | 'secundario' | 'aproximado' | 'por-revalidar' | 'pendiente'
+
+export interface Fuente {
+  nombre: string        // "Decreto 339/2025 (IMPO)"
+  url: string
+  fechaDato: string     // AAAA-MM-DD
+  pais: 'UY' | 'BR'
+}
+
+export interface Valor {
+  id: IdValor
+  descripcion: string   // texto que ve la persona: "Nafta Súper"
+  valor: number
+  unidad: string        // "$/l", "kWh/100 km", "USD"
+  fuente: Fuente
+  vigenteDesde: string
+  vigenteHasta: string | null
+  estado: Estado
+}
+
+export type IdValor =
+  | 'dolar' | 'real' | 'iva'
+  | 'ute-simple-kwh' | 'ute-doble-fuera-punta-kwh' | 'ute-publica-ac-kwh' | 'ute-publica-ac-cargo-base'
+  | 'nafta-super-litro'
+  | 'patente-electrico-0km' | 'patente-nafta-0km' | 'patente-nafta-usado'
+  | 'seguro-anual'
+  | 'depreciacion-0km' | 'depreciacion-usado'
+
+export const VALORES: Record<IdValor, Valor>
+```
+
+`src/autos.ts`:
+
+```ts
+export type IdAuto = 'electrico' | 'nafta-nuevo' | 'nafta-usado'
+
+export interface Auto {
+  id: IdAuto
+  nombre: string                     // "BYD Seagull EV300"
+  tipo: 'electrico' | 'nafta'
+  precioUsd: Valor
+  bateriaKwh?: Valor                 // solo eléctrico
+  consumoKwh100?: Valor              // solo eléctrico
+  consumoLitrosCiudad100?: Valor     // solo nafta (se guarda en L/100 km: 100 / 13,7)
+  consumoLitrosRuta100?: Valor
+  mantenimiento: { monto: Valor; cadaKm: number; moneda: 'USD' | 'BRL' }
+  alicuotaPatente: IdValor
+  tasaDepreciacion: IdValor
+}
+
+export const AUTOS: readonly Auto[]
+export const ANIOS_TENENCIA = 5
+```
+
+`src/index.ts` reexporta todo y mantiene `DATA_VERSION`. Los valores son los de la síntesis, con su estado tal cual
+(consumo y mantenimiento del Onix: `por-revalidar`; real, seguro, depreciación y Onix usado: `aproximado`).
+
+### `packages/engine`
+
+`src/recorridos.ts`:
+
+```ts
+export interface Recorrido { km: number; idaYVuelta: boolean; vecesPorSemana: number; tipo: 'ciudad' | 'ruta' }
+export interface KmMes { ciudad: number; ruta: number; total: number }
+export type ErrorRecorrido = { indice: number; campo: 'km' | 'vecesPorSemana'; mensaje: string }
+
+export const SEMANAS_POR_MES = 52 / 12
+export function validarRecorridos(r: readonly Recorrido[]): ErrorRecorrido[]   // km > 0 y ≤ 2000; veces entero de 1 a 14
+export function kmPorMes(r: readonly Recorrido[]): KmMes                        // R-01
+```
+
+`src/costos.ts`:
+
+```ts
+export type LugarCarga = 'casa-simple' | 'casa-doble' | 'publica'
+export type Componente = 'energia' | 'mantenimiento' | 'patente' | 'seguro' | 'depreciacion'
+
+export interface Parametros {        // la web los arma desde @ctu/data
+  dolar: number; real: number; iva: number
+  kwhSimple: number; kwhDobleFueraPunta: number; kwhPublica: number; cargoBasePublica: number
+  naftaLitro: number; seguroAnual: number; aniosTenencia: number
+}
+
+export interface CostoAuto {
+  auto: IdAuto
+  componentes: Record<Componente, number>   // UYU por mes, sin redondear
+  total: number
+}
+
+export function energiaElectrico(kwhMes: number, lugar: LugarCarga, bateriaKwh: number, p: Parametros): number   // R-02
+export function costoNafta(km: KmMes, litrosCiudad100: number, litrosRuta100: number, p: Parametros): number   // R-03
+export function mantenimiento(kmTotal: number, montoPorIntervalo: number, cadaKm: number, cotizacion: number): number // R-04
+export function patente(precioUsd: number, alicuota: number, p: Parametros): number                            // R-05
+export function seguro(p: Parametros): number                                                                  // R-06
+export function depreciacion(precioUsd: number, tasa: number, p: Parametros): number                           // R-07
+export function costoAuto(auto: AutoMotor, km: KmMes, lugar: LugarCarga, p: Parametros): CostoAuto            // R-08
+```
+
+`AutoMotor` es la forma numérica del auto: los mismos campos que `Auto`, pero como números y no como `Valor`. Así el motor no
+depende de `@ctu/data`; la web hace la conversión.
+
+`src/recomendacion.ts`:
+
+```ts
+export const UMBRAL_PAREJOS = 0.05
+export interface Recomendacion {
+  ganador: IdAuto
+  segundo: IdAuto
+  diferenciaMes: number               // UYU
+  parejos: boolean
+  componenteQueMasPesa: Componente    // el componente donde el ganador le saca más ventaja al segundo
+}
+export function recomendar(costos: readonly CostoAuto[]): Recomendacion   // R-09; si hay empate exacto, gana el primero del arreglo
+```
+
+`src/index.ts` reexporta todo y mantiene `ENGINE_VERSION`.
+
+### `apps/web`
+
+- `src/HomePage.tsx` pasa a ser la pantalla del comparador: formulario de recorridos, lugar de carga, resultados, recomendación y
+  fuentes. Los componentes y su orden salen de `design-screens`.
+- `src/parametros.ts`: `parametrosDesdeDatos(): Parametros` y `autoMotor(a: Auto): AutoMotor`, que convierten `@ctu/data` al formato
+  del motor.
+- Estado en React (`useState`). No se guarda nada entre visitas. Se recalcula en cada cambio.
+- Montos: se redondean al peso solo al mostrarlos, con `Intl.NumberFormat('es-UY')`. Ejemplo: `$ 7.839`.
+- Un valor con estado distinto de `verificado` muestra un aviso, por ejemplo "Dato de Brasil, provisorio".
+- El pie mantiene `Motor … · Datos …`.
+
+### Errores y casos borde
+
+- Recorridos inválidos: se marca el campo, se muestra un mensaje en español y no se muestran resultados.
+- Sin recorridos: se pide cargar el primero, y la web arranca con uno vacío.
+- 0 km por mes no puede pasar, porque la validación exige km > 0.
+- Si un valor está `pendiente`, igual se calcula con el número cargado, pero con aviso. En este MVP ningún valor que se usa en el
+  cálculo está `pendiente`.
+
+### Tests (dónde)
+
+- Hay que sumar los proyectos `engine` y `data` en `vitest.config.ts`.
+- Los E2E (`e2e/*.e2e.ts`) cubren el comportamiento de la web. E-7 usa un viewport de 375 px.
+- E-8 se actualiza para la nueva portada.
 
 ## Pantallas
 
@@ -159,5 +315,9 @@ Mutation testing: aplica a `packages/engine` (reglas R-01 a R-09).
 
 ## Preguntas abiertas
 
-- ¿Confirma la persona los supuestos de cálculo de la tabla de "Alternativas y decisión"? (autos típicos, 5 años, depreciación,
-  precio de la luz, carga pública, seguro, patente y umbral de 5 %)
+- Pantallas: pendiente de `design-screens`.
+- Abiertas a propósito (no frenan el desarrollo, la web las avisa):
+  - consumo del Onix y mantenimiento a nafta en Uruguay;
+  - IVA de la tarifa de UTE;
+  - exoneraciones de patente de cada intendencia y patente 2027;
+  - cotización del real del BCU.
