@@ -36,7 +36,7 @@ Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `op
 | --- | --- |
 | Negocio: factores, perfiles, reglas de cálculo, valores y fuentes | `vaults/business/` (vacía por ahora: solo la plantilla) |
 | Técnico: arquitectura, formato de los datos, ADR y testing | `vaults/technical/` (vacía por ahora: solo la plantilla) |
-| SPEC (una por archivo, desde `specs/_template.md`) | `specs/` |
+| SPEC (una por archivo; la plantilla está en la skill `specify`) | `specs/` |
 | Skills | `.claude/skills/` |
 | Subagentes de los trabajos en segundo plano (modelo y skills precargadas) | `.claude/agents/` |
 | Trabajo pendiente | GitHub Issues |

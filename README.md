@@ -58,7 +58,7 @@ CONTRIBUTING.md                   ← cómo se agrega algo al repo: git flow, ra
     ├── open-pr/                  ← abre el PR como lo espera el repo
     ├── search-knowledge/         ← search.ps1: le pasás la pregunta y devuelve notas
     ├── research/                 ← lanza 3 investigadores Haiku
-    ├── specify/                  ← de issue a SPEC, por versiones, conversando
+    ├── specify/                  ← diseña el cambio conversando y arma la SPEC por rondas (con su plantilla)
     ├── design-screens/           ← brief + 2 o 3 prototipos alternativos en paralelo; se elige uno
     ├── develop/                  ← TDD: trabajo de tests (rojo) y después desarrollo (verde)
     ├── testing/                  ← cómo diseñar, escribir, mutar y mejorar tests (la sigue el trabajo de tests)
@@ -66,7 +66,7 @@ CONTRIBUTING.md                   ← cómo se agrega algo al repo: git flow, ra
     └── dogfood/                  ← usuario nuevo con Playwright CLI: local, PR y producción (publish.ps1 publica)
 scripts/
 └── create-labels.ps1             ← crea las etiquetas de tipo, prioridad y origen en GitHub
-specs/                            ← una SPEC por archivo (SPEC-NNN-<slug>.md), desde _template.md
+specs/                            ← una SPEC por archivo (SPEC-NNN-<slug>.md); la plantilla está en la skill specify
 apps/  packages/                  ← código (todavía vacío): web, API, motor y datos
 testing.config.json               ← comandos y umbrales de tests, E2E, cobertura y mutation testing
 eslint.config.js · .prettierrc.json · tsconfig.base.json · .editorconfig   ← lint, formato y TypeScript

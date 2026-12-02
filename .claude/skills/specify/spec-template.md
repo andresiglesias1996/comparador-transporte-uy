@@ -10,6 +10,7 @@ creada: AAAA-MM-DD
 > **La escribe el orquestador (la sesión principal) con lo que se acordó en la conversación con la persona.** La persona no tiene que
 > traer las decisiones técnicas: se exploran y se toman juntos, y acá quedan registradas, explicadas en palabras simples, para que la
 > persona las revise y apruebe la SPEC con un comentario "Aprobada" en el issue. Si después cambia, se vuelve a aprobar ahí.
+> Se completa por rondas, a medida que avanza la conversación; al final se consolida en un solo documento.
 > Las secciones que no aplican se borran o dicen "No aplica".
 
 ## Problema
@@ -21,6 +22,14 @@ Qué le pasa a quién y por qué conviene resolverlo ahora, con las palabras de 
 - **Repo:** qué hay hoy en el código que toca el cambio.
 - **Vaults:** qué dicen las notas (reglas, datos, decisiones anteriores).
 - **Afuera:** qué se investigó con `research` y qué quedó sin confirmar.
+
+## Componentes afectados
+
+| Parte | Qué cambia | Tests existentes afectados |
+| --- | --- | --- |
+| | | |
+
+Cómo encaja en la arquitectura actual, en dos o tres líneas.
 
 ## Alternativas y decisión
 
@@ -71,7 +80,13 @@ Lo arma el orquestador a partir de los criterios. Los tests se escriben antes de
 
 Mutation testing: aplica (alcance: …) · o no aplica: <motivo>
 
-## Riesgos y preguntas abiertas
+## Riesgos
+
+- …
+
+## Preguntas abiertas
+
+Lo que falta decidir o confirmar. Nada se completa suponiendo: se pregunta. Al pedir la aprobación queda vacía o dice qué queda abierto a propósito.
 
 - …
 
