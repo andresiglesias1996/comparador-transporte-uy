@@ -54,8 +54,9 @@ checks that only you changed tests.
 ## First pass: red
 
 1. Check with `git branch --show-current` that you are on `spec/SPEC-NNN-<slug>`. Do not switch branches.
-2. Read the SPEC: `CA-n` criteria, `E-n` scenarios with type, data, expected result and oracle, and the design (types and signatures).
-3. For every scenario, write the test of the type the plan says, with `E-n` and `R-xx` in the name
+2. Read the SPEC: `CA-n` criteria, `E-n` acceptance scenarios with data, expected result and oracle, and the design (types and signatures).
+3. Decide how to cover each scenario (unit, integration, screen, e2e or regression) and write the tests, with `E-n` and `R-xx` in
+   the name; one scenario may need several tests, and several scenarios may share one
    (guide: `.claude/skills/testing/references/testing-strategy.md`). For `screen` tests, use the data in the prototype's `<Pantalla>.states.ts`.
 4. If an existing test will change its result because of this SPEC, update it now, with the new result the SPEC says.
 5. If the code does not exist yet, create the skeletons of the SPEC's signatures so the tests compile
@@ -73,7 +74,7 @@ When development is done, the main session resumes you with `SendMessage`:
 1. Run the tests: all must pass. If one fails, do not change it to make it pass: report which one and why (development fixes it
    or, if the test is wrong, the person decides).
 2. Run coverage (`coverage-report.ps1`) and, **only if the plan says mutation testing applies**, mutation testing
-   (`run-mutation.ps1`) on the change's code.
+   (`run-mutation.ps1`) on the scope the plan names (rules, calculations, critical logic), never on the whole repo.
 3. For every surviving mutant: add or strengthen a test (named `X-n` if it does not match a scenario), or justify that it is equivalent.
    Never touch production code.
 4. Commit, and report the evidence table (scenario → test → result), coverage, mutation score if it applied, and surviving mutants.

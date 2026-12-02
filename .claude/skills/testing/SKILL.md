@@ -13,8 +13,8 @@ The commands for each tool are in `testing.config.json` (repo root). Test names 
 
 | # | Stage | What you do | Tool |
 | --- | --- | --- | --- |
-| 1 | Analyse | Read the SPEC: `CA-n` criteria, `E-n` scenarios with their type, oracles, `R-xx` rules and risks | SPEC, `search-knowledge` |
-| 2 | Design | Per scenario, data and assertions according to its type (`unit`, `integration`, `screen`, `e2e`, `regression`). `ci` and `manual` scenarios get no test | [testing-strategy](references/testing-strategy.md) |
+| 1 | Analyse | Read the SPEC: `CA-n` criteria, `E-n` acceptance scenarios, oracles, `R-xx` rules and risks | SPEC, `search-knowledge` |
+| 2 | Design | Decide how to cover each scenario (`unit`, `integration`, `screen`, `e2e`, `regression`), with its data and assertions. Scenarios checked by a CI job or a person get no test | [testing-strategy](references/testing-strategy.md) |
 | 3 | Write | One test (or more) per scenario, with `E-n` and `R-xx` in the name; assertions on the expected result | [test-quality](references/test-quality.md) |
 | 4 | Red | Run the tests **before the code**: each fails on the assertion or on `no implementado`, not on syntax or imports | `scripts/run-tests.ps1` |
 | — | *(development implements until they pass)* | | |

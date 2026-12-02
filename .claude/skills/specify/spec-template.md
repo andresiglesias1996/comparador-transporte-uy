@@ -71,16 +71,17 @@ miraron y cuál se eligió.
 
 ## Plan de pruebas
 
-Lo arma el orquestador a partir de los criterios. Los escenarios de lógica y comportamiento van con TDD: el test se escribe antes
-del código. Configuración y documentación no llevan test propio (tipo `ci` o `manual`); los cambios visuales, solo los estados de
-pantalla (guía: `.claude/skills/testing/references/testing-strategy.md`, "When TDD applies").
+Lo arman el orquestador y la persona a partir de los criterios. Son **escenarios de aceptación**: qué entra y qué tiene que salir.
+Cómo se reparten entre tests unitarios, de integración o E2E lo decide el agente de tests; no todo criterio necesita su test propio.
+Los escenarios de lógica y comportamiento van con TDD (el test antes del código). Configuración y documentación no llevan test:
+se verifican con un check del CI o a mano (guía: `.claude/skills/testing/references/testing-strategy.md`, "When TDD applies").
 El oráculo se acuerda con la persona: si está mal, los tests pasan igual y el resultado sale mal.
 
-| ID | Escenario | Tipo | Datos de entrada | Resultado esperado | Cubre | De dónde sale el resultado |
-| --- | --- | --- | --- | --- | --- | --- |
-| E-1 | | unit · integration · screen · e2e · regression | | | CA-1 | |
+| ID | Escenario | Datos de entrada | Resultado esperado | Cubre | De dónde sale el resultado (oráculo) |
+| --- | --- | --- | --- | --- | --- |
+| E-1 | | | | CA-1 | |
 
-Mutation testing: aplica (alcance: …) · o no aplica: <motivo>
+Mutation testing: aplica a … (reglas, cálculos o lógica crítica del cambio) · o no aplica: <motivo>
 
 ## Riesgos
 

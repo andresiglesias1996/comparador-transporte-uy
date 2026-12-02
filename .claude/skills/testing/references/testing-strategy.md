@@ -7,7 +7,8 @@ query the knowledge base with `search-knowledge`.
 ## When TDD applies
 
 TDD (the test first, seen failing, then the code) is the **default for logic and behaviour**, not a rule for every file changed.
-The test plan says it per scenario through its type: a test type means TDD; `ci` or `manual` means no test of its own.
+The SPEC's scenarios say what is expected; the tests job writes TDD tests for those about logic and behaviour. A scenario about
+configuration or documentation says in its expected result who checks it (a CI job by name, or a person): it gets no test (`ci` or `manual` below).
 
 | Kind of change | TDD |
 | --- | --- |
@@ -56,8 +57,11 @@ Never write a test, or add an assertion, only to have one per scenario.
 The test plan says, for each change, whether mutation testing applies. It is decided in `specify` with the rest of the plan and
 approved with the SPEC, not argued when the PR is reviewed:
 
-- **Applies** when the change has logic that can be wrong in small ways: calculation rules (`R-xx`), data validation,
-  components or functions with branches. Scope: the change's code (`testing.config.json` → `mutacion.alcance`).
+- **Applies, selectively,** where it really matters: business rules (`R-xx`), calculations and tariffs, critical logic (data
+  validation, functions with branches that decide a result). Scope: only those files of the change, never the whole repo
+  (`testing.config.json` → `mutacion.alcance`).
+- **Why:** green tests are not enough. Mutation testing changes the code on purpose (a `>` for a `>=`, a sign, a constant) and checks
+  that some test fails; a surviving mutant is a wrong behaviour the tests would not catch.
 - **Does not apply** when there is nothing to mutate: scaffolding, configuration, pure rendering, constants.
   The plan says `Mutation testing: no aplica: <motivo>`.
 
@@ -67,6 +71,10 @@ Coverage is always reported.
 A screenshot is never used as a test either: a style change is not a bug.
 
 ## From scenario to test
+
+The SPEC's scenarios are **acceptance scenarios**: input and expected result. The tests job decides how to cover them with the
+types above (one scenario may be covered by a unit test plus an integration test, several criteria by one E2E flow) and records
+the mapping scenario → tests in its report. Every scenario is covered; not every criterion needs a test of its own.
 
 1. **Name:** `E-n` + rule + what it tests, in Spanish. Every `R-xx` the change touches has at least one test with its ID in the name. E.g. `test_E3_R01_costo_km_nafta` or `it('E-3 R-01 costo por km de nafta', …)`.
 2. **AAA structure:** arrange (the plan's data) → act (one call) → assert (the plan's expected result).
