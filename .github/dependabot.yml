@@ -11,18 +11,18 @@ updates:
       interval: weekly
     labels: [dependencies]
     commit-message:
-      prefix: "deps(actions)"
+      prefix: 'deps(actions)'
 
-  # Descomentar cuando exista package.json (SPEC del esqueleto del monorepo; con npm workspaces alcanza el directorio raíz).
-  # - package-ecosystem: npm
-  #   directory: /
-  #   target-branch: develop
-  #   schedule:
-  #     interval: weekly
-  #   labels: [dependencies]
-  #   open-pull-requests-limit: 5
-  #   groups:
-  #     desarrollo:
-  #       dependency-type: development
-  #   commit-message:
-  #     prefix: "deps(npm)"
+  # npm: con workspaces alcanza el directorio raíz.
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    labels: [dependencies]
+    open-pull-requests-limit: 5
+    groups:
+      desarrollo:
+        dependency-type: development
+    commit-message:
+      prefix: 'deps(npm)'

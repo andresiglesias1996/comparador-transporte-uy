@@ -1,78 +1,60 @@
 ---
 name: specify
-description: Prepares an issue and turns it into an approvable SPEC, written with the person in the main chat, version by version (architect/analyst role). Searches the knowledge base, challenges contradictions, weighs alternatives, proposes acceptance criteria and closes the test plan once the design is done. Use it when there is a new issue or an idea to design before coding (phase 1).
+description: Designs a change with the person and builds its SPEC iteratively - understand the problem by talking, investigate the repo and the vaults, map the affected components and architecture, propose technical alternatives, discuss interfaces, files, data flow and errors, design the test scenarios and their oracles, ask before assuming - updating the SPEC as the conversation advances, until it is ready for human approval in its GitHub issue. Use it when there is a new issue or an idea to design before coding.
 ---
 
-# Specify: from issue to approved SPEC
+# Specify: design a change with the person
 
-Run by the **main chat**, talking with the person. It is never delegated to a background job: it needs back and forth.
-Everything the person reads (issue comments, the SPEC, questions) is written in Uruguayan Spanish. SPEC section names and state
-values stay in Spanish exactly as in `specs/_template.md`, because the validators look for them.
+Run by the **main session** (the orchestrator), talking with the person in Uruguayan Spanish; never delegated. Template:
+[spec-template.md](spec-template.md).
 
-## Issue states (GitHub labels)
+- **The SPEC records the outcome of the conversation.** The person knows the problem and decides; you bring the repo, the vaults,
+  the research and the technical options, in plain words, with a recommendation. Ask only what is theirs to decide (what the web
+  should do, trade-offs, priorities); never hand them the template to fill in.
+- **Iterative, never one shot.** Each round: investigate → propose → talk → adjust the SPEC. It is consolidated only at the end.
 
-| Label | Meaning | Set by |
-| --- | --- | --- |
-| `status:new` | Idea or problem, may be incomplete | The issue template |
-| `status:ready` | Clear goal, problem, scope and criteria; SPEC in `en-revision` | This skill |
-| `status:approved` | Authorized for development | **Only the person** (together with approving the SPEC) |
+## Start
 
-## Steps
+1. **The issue** (skill `issues`): search whether it exists; if not, propose it and create it with the person's OK.
+   Research-only or documentation issues need no SPEC: `research` or a wiki edit.
+2. **The branch:** `spec/SPEC-NNN-<slug>` from an up-to-date `develop` (`NNN`: next free number in `specs/`). Copy the template to
+   `specs/SPEC-NNN-<slug>.md` with only the header and the problem so far. Research notes and prototypes go on this branch too.
 
-1. **Read the issue** (`gh issue view N`). If it is ambiguous, ask the person before going on.
-2. **Search what is already known** with `search-knowledge`: rules `R-xx`, decisions (ADR), architecture, research, open items.
-3. **Review the code** the change touches.
-4. **Challenge:** show the person contradictions (issue vs wiki vs code), unsourced assumptions and risks.
-5. **Research what is missing from the real world** with the `research` skill. Never make data up.
-6. **Weigh alternatives** by cost, risk and effort; recommend one.
-7. **Prepare the issue:** with the person, fill in goal, problem, scope and acceptance criteria adapted to the issue type
-   (a research issue has no software criteria). Record questions and decisions as comments (`gh issue comment`).
+## In each round (in the order the conversation needs)
 
-Research or documentation issues need no SPEC: they are solved with `research` or by editing the wiki.
-If the issue means building something, the SPEC **is written with the person, version by version**: first what is known, then
-what you look at (the screens, if any) and what that reveals. The SPEC stays in `borrador` the whole time.
+1. **Understand the problem** with the person → "Problema".
+2. **Investigate** yourself, since you need that context to talk: the code (the `Explore` subagent for a wide sweep), the vaults
+   (`search-knowledge`), and what is missing from the real world with `research`. Never make data up → "Qué se investigó".
+3. **Map the affected components:** modules, packages, screens, how they fit the architecture, which tests change → "Componentes afectados".
+4. **Propose alternatives** when a decision matters: two or three, what each implies, your recommendation. Minor details: propose
+   them and say so → "Alternativas y decisión".
+5. **Discuss the design:** files, types and signatures, data flow, errors and edge cases, dependencies. Enough for the developer
+   agent (a smaller model) to decide nothing; signatures yes, function bodies no → "Diseño técnico".
+6. **Design the test scenarios** with the person: input, expected result and its oracle; TDD for logic and behaviour; whether
+   mutation testing applies (`.claude/skills/testing/references/testing-strategy.md`) → "Plan de pruebas".
+7. **Detect ambiguities** (issue vs wiki vs code, unsourced assumptions) and **ask before assuming**: an unanswered question stays in
+   "Preguntas abiertas", never filled in by you.
+8. **Update the SPEC**, show the person what changed in a few lines and commit (`docs(spec): SPEC-NNN …`).
 
-8. **SPEC version 1, with the person.** First the branch, from an up-to-date `develop` (`git switch develop` and `git pull`):
-   `git switch -c spec/SPEC-NNN-<slug>` (same slug as the SPEC file). Then
-   `pwsh -NoProfile -File scripts/spec.ps1 new <slug> -Issue <n>` and fill in, talking it through: context, requirements, out of scope,
-   `CA-n` criteria with example data and, if it touches `apps/web/`, the **brief** in "Pantallas" (user story, what the person does,
-   what they need to see, data, capabilities and success criteria). The technical design and the test plan can stay unfinished:
-   they are closed in step 10. Commit it (`docs(spec): SPEC-NNN versión 1`).
-9. **Look at the screens and fix the SPEC** (only if it touches `apps/web/`; otherwise write "No aplica" in "Pantallas" and move on).
-   Use the `design-screens` skill from version 1. When the person sees the alternatives in the prototype gallery, they usually find
-   what was missing: a piece of data that is not there, a state or case nobody thought of, a new requirement or criterion, something extra.
-   - Every finding **goes back to the SPEC**: requirements, out of scope, `CA-n` and brief. Record it in
-     "Cambios a la SPEC al ver las pantallas" (subsection "Elegida").
-   - If a finding changes the brief (capabilities or success criteria), the alternatives are no longer comparable: adjust the chosen one
-     or, if the way of doing the task changes, generate new alternatives.
-   - If real-world data is missing, research it with `research`; never fill it from memory.
-   - Repeat until the person is happy with the screens and the SPEC. Commit every version.
-10. **Complete the SPEC** with what was seen:
-   - **Code-level technical design:** the SPEC makes the decisions; the developer (a smaller model) only implements.
-     Fill every "Diseño" subsection: files to create or change with their responsibility; types, exported signatures and API contracts
-     in a `ts` block (the chosen prototype's props go here); data flow; errors and edge cases; new dependencies with version and reason
-     (or "Ninguna"); implementation decisions with their why; implementation order in verifiable steps.
-     Acid test: could a developer who only reads the SPEC and the existing code implement it without deciding anything about design?
-     If not, detail is missing. Do not write the implementation: signatures and contracts yes, function bodies no.
-   - **Test plan (the change's test strategy), once the design is done and before development:**
-     - **Impact analysis:** which parts it touches (engine, data, API, screens, external services), which existing tests are affected
-       and which new test types are needed (guide: `.claude/skills/testing/references/testing-strategy.md`).
-     - **Scenarios** `E-n` with type (`unit`, `integration`, `screen`, `e2e`, `regression`), input data, expected result,
-       what it covers (`CA-n`, `R-xx`) and oracle. Every criterion has at least one scenario; so does every screen state and every
-       automatable `CE-n`. Add edge cases and the change's risks (see `vaults/technical/testing/risks.md` and `golden-set.md`).
-     - With this plan, the tests job of the `develop` skill writes the tests **before** the code (ADR 0014): it must be enough
-       to write them without deciding anything.
-   - "Notas de la wiki afectadas" with real paths, and an ADR marked "propuesta" if there is a new decision.
-11. **Validate and move to review:** `spec.ps1 validate SPEC-NNN` and `spec.ps1 status SPEC-NNN en-revision`.
-    Commit the SPEC on its branch (`docs(spec): SPEC-NNN <título>`) and push it (`git push -u origin spec/SPEC-NNN-<slug>`)
-    so the person can read it. Link the SPEC in an issue comment and add the `status:ready` label.
-12. **Ask for approval.** The person approves the SPEC and the screens together by doing both:
-    `pwsh -NoProfile -File scripts/spec.ps1 status SPEC-NNN aprobada -By <name>` and the `status:approved` label on the issue.
-    **Never do either yourself.** Then commit that change (`docs(spec): aprueba SPEC-NNN`): the `develop` skill starts from that commit.
+**Screens:** if a person will see something different on the web, use `design-screens` once the problem, what is done and the
+criteria are in the SPEC; what seeing them reveals starts a new round.
+**A new factor or calculation rule:** the `R-xx` with formula and variables, every real-world value with source and validity
+(`.claude/skills/search-knowledge/references/writing-notes.md`), and at least one scenario per rule.
 
-## Rules
+## Prepare it for approval
 
-- One SPEC = one issue = one PR. If it does not fit in one PR, split the issue.
-- The person writes the SPEC with you: do not draft all of it and present it at the end. Show each version and ask what is missing.
-- If the person asks for changes, the SPEC stays in `en-revision` (or goes back to `borrador`) until they approve it.
-- If something that changes the screens comes up during review, go back to `borrador` and to step 9.
+When the person agrees the design is complete:
+
+1. **Consolidate:** one document, not a log of rounds; "Preguntas abiertas" empty or open on purpose; what does not apply removed.
+   The criteria keep the intent of the issue's.
+2. **Publish the version:** commit and push, then take the commit and the hash of the SPEC file (a rebase does not change it):
+   `git log -1 --format=%h -- specs/SPEC-NNN-<slug>.md` and `git rev-parse HEAD:specs/SPEC-NNN-<slug>.md`.
+   Comment on the issue: SPEC id, link to the file on the branch, commit, `Versión: <hash>`, a short summary and "Para aprobar
+   esta versión, comentá `Aprobada`." Never with open questions that block the implementation.
+3. **Approval is the person's:** their "Aprobada" is the record, and development starts when they ask for it in the session
+   (`develop`). Never write it. Any later change to the SPEC is a new version: publish it again with what changed.
+
+## Limits
+
+One issue = one SPEC = one PR (if it does not fit, split the issue). During specify you change the issue, the SPEC, research notes
+and the screens (through `design-screens`); never production code or tests.

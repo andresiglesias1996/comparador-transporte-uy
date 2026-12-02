@@ -1,5 +1,4 @@
 {
-  "_estado": "propuesta: se confirma con la SPEC del esqueleto de la web (stack de tests: Vitest + Stryker en el monorepo; E2E con Playwright)",
   "tests": {
     "comando": "npx vitest run --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml",
     "junit": "reports/junit.xml"
@@ -11,13 +10,12 @@
     "umbral_ramas": 75
   },
   "e2e": {
-    "comando": "npx playwright test --reporter=list,junit",
+    "comando": "npx playwright test",
     "junit": "reports/e2e-junit.xml"
   },
   "dogfood": {
-    "_nota": "servidor y url se confirman con la SPEC del esqueleto; fijar playwright_cli a una versión exacta al instalar (T15)",
     "playwright_cli": "latest",
-    "servidor": "npm run preview --workspace apps/web -- --port 4173 --strictPort",
+    "servidor": "npm run preview --workspace @ctu/web -- --port 4173 --strictPort",
     "url": "http://localhost:4173"
   },
   "mutacion": {

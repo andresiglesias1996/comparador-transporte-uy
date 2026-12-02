@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Publica el informe del dogfooder (skill dogfood, ADR 0016). Lo usa la Action dogfood; no lee la web, solo el informe JSON.
+  Publica el informe del dogfooder (skill dogfood). Lo usa la Action dogfood; no lee la web, solo el informe JSON.
 
   publish.ps1 -Mode pr      -Report dogfood-report.json -Pr <n>                  Comentario único en el PR (se actualiza)
   publish.ps1 -Mode prod    -Report dogfood-report.json [-Confirm dogfood-confirm.json] [-Assignee <login>]
@@ -100,7 +100,7 @@ switch ($Mode) {
         continue
       }
       $cuerpo = @(
-        'Encontrado por Alfred (el dogfooder) en producción y **confirmado en una segunda corrida** (skill `dogfood`, ADR 0016).'
+        'Encontrado por Alfred (el dogfooder) en producción y **confirmado en una segunda corrida** (skill `dogfood`).'
         '', (Format-Hallazgo $f), ''
         "Usuario nuevo: $($r.persona)"
         $(if ($RunUrl) { "Capturas: $RunUrl" })
@@ -108,7 +108,7 @@ switch ($Mode) {
       ) -join "`n"
       $archivo = New-TemporaryFile; [IO.File]::WriteAllText($archivo, $cuerpo)
       $argumentos = @('issue', 'create', '--title', "[dogfood] $($f.title)", '--body-file', $archivo,
-        '--label', 'type:bug,priority:high,source:dogfood,status:new')
+        '--label', 'type:bug,priority:high,source:dogfood')
       if ($Assignee) { $argumentos += @('--assignee', $Assignee) }
       Invoke-Gh $argumentos
       "Issue creado: $($f.title)"

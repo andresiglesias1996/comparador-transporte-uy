@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Publica la revisión de Alfred en un PR, como Copilot: un resumen corto (un comentario que se actualiza en cada push) y una review
-  de tipo "comentario" con un comentario por hallazgo en su línea. Lo corre el job "publicar" de la Action review (ADR 0015).
+  de tipo "comentario" con un comentario por hallazgo en su línea. Lo corre el job "publicar" de la Action review.
 .DESCRIPTION
   - Un hallazgo va en su línea solo si esa línea está en el diff del PR (GitHub no acepta otras); si no, va en el resumen.
   - Un hallazgo ya publicado en un push anterior (misma ruta y título) no se repite.
@@ -79,8 +79,9 @@ foreach ($h in $hallazgos) {
     $generales += "- **[$($etiqueta[$sev])] $($h.title)**$donde. $($h.body)"
   }
 }
-$cuenta = $hallazgos | Group-Object { if ($etiqueta.ContainsKey("$($_.severity)")) { "$($_.severity)" } else { 'low' } } -AsHashTable
-$porSeveridad = ('high', 'medium', 'low' | ForEach-Object { "$(@($cuenta[$_]).Where({ $_ }).Count) $($etiqueta[$_])" }) -join ', '
+# Sin hallazgos, Group-Object -AsHashTable devuelve $null: se cuenta sin él.
+$severidades = @($hallazgos | ForEach-Object { if ($etiqueta.ContainsKey("$($_.severity)")) { "$($_.severity)" } else { 'low' } })
+$porSeveridad = ('high', 'medium', 'low' | ForEach-Object { $s = $_; "$(@($severidades | Where-Object { $_ -eq $s }).Count) $($etiqueta[$s])" }) -join ', '
 
 # --- Resumen (un comentario que se actualiza) ---
 $partes = @($marca, $resumen, '', '### Hallazgos')

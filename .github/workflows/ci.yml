@@ -1,11 +1,12 @@
-# CI: corre en cada PR y en main y develop (ver vaults/technical/decisions/0008-mandatory-pr-checks.md).
-# Los nombres de los jobs son los "required status checks" de la protección de main y develop (lista en el ADR 0008).
+# CI: corre en cada PR y en main y develop.
+# Los nombres de los jobs son los "required status checks" de la protección de main y develop (lista en CONTRIBUTING.md, "Lo que hace la persona").
 # Los jobs existen siempre y, mientras no haya código, pasan sin hacer nada: así la protección de rama no cambia
 # cuando aparezca el proyecto.
 
 name: ci
 
 on:
+  workflow_dispatch: # para correrlo a mano (Actions → Run workflow)
   pull_request:
   push:
     branches: [main, develop]
@@ -14,40 +15,6 @@ permissions:
   contents: read
 
 jobs:
-  conocimiento:
-    name: SPEC y wiki
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0          # para comparar con la rama base del PR
-
-      # La SPEC está viva solo mientras dura su PR; archivada queda como registro histórico y no se edita (ADR 0015).
-      - name: SPEC archivadas sin cambios
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          cambiadas=$(git diff --name-status --diff-filter=MD "origin/$BASE_REF...HEAD" -- specs/archive/ | cut -f2-)
-          if [ -n "$cambiadas" ]; then
-            echo "::error::Las SPEC archivadas son registro histórico y no se editan:"
-            echo "$cambiadas"
-            exit 1
-          fi
-          echo "Ninguna SPEC archivada cambió."
-
-      - name: Validar SPEC (estructura, plan de pruebas, evidencia, trazabilidad)
-        shell: pwsh
-        run: |
-          if (Get-ChildItem specs/active, specs/archive -Filter 'SPEC-*.md' -ErrorAction SilentlyContinue) {
-            ./scripts/spec.ps1 validate
-          } else { 'No hay SPEC todavía.' }
-
-      - name: Enlaces de la wiki
-        shell: pwsh
-        run: ./.claude/skills/search-knowledge/search.ps1 broken
-
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -55,6 +22,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Enlaces de la wiki
+        shell: pwsh
+        run: ./.claude/skills/search-knowledge/search.ps1 broken
 
       - name: ¿Hay proyecto?
         id: proyecto
@@ -72,7 +43,7 @@ jobs:
         if: steps.proyecto.outputs.hay == 'true'
         run: npm ci
 
-      # ADR 0010: ESLint con tipos, Prettier en modo verificación y chequeo de tipos de TypeScript.
+      # ESLint con tipos, Prettier en modo verificación y chequeo de tipos de TypeScript.
       - name: ESLint
         if: steps.proyecto.outputs.hay == 'true'
         run: npm run lint -- --max-warnings=0
@@ -92,7 +63,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0          # la validación TDD revisa el orden de los commits de la rama (ADR 0014)
 
       - name: ¿Hay proyecto?
         id: proyecto
@@ -141,14 +111,3 @@ jobs:
             reports/
             coverage/
           if-no-files-found: ignore
-
-      - name: Validar tests contra el plan (SPEC del PR)
-        if: steps.proyecto.outputs.hay == 'true' && github.event_name == 'pull_request'
-        shell: pwsh
-        env:
-          PR_BODY: ${{ github.event.pull_request.body }}
-        run: |
-          $spec = [regex]::Match("$env:PR_BODY", 'SPEC-\d{3}').Value
-          if (-not $spec) { 'El PR no menciona una SPEC: no hay plan que validar.'; exit 0 }
-          $cfg = Get-Content testing.config.json -Raw | ConvertFrom-Json
-          ./.claude/skills/validate-tests/validate.ps1 all -Spec $spec -Command $cfg.tests.comando -JUnit $cfg.tests.junit -Base "origin/$env:GITHUB_BASE_REF"

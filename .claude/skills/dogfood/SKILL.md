@@ -6,12 +6,12 @@ description: Tests the web as a person who opens it for the first time, with a H
 # Dogfooding: a new user tries the web
 
 A **Haiku** job opens the web as **a person who has never seen it**, with a real browser (Playwright CLI), and records what
-gets in their way, confuses them or shows wrong (ADR 0016). It follows [worker.md](worker.md) and leaves a JSON report.
+gets in their way, confuses them or shows wrong. It follows [worker.md](worker.md) and leaves a JSON report.
 By default it sets its own goal; **if you pass it an intent** ("quiero saber si me conviene la bici eléctrica para ir a la facultad"),
 it pursues that one. At the end it does a short explorer pass. Talk to the person in Uruguayan Spanish; the report's text is in Spanish too.
 
 It complements the tests, it does not replace them: tests check what the SPEC defines, always the same way; the dogfooder finds what
-nobody thought of, but it is often wrong ([[2026-11-27-ai-dogfooder-synthesis]]). That is why it **never blocks a PR**.
+nobody thought of, but it is often wrong. That is why it **never blocks a PR**.
 
 | Mode | Where it runs | Against what | What happens with its findings |
 | --- | --- | --- | --- |

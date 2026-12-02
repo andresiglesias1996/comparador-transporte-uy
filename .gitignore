@@ -1,14 +1,16 @@
-# Estado local de Obsidian (cada persona tiene el suyo)
-vaults/*/.obsidian/workspace*.json
-vaults/*/.obsidian/cache
+# Configuración y estado local de Obsidian (cada persona tiene el suyo), en cualquier vault o carpeta
+.obsidian/
 .trash/
+# Bases que Obsidian crea sin nombre (no son contenido de la base de conocimiento)
+Sin título*.base
+Untitled*.base
 
 # Informes generados por tests, cobertura y mutation testing (la evidencia va a la SPEC y al PR)
 reports/
 coverage/
 .stryker-tmp/
 
-# Prototipos alternativos de pantallas: se comparan en local y nunca se commitean; solo se commitea la elegida (ADR 0012)
+# Prototipos alternativos de pantallas: se comparan en local y nunca se commitean; solo se commitea la elegida
 apps/web/src/screens/_alternatives/
 
 # Dogfooding (skill dogfood): informes y capturas locales, no se commitean
@@ -17,5 +19,14 @@ dogfood-confirm.json
 dogfood-output/
 .playwright/
 
-# Salida de la Action document (skill document-changes): datos para abrir el PR, no se commitean
-.docs-out/
+# Dependencias instaladas
+node_modules/
+
+# Salidas de build y de Playwright
+**/dist/
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# Notas de desarrollo de una SPEC (skill develop): contexto entre trabajos, no se commitean
+.dev-notes/

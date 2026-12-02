@@ -1,13 +1,12 @@
 name: Nuevo issue
-description: Una idea, problema, mejora o investigación. Puede estar incompleto; se prepara después con la skill "specify".
-title: "[Tipo] "
-labels: ["status:new"]
+description: Un problema, una mejora o una investigación. Mismos campos que la plantilla de la skill issues.
+title: '[Tipo] '
 body:
   - type: markdown
     attributes:
       value: |
-        Solo el **objetivo** es obligatorio. Lo demás se completa al preparar el issue.
-        Estados: `status:new` → `status:ready` → `status:approved` (lo aprueba una persona).
+        Antes de crearlo, buscá si ya hay un issue parecido, abierto o cerrado.
+        Si lleva SPEC, la sesión la publica acá y se aprueba con un comentario que empieza con "Aprobada".
 
   - type: dropdown
     id: tipo
@@ -24,30 +23,29 @@ body:
       required: true
 
   - type: textarea
-    id: objetivo
+    id: problema
     attributes:
-      label: Objetivo
-      description: ¿Qué queremos conseguir? El resultado buscado, sin entrar necesariamente en cómo implementarlo.
+      label: Problema
+      description: Qué pasa hoy, a quién le pasa y por qué hay que cambiarlo.
     validations:
       required: true
 
   - type: textarea
-    id: problema
+    id: criterios
     attributes:
-      label: Descripción del problema
-      description: ¿Qué situación actual motiva este trabajo?
+      label: Criterios de aceptación
+      description: |
+        Resultados observables que se pueden comprobar con un test, una inspección o una demostración.
+        Sin tareas de implementación. Por ejemplo: "Una búsqueda sin coincidencias avisa que no hay resultados".
       value: |
-        - Contexto:
-        - Problema o necesidad:
-        - Impacto:
+        - [ ] …
     validations:
-      required: false
+      required: true
 
   - type: textarea
     id: alcance
     attributes:
       label: Alcance
-      description: ¿Qué incluye este trabajo y qué queda fuera?
       value: |
         - Incluye:
         - No incluye:
@@ -55,37 +53,9 @@ body:
       required: false
 
   - type: textarea
-    id: criterios
-    attributes:
-      label: Criterios de aceptación
-      description: |
-        ¿Cómo verificamos que el objetivo se cumplió? Adaptalos al tipo:
-        Feature: la persona puede hacer X · Bug: el caso afectado da el resultado esperado ·
-        Investigación: fuentes, metodología, resultados y conclusiones documentados ·
-        Mejora técnica: se cumple sin regresiones · Documentación: la wiki refleja el comportamiento actual ·
-        Deuda técnica: se elimina el problema y pasan las pruebas.
-      value: |
-        - [ ] Criterio verificable 1.
-        - [ ] Criterio verificable 2.
-    validations:
-      required: false
-
-  - type: textarea
     id: referencias
     attributes:
-      label: Contexto y referencias
-      value: |
-        - Documentación relacionada (vaults):
-        - Investigaciones:
-        - Issues relacionados:
-        - Otros recursos:
-    validations:
-      required: false
-
-  - type: textarea
-    id: notas
-    attributes:
-      label: Notas adicionales
-      description: Restricciones, dudas, supuestos o consideraciones relevantes.
+      label: Referencias
+      description: Notas de las vaults, issues relacionados (abiertos o cerrados), investigaciones u otro contexto.
     validations:
       required: false
