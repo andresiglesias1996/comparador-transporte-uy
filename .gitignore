@@ -19,9 +19,6 @@ dogfood-confirm.json
 dogfood-output/
 .playwright/
 
-# Salida de la Action document (skill document-changes): datos para abrir el PR, no se commitean
-.docs-out/
-
 # Dependencias instaladas
 node_modules/
 

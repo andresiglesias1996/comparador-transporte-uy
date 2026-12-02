@@ -1,4 +1,4 @@
-# Corre Claude Code sin interfaz (claude -p) dentro de un job. La usan review, dogfood y document.
+# Corre Claude Code sin interfaz (claude -p) dentro de un job. La usan review y dogfood.
 # Claude solo tiene las herramientas de allowed-tools y los permisos del token del job; no recibe ningún token de GitHub
 # salvo que el workflow se lo pase como GH_TOKEN. Deja en el resumen de la corrida los turnos y el costo.
 # Autenticación: el token de una suscripción Pro o Max (claude setup-token → secreto CLAUDE_CODE_OAUTH_TOKEN) o, si no hay,

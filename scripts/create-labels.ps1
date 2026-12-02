@@ -1,14 +1,10 @@
 <#
 .SYNOPSIS
-  Crea (o actualiza) en GitHub las etiquetas que usa el flujo issue → SPEC → desarrollo → wiki.
+  Crea (o actualiza) en GitHub las etiquetas de tipo, prioridad y origen de los issues.
   Requiere gh autenticado y correrlo dentro del repo: pwsh -File scripts/create-labels.ps1
 #>
 $ErrorActionPreference = 'Stop'
 $etiquetas = @(
-  @{ n = 'status:new';   c = 'd4c5f9'; d = 'Idea o problema, puede estar incompleto' }
-  @{ n = 'status:ready'; c = 'fbca04'; d = 'Objetivo, alcance y criterios claros; SPEC en revisión' }
-  @{ n = 'status:approved';  c = '0e8a16'; d = 'Aprobado por una persona para desarrollo' }
-  @{ n = 'documentation';    c = '0075ca'; d = 'PR de documentación generado por la Action document' }
   @{ n = 'type:feature';     c = 'a2eeef'; d = 'Funcionalidad nueva' }
   @{ n = 'type:bug';         c = 'd73a4a'; d = 'Algo no funciona como debería' }
   @{ n = 'type:research'; c = 'c5def5'; d = 'Investigación con fuentes' }

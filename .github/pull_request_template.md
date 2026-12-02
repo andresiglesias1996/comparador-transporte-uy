@@ -4,7 +4,7 @@
 
 ## Trazabilidad
 
-- Issue: Refs #<!-- n --> <!-- en un PR de documentación: Closes #n -->
+- Issue: Closes #<!-- n --> <!-- o "No aplica" -->
 - SPEC: SPEC-<!-- NNN --> <!-- o "No aplica" -->
 - ADR: <!-- o "No aplica" -->
 
@@ -26,6 +26,6 @@ Un renglón por escenario del plan de pruebas de la SPEC. Un cambio no está ter
 
 ## Controles
 
-Los checks obligatorios tienen que estar en verde (Gitleaks, actionlint, dependencias, CodeQL, Lint, Tests, SPEC y wiki).
+Los checks obligatorios tienen que estar en verde (Gitleaks, actionlint, dependencias, CodeQL, Lint y Tests).
 - [ ] No hay secretos en el diff (claves y tokens van en variables de entorno o secretos de GitHub).
 - [ ] Si agrega dependencias, están justificadas.

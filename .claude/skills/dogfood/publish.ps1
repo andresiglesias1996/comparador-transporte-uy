@@ -108,7 +108,7 @@ switch ($Mode) {
       ) -join "`n"
       $archivo = New-TemporaryFile; [IO.File]::WriteAllText($archivo, $cuerpo)
       $argumentos = @('issue', 'create', '--title', "[dogfood] $($f.title)", '--body-file', $archivo,
-        '--label', 'type:bug,priority:high,source:dogfood,status:new')
+        '--label', 'type:bug,priority:high,source:dogfood')
       if ($Assignee) { $argumentos += @('--assignee', $Assignee) }
       Invoke-Gh $argumentos
       "Issue creado: $($f.title)"

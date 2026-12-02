@@ -6,15 +6,16 @@ Se trabaja con **git flow**: todo cambio entra a `develop` por **pull request**,
 
 ## 1. Qué camino sigue cada cambio
 
-Lo decide la skill `start-change`, que tiene la tabla de caminos (con o sin SPEC, qué rama) y la confirma con la persona antes de empezar.
+Lo propone la skill `start-change` (con o sin SPEC, qué rama) en una o dos líneas, y la persona lo confirma o lo cambia.
 Los PR se abren con la skill `open-pr`, que tiene los controles a correr antes, el formato del título y cómo completar la plantilla.
 Las reglas de cada camino viven solo en esas skills; este archivo no las repite.
 
 Lo que no cambia:
 
-- **Un issue = un PR.** Todo lo que el cambio necesita (SPEC, investigación, código, tests, validación) va en su PR, cada parte en su commit.
+- **Un issue = un PR.** Todo lo que el cambio necesita (SPEC, investigación, código, tests y wiki) va en su PR, cada parte en su commit.
   Si no entra en un PR, se divide el issue.
-- **Si hay dudas, va con SPEC.**
+- **Una SPEC se aprueba en su issue:** la sesión publica una versión (commit y hash del archivo) y la persona comenta "Aprobada"
+  como registro. El desarrollo arranca cuando la persona lo pide en la sesión. Si la SPEC cambia, es otra versión y se vuelve a aprobar.
 
 ## 2. Ramas
 
@@ -24,11 +25,11 @@ Lo que no cambia:
 | `develop` | Integración. Las ramas de trabajo salen de acá y vuelven acá |
 | `release/AAAA-MM-DD` | Preparar una versión: sale de `develop`, va a `main` y vuelve a `develop` |
 | `hotfix/<tema>` | Arreglo urgente en producción: sale de `main`, va a `main` y después a `develop` |
-| `spec/SPEC-NNN-<slug>` | Cambios con SPEC. SPEC, investigación, prototipo, código y validación van en esta misma rama |
-| `fix/<issue>-<tema>` | Arreglos triviales |
+| `spec/SPEC-NNN-<slug>` | Cambios con SPEC. SPEC, investigación, prototipo, código, tests y wiki van en esta misma rama |
+| `fix/<tema>` | Arreglos chicos |
 | `data/<AAAA-MM-DD>-<tema>` | Actualización de valores |
 | `research/<tema>` | Investigaciones sueltas, sin código. Si la investigación es parte de un cambio, va en la rama de ese cambio |
-| `docs/<tema>` | Wiki, skills y guías (la Action de documentación usa `docs/SPEC-NNN`) |
+| `docs/<tema>` | Wiki, skills y guías |
 | `ci/<tema>` | Workflows y controles |
 | `dependabot/...` | Las crea Dependabot |
 
@@ -60,14 +61,14 @@ fix(api): respeta el límite de una consulta por segundo a Nominatim
 
 ## 4. Lo que hace la persona
 
-1. **Revisa y mergea.** Los agentes abren y actualizan PR, nunca los mergean. La Action `review` deja un comentario que ayuda a revisar:
-   no aprueba ni bloquea.
-2. **Merge con squash** en `develop`: un commit por PR.
-3. **Los checks obligatorios en verde:** `SPEC y wiki`, `Lint`, `Tests`, `Secretos (Gitleaks)`, `Workflows (actionlint)`,
+1. **Aprueba las SPEC** con un comentario "Aprobada" en su issue (el registro) y pide el desarrollo en la sesión.
+2. **Revisa y mergea.** Los agentes abren y actualizan PR, nunca los mergean. Alfred (Action `review`) comenta cada PR con un resumen
+   y hallazgos por línea; no aprueba. Sus hilos se resuelven antes de mergear.
+3. **Merge con squash** en `develop`: un commit por PR.
+4. **Los checks obligatorios en verde:** `Lint`, `Tests`, `Secretos (Gitleaks)`, `Workflows (actionlint)`,
    `Dependencias (SCA)` y `CodeQL`. Si uno falla, se corrige la causa; no se desactiva el control.
-4. **Versión:** cuando `develop` está lista, crea `release/AAAA-MM-DD` desde `develop`, abre el PR a `main` y lo mergea con
+5. **Versión:** cuando `develop` está lista, crea `release/AAAA-MM-DD` desde `develop`, abre el PR a `main` y lo mergea con
    **merge commit** (no squash). Después mergea `main` en `develop` para que no se separen. Un `hotfix/` sigue el mismo camino desde `main`.
-5. **Cierra el issue mergeando el PR de documentación.** Un issue se cierra cuando su cambio queda documentado: la Action `document`
-   abre ese PR con `Closes #N` después del merge en `develop`.
+6. **El issue se cierra solo** al mergear su PR en `develop` (el PR dice `Closes #N`; lo cierra el workflow `close-issues`).
 
 Nunca subas secretos: las claves van en variables de entorno o en los secretos de GitHub y Vercel.
