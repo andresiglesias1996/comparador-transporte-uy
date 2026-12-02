@@ -28,9 +28,10 @@ You are responsible for the result: you check each step yourself and talk with t
 
 ## 1. Check the approval in the issue
 
-The approval lives in the SPEC's issue and is tied to one version of the SPEC file (its content hash). Verify it as
-`github-workflow` says ("Approval"): a valid "Aprobada" after the 🤖 comment that published the version, and the SPEC file at
-`HEAD` with exactly that hash. If anything fails, **stop** and tell the person. Never write the approval yourself.
+The person approves by commenting "Aprobada" on the issue after the 🤖 comment that published the SPEC version (`specify`, step 9).
+It is a check you do together with the person, not a ritual: read the issue (skill `issues`), confirm the approval is there and is
+for the last published version (`git rev-parse HEAD:specs/SPEC-NNN-<slug>.md` matches its `Versión:`), and if anything is unclear,
+ask. Never write the approval yourself.
 
 Then:
 - You must be on the SPEC branch with everything committed (`git status`).
@@ -43,7 +44,8 @@ Then:
 - **Development notes:** `.dev-notes/SPEC-NNN.md` at the root of the worktree (ignored by git), with SPEC, issue, branch and the person's
   decisions so far. Every job reads it before starting and appends an entry when it finishes; you add the person's decisions.
   Pass the path in every prompt. Delete it with the worktree after the merge.
-- **Progress on the issue:** short 🤖 comments at the moments `github-workflow` lists (start, block, new approval, end, PR).
+- **Progress on the issue** (skill `issues`): short 🤖 comments when development starts, on a block, when the SPEC needs a new
+  approval, and when the PR is open.
 - **A project with no base yet** (no `package.json` or test runner): first one development pass that creates only the
   infrastructure the SPEC lists, committed as `chore(repo): base ...`; then the red.
 
@@ -91,6 +93,6 @@ Background jobs cannot ask and wait: when a decision is missing they stop with a
 
 1. Present to the person the problem, the alternatives and your recommendation. Do not decide yourself.
 2. With their decision, update the SPEC (record it in "Cambios durante el desarrollo") and commit.
-3. Any change to the SPEC file is a new version: publish it in the issue (`github-workflow`, "Publish a SPEC version") and wait
-   for a new "Aprobada" before resuming.
+3. Any change to the SPEC file is a new version: publish it in the issue (`specify`, step 9) and wait for the person's "Aprobada"
+   before resuming.
 4. Resume with `SendMessage`: first the tests job if a test changes, then development.

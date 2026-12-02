@@ -21,7 +21,7 @@ issue → SPEC aprobada en el issue → desarrollo con TDD → PR con la wiki al
 | --- | --- |
 | Cualquier pregunta o tarea sobre el proyecto | `search-knowledge` |
 | La persona pide un cambio en el repo (antes de tocar nada) | `start-change` |
-| Buscar o crear un issue, publicar una SPEC o verificar su aprobación | `github-workflow` |
+| Buscar, crear, actualizar o cerrar un issue | `issues` |
 | Hay que abrir un PR | `open-pr` |
 | Falta un dato o hay que investigar algo nuevo | `research` |
 | Hay un issue o una idea para diseñar | `specify` (con `design-screens` si tiene pantallas) |
@@ -56,8 +56,8 @@ Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `op
   Si falta un dato, queda `pendiente` y avisás. Un valor `por-revalidar` o `pendiente` no se usa sin avisar.
 - **El cálculo vive en la vault business.** Si el código no coincide, manda la nota: avisá la diferencia. Cambiar una regla requiere un test.
 - **Terminado es con evidencia:** cada escenario del plan de pruebas de la SPEC tiene su test y su resultado en el PR.
-- **Las personas deciden:** una SPEC se aprueba con un comentario de una persona en su issue (primera palabra "Aprobada") para una
-  versión publicada de la SPEC (el hash de su archivo); si la SPEC cambia, se vuelve a aprobar. Solo
+- **Las personas deciden:** una SPEC se aprueba con un comentario "Aprobada" de la persona en su issue, para la versión publicada;
+  si la SPEC cambia, se vuelve a aprobar. Solo
   una persona mergea un PR. Un agente nunca hace ninguna de las dos cosas. Los comentarios de un agente en GitHub empiezan con "🤖".
 - **La sesión principal responde por el resultado:** revisa el trabajo de los subagentes contra la SPEC antes del PR. No hay scripts
   que validen la SPEC ni los tests: el criterio es de la persona y de la sesión.

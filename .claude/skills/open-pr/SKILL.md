@@ -1,6 +1,6 @@
 ---
 name: open-pr
-description: Opens a pull request in this repo the way the project expects (step 8 of github-workflow) - checks run locally first, base develop, a title in Conventional Commits, the repo template filled in (what changes, traceability, test evidence, deviations, how to try it, checks), Refs or Closes for the issue. Use it whenever a PR is about to be opened, from start-change, develop or by hand. It never merges.
+description: Opens a pull request in this repo the way the project expects and follows it until the merge - checks run locally first, base develop, a title in Conventional Commits, the repo template filled in, Closes for the issue; then Alfred's findings go to the person, and after the merge it checks that the issue was closed. Use it whenever a PR is about to be opened, from start-change, develop or by hand. It never merges.
 ---
 
 # Open a PR
@@ -59,4 +59,8 @@ unless the person asks for a draft.
 - Give the person the PR link.
 - Alfred (Action `review`) comments on every push. Explain each finding to the person before fixing anything: they decide which are
   valid, and you answer and resolve threads only with their OK. Follow "Answering Alfred's findings" in `.claude/skills/review-pr/SKILL.md`.
+- The CI runs lint, tests and the security checks, and dogfood tries the web. Objective errors that break the CI are fixed
+  directly. Do not claim the change is validated while checks are still running.
 - The PR can only be merged when the required checks pass and every thread is resolved. **Do not merge it:** the person does.
+- After the merge, check that the `close-issues` workflow closed the issue of the "Issue:" line. If it failed, say so; do not claim
+  the issue is closed.

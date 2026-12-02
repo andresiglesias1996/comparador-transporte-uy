@@ -1,5 +1,5 @@
 name: Nuevo issue
-description: Un problema, una mejora o una investigación. Mismos campos que la plantilla de la skill github-workflow.
+description: Un problema, una mejora o una investigación. Mismos campos que la plantilla de la skill issues.
 title: '[Tipo] '
 body:
   - type: markdown

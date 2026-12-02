@@ -32,8 +32,7 @@ In one or two lines: what you understood, the path and why. If it goes with a SP
 
 ## Issues
 
-Searching, creating and following issues, SPEC approvals and closing are in `github-workflow`. In short: search before proposing,
-create only with the person's OK, and the `close-issues` workflow closes the issue when its PR is merged into `develop`.
+Searching, creating, updating and closing issues: skill `issues`. The `close-issues` workflow closes an issue when its PR is merged into `develop`.
 
 ## Limits
 

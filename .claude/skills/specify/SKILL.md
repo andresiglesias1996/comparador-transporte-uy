@@ -18,10 +18,10 @@ talk → adjust the SPEC. The SPEC grows with the conversation and is consolidat
 
 ## Start
 
-- **The issue**, with `github-workflow`: search whether one already exists (open or closed) and, if not, propose its text with
-  verifiable criteria and create it with the person's OK. If there is one, read it (`gh issue view N --comments`).
+- **The issue**, with the `issues` skill: search whether one already exists (open or closed) and, if not, propose it and create it
+  with the person's OK. If there is one, read it.
 - Research-only or documentation issues need no SPEC: solve them with `research` or by editing the wiki.
-- **The branch** (`github-workflow`, "SPEC branch"): `spec/SPEC-NNN-<slug>` from an up-to-date `develop`.
+- **The branch:** `spec/SPEC-NNN-<slug>` from an up-to-date `develop` (`NNN`: next free number in `specs/`). One branch per change.
   Copy [spec-template.md](spec-template.md) to `specs/SPEC-NNN-<slug>.md` with only the header and the problem as understood so far.
   Research notes and prototypes also go on this branch.
 
@@ -56,9 +56,19 @@ When the person agrees the design is complete:
 1. **Consolidate:** reread the SPEC as a whole; it must read as one document, not a log of rounds. "Preguntas abiertas" is empty or says
    what stays open on purpose. Sections that do not apply are removed or say "No aplica".
 2. Check that the SPEC's criteria keep the intent of the issue's criteria.
-3. **Publish the version** with `github-workflow` ("Publish a SPEC version"): commit, push and a 🤖 comment on the issue with the
-   commit, the hash of the SPEC file and a summary. The approval is for that exact version; any later change is a new version.
-4. **Approval is the person's.** Never write the approval comment. When they approve, `develop` takes over.
+3. **Publish the version.** Commit and push, then identify it by the commit and the hash of the SPEC file's content (a rebase
+   does not change it):
+
+   ```powershell
+   git log -1 --format=%h -- specs/SPEC-NNN-<slug>.md
+   git rev-parse HEAD:specs/SPEC-NNN-<slug>.md
+   ```
+
+   Comment on the issue (skill `issues`): SPEC id, link to the file on the branch, commit, `Versión: <hash>`, a short summary of
+   what was decided and "Para aprobar esta versión, comentá `Aprobada`." It is not offered for approval with open questions that
+   block the implementation.
+4. **Approval is the person's** (what counts as one: `develop`, step 1). Never write it. Any later change to the SPEC file is a
+   new version: publish it again with what changed.
 
 ## Rules
 

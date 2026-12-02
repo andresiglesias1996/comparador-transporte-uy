@@ -1,4 +1,4 @@
-<!-- Plantilla del cuerpo de un issue (skill github-workflow). El título: "[Tipo] qué se quiere lograr". -->
+<!-- Plantilla del cuerpo de un issue (skill issues). El título: "[Tipo] qué se quiere lograr". -->
 
 ## Problema
 
