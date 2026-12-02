@@ -1,6 +1,6 @@
 ---
 name: develop
-description: Builds a SPEC approved in its issue, with TDD and two background jobs (Sonnet, in a separate worktree of the SPEC branch) that run one after the other; first one writes the tests and checks that they fail, then another implements until they pass without touching the tests. The main session checks the result against the SPEC, updates the wiki in the same branch and opens the PR. Use it when the person asks to develop or build a SPEC.
+description: Builds an approved SPEC when the person asks for it in the session, with TDD and two background jobs (Sonnet, in a separate worktree of the SPEC branch) that run one after the other; first one writes the tests and checks that they fail, then another implements until they pass without touching the tests. The main session checks the result against the SPEC, updates the wiki in the same branch and opens the PR. Use it when the person asks to develop or build a SPEC.
 ---
 
 # Develop a SPEC (TDD)
@@ -26,12 +26,15 @@ You are responsible for the result: you check each step yourself and talk with t
 | Verification | Tests job | Quality of the tests; mutation testing where the plan asks for it |
 | Audit | Orchestrator (you) | The SPEC is met |
 
-## 1. Check the approval in the issue
+## 1. The go-ahead and the record
 
-The person approves by commenting "Aprobada" on the issue after the 🤖 comment that published the SPEC version (`specify`, step 9).
-It is a check you do together with the person, not a ritual: read the issue (skill `issues`), confirm the approval is there and is
-for the last published version (`git rev-parse HEAD:specs/SPEC-NNN-<slug>.md` matches its `Versión:`), and if anything is unclear,
-ask. Never write the approval yourself.
+- **The go-ahead is the person's, in the session** ("desarrollá la SPEC-NNN"). A comment on GitHub never starts development
+  on its own, whoever writes it.
+- **The "Aprobada" on the issue is the record** of which version they approved. Read the issue (skill `issues`): if their
+  "Aprobada" for the last published version is missing, ask them to leave it before launching the jobs.
+- **Same version:** `git rev-parse HEAD:specs/SPEC-NNN-<slug>.md` must match the `Versión:` of the last 🤖 publication comment.
+  If not, the SPEC changed after they approved it: tell them and publish the new version (`specify`, step 9).
+- Never write the approval yourself.
 
 Then:
 - You must be on the SPEC branch with everything committed (`git status`).

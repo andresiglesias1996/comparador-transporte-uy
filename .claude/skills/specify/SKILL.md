@@ -67,7 +67,8 @@ When the person agrees the design is complete:
    Comment on the issue (skill `issues`): SPEC id, link to the file on the branch, commit, `Versión: <hash>`, a short summary of
    what was decided and "Para aprobar esta versión, comentá `Aprobada`." It is not offered for approval with open questions that
    block the implementation.
-4. **Approval is the person's** (what counts as one: `develop`, step 1). Never write it. Any later change to the SPEC file is a
+4. **Approval is the person's:** their "Aprobada" on the issue is the record, and development starts when they ask for it in
+   the session (`develop`, step 1). Never write it. Any later change to the SPEC file is a
    new version: publish it again with what changed.
 
 ## Rules

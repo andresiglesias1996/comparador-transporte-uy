@@ -13,7 +13,7 @@ Etapa 0: el esqueleto del monorepo y el flujo de trabajo están armados; las vau
 Cada cambio sigue el flujo **issue → SPEC → desarrollo → PR**:
 
 1. **Planificación** (skill `specify`, en el chat): conversamos el problema, investigamos el repo y las vaults, vemos alternativas y
-   decidimos juntos. La sesión escribe la SPEC con lo acordado y la enlaza en el issue. **Vos la aprobás comentando "Aprobada" en el issue.**
+   decidimos juntos. La sesión escribe la SPEC con lo acordado y la enlaza en el issue. **Vos la aprobás comentando "Aprobada" en el issue** (queda el registro) y pedís el desarrollo en la sesión.
 2. **Desarrollo** (skill `develop`): un subagente escribe los tests y otro implementa, en segundo plano. La sesión principal revisa
    el resultado contra la SPEC, actualiza la wiki en la misma rama y abre el PR.
 3. **PR:** Alfred lo revisa. **Vos lo mergeás** y el issue se cierra solo.

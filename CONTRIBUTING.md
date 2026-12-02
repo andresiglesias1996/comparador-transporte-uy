@@ -14,8 +14,8 @@ Lo que no cambia:
 
 - **Un issue = un PR.** Todo lo que el cambio necesita (SPEC, investigación, código, tests y wiki) va en su PR, cada parte en su commit.
   Si no entra en un PR, se divide el issue.
-- **Una SPEC se aprueba en su issue:** la sesión publica una versión (commit y hash del archivo) y una persona comenta "Aprobada".
-  Si la SPEC cambia, es otra versión y se vuelve a aprobar.
+- **Una SPEC se aprueba en su issue:** la sesión publica una versión (commit y hash del archivo) y la persona comenta "Aprobada"
+  como registro. El desarrollo arranca cuando la persona lo pide en la sesión. Si la SPEC cambia, es otra versión y se vuelve a aprobar.
 
 ## 2. Ramas
 
@@ -61,7 +61,7 @@ fix(api): respeta el límite de una consulta por segundo a Nominatim
 
 ## 4. Lo que hace la persona
 
-1. **Aprueba las SPEC** con un comentario en su issue que empieza con "Aprobada".
+1. **Aprueba las SPEC** con un comentario "Aprobada" en su issue (el registro) y pide el desarrollo en la sesión.
 2. **Revisa y mergea.** Los agentes abren y actualizan PR, nunca los mergean. Alfred (Action `review`) comenta cada PR con un resumen
    y hallazgos por línea; no aprueba. Sus hilos se resuelven antes de mergear.
 3. **Merge con squash** en `develop`: un commit por PR.

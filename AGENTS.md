@@ -56,8 +56,8 @@ Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `op
   Si falta un dato, queda `pendiente` y avisás. Un valor `por-revalidar` o `pendiente` no se usa sin avisar.
 - **El cálculo vive en la vault business.** Si el código no coincide, manda la nota: avisá la diferencia. Cambiar una regla requiere un test.
 - **Terminado es con evidencia:** cada escenario del plan de pruebas de la SPEC tiene su test y su resultado en el PR.
-- **Las personas deciden:** una SPEC se aprueba con un comentario "Aprobada" de la persona en su issue, para la versión publicada;
-  si la SPEC cambia, se vuelve a aprobar. Solo
+- **Las personas deciden:** el desarrollo de una SPEC arranca cuando la persona lo pide en la sesión; su comentario "Aprobada" en
+  el issue deja el registro de la versión aprobada (si la SPEC cambia, se vuelve a aprobar). Solo
   una persona mergea un PR. Un agente nunca hace ninguna de las dos cosas. Los comentarios de un agente en GitHub empiezan con "🤖".
 - **La sesión principal responde por el resultado:** revisa el trabajo de los subagentes contra la SPEC antes del PR. No hay scripts
   que validen la SPEC ni los tests: el criterio es de la persona y de la sesión.

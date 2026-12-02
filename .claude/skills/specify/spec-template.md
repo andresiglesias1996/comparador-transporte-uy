@@ -9,7 +9,8 @@ creada: AAAA-MM-DD
 
 > **La escribe el orquestador (la sesión principal) con lo que se acordó en la conversación con la persona.** La persona no tiene que
 > traer las decisiones técnicas: se exploran y se toman juntos, y acá quedan registradas, explicadas en palabras simples, para que la
-> persona las revise y apruebe la SPEC con un comentario "Aprobada" en el issue. Si después cambia, se vuelve a aprobar ahí.
+> persona las revise. Su comentario "Aprobada" en el issue deja el registro de la versión aprobada; el desarrollo arranca cuando la
+> persona lo pide en la sesión. Si la SPEC cambia después, se vuelve a aprobar.
 > Se completa por rondas, a medida que avanza la conversación; al final se consolida en un solo documento.
 > Las secciones que no aplican se borran o dicen "No aplica".
 
