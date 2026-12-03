@@ -32,7 +32,7 @@ Lo que no cambia:
 | `develop` | Integración. Las ramas de trabajo salen de acá y vuelven acá |
 | `release/AAAA-MM-DD` | Preparar una versión: sale de `develop`, va a `main` y vuelve a `develop` |
 | `hotfix/<tema>` | Arreglo urgente en producción: sale de `main`, va a `main` y después a `develop` |
-| `spec/SPEC-NNN-<slug>` | Cambios medianos y grandes. SPEC, plan, investigación, prototipo, código, tests y wiki van en esta misma rama (el grande abre un PR por fase desde ella) |
+| `spec/SPEC-NNN-<slug>` | Cambios medianos y grandes. SPEC, plan, investigación, prototipo, código, tests y wiki van en esta misma rama. En un grande, cada fase después de la primera sale de `develop` actualizada como `spec/SPEC-NNN-<slug>-fN` |
 | `fix/<tema>` | Bugs y arreglos chicos |
 | `data/<AAAA-MM-DD>-<tema>` | Actualización de valores |
 | `research/<tema>` | Investigaciones sueltas, sin código. Si la investigación es parte de un cambio, va en la rama de ese cambio |
