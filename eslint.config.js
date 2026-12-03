@@ -46,10 +46,13 @@ export default defineConfig(
       'no-warning-comments': ['error', { terms: ['todo', 'fixme'], location: 'start' }],
       'no-restricted-syntax': [
         'error',
-        {
-          selector: "NewExpression[callee.name='Error'] > Literal[value='no implementado']",
+        ...[
+          ':matches(NewExpression, CallExpression)[callee.name="Error"] > Literal[value=/no implementado/i]',
+          ':matches(NewExpression, CallExpression)[callee.name="Error"] > TemplateLiteral > TemplateElement[value.raw=/no implementado/i]',
+        ].map((selector) => ({
+          selector,
           message: 'Esqueleto sin implementar: el desarrollo lo completa antes del PR.',
-        },
+        })),
       ],
     },
   },
