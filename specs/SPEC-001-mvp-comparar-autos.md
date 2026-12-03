@@ -42,8 +42,10 @@ todavía no muestra nada útil: este es su primer MVP, con foco en el auto eléc
   - el consumo del Onix y del HB20 (PBEV 2026 de INMETRO);
   - el mantenimiento del Onix (services a precio fijo).
 
-  **Faltan** (`pendiente`): el consumo del Dongfeng Nammi y del Renault Kwid, y el mantenimiento del Nammi, el HB20 y el Kwid.
-  Ver "Preguntas abiertas".
+  Con dato de otro país, provisorio y `por-revalidar`: el consumo del Dongfeng Nammi (ficha homologada de Chile, 6,7 km/kWh) y el
+  del Renault Kwid (ficha de Renault Argentina, 15,4 / 22,7 km/l).
+
+  Sin dato: el mantenimiento del Nammi, el HB20 y el Kwid. Se usa el de un auto parecido, marcado `aproximado` (ver decisiones).
 
 ## Alternativas y decisión
 
@@ -58,6 +60,7 @@ Decisiones de producto que tomó la persona:
 | Dónde se carga el eléctrico | **Lo elige la persona** (en casa con tarifa simple de UTE, en casa con doble horario o en cargadores públicos) y el cálculo de la energía cambia según lo que elija | Cambia mucho el costo de la energía |
 | Para qué parte del país | **Todo Uruguay** | La patente, la nafta y la luz tienen precio nacional. El seguro se toma como un valor de referencia nacional |
 | Datos que faltan en Uruguay | **Dato de Brasil como provisorio**, marcado `por-revalidar` y avisado en la web | Permite avanzar; se reemplaza cuando se consiga el dato de URSEA o un presupuesto de un concesionario |
+| Autos del catálogo con datos que faltan (2026-12-02) | **Buscar una vez más el consumo y, para el mantenimiento que falta, usar el de un auto parecido**, marcado `aproximado` y avisado en la web. El consumo del Nammi (Chile) y del Kwid (Argentina) entran como `por-revalidar` | Se descartaron dejarlos sin poder elegirlos y sacarlos del catálogo: son de los más vendidos |
 
 Supuestos de cálculo que propuso el orquestador y **confirmó la persona** (2026-12-01). La persona preguntó por el descuento de patente
 del eléctrico: ya está en R-05 (3 % contra 5 % en 0 km). Las exoneraciones de cada intendencia y la patente 2027 quedan `pendiente`.
@@ -73,14 +76,14 @@ del eléctrico: ya está en R-05 (3 % contra 5 % en 0 km). Las exoneraciones de 
 | Patente | Alícuota sobre el precio del auto sin IVA (precio / 1,22). Eléctrico 3 %, nafta 0 km 5 %, nafta usado 4,5 % | Patente en pesos por modelo: no hay fuente |
 | Recomendación | El auto del vs con menor costo total mensual. Si el otro está a menos de 5 % de distancia, la web dice que están parejos y explica en qué gana cada uno | Recomendar siempre el más barato aunque la diferencia sea mínima |
 
-Supuestos nuevos del catálogo, **propuestos por el orquestador y sin confirmar** (2026-12-02):
+Supuestos nuevos del catálogo que propuso el orquestador (2026-12-02). La persona eligió cómo tratar los datos que faltan; el resto
+queda para revisar con la SPEC:
 
 | Tema | Propuesta | Alternativa descartada |
 | --- | --- | --- |
-| Mantenimiento del Yuan Pro | El mismo service de BYD que el Seagull (USD 130 cada 20.000 km): la fuente habla de BYD en general | Dejarlo `pendiente`: el dato ya es de la marca |
+| Mantenimiento que falta | Yuan Pro y Nammi: el service de BYD (USD 130 cada 20.000 km), porque la fuente habla de BYD en general y el Nammi es un eléctrico chico parecido. HB20 y Kwid: los services del Onix de Brasil, porque son autos a nafta 1.0 del mismo segmento. Todos `aproximado` | Dejarlos `pendiente` (decisión de la persona) |
 | Viabilidad del eléctrico | Si el recorrido más largo del día (ida y vuelta, si lo es) supera la autonomía declarada, la web avisa que ese auto no llega sin cargar en el camino. Muestra el ciclo (CLTC o NEDC) y dice que la autonomía real suele ser menor | Inventar un porcentaje de autonomía real: no hay fuente |
 | Varios vs | Los recorridos y el lugar de carga se cargan una vez y quedan para todos los vs. La persona cambia uno de los dos autos o arma otro vs, y los vs que ya hizo en la visita quedan en una lista corta para volver | Empezar de cero en cada vs: obliga a cargar los recorridos otra vez |
-| Autos con datos que faltan | Ver "Preguntas abiertas": lo decide la persona | — |
 
 ## Qué se hace
 
@@ -144,8 +147,8 @@ Valores y fuentes en `packages/data` y en la nota de valores vigentes de la vaul
   - Pública: `kWh_mes × 10,4 + (kWh_mes / batería_kWh) × 54,8`.
 - **R-03 nafta:** `litros_mes = km_ciudad / km_por_litro_ciudad + km_ruta / km_por_litro_ruta` y `costo = litros_mes × 90,45`.
 - **R-04 mantenimiento:** `km_mes × monto_por_intervalo / intervalo_km × cotización` de la moneda del monto.
-  - BYD (Seagull y Yuan Pro): USD 130 cada 20.000 km.
-  - Onix (nuevo y usado): R$ 4.524 cada 60.000 km, con el real a 7,25 $.
+  - BYD (Seagull; también Yuan Pro y Nammi, `aproximado`): USD 130 cada 20.000 km.
+  - Onix (nuevo y usado; también HB20 y Kwid, `aproximado`): R$ 4.524 cada 60.000 km, con el real a 7,25 $.
 - **R-05 patente:** `precio_USD / 1,22 × alícuota × dólar / 12`.
 - **R-06 seguro:** `16.625 / 12` para cada auto.
 - **R-07 depreciación:** `precio_USD × (1 − (1 − tasa)^5) / 60 × dólar`, con tasa 6,9 % (0 km) o 10 % (usado).
@@ -161,11 +164,11 @@ El dólar es 40,188 $ (interbancario al 30/10/2026).
 | Auto | Precio USD | Consumo | Batería y autonomía | Mantenimiento | Patente | Depreciación |
 | --- | --- | --- | --- | --- | --- | --- |
 | BYD Seagull EV300 | 18.990 | 9,4 kWh/100 km | 30,08 kWh; 300 km CLTC | BYD | 3 % | 6,9 % |
-| BYD Yuan Pro GS | 27.990 | 12,2 kWh/100 km | 45,12 kWh; 380 km NEDC | BYD (sin confirmar) | 3 % | 6,9 % |
-| Dongfeng Nammi 330 | 18.990 | `pendiente` | 31,4 kWh; 330 km CLTC | `pendiente` | 3 % | 6,9 % |
+| BYD Yuan Pro GS | 27.990 | 12,2 kWh/100 km | 45,12 kWh; 380 km NEDC | BYD (aproximado) | 3 % | 6,9 % |
+| Dongfeng Nammi 330 | 18.990 | 14,93 kWh/100 km (6,7 km/kWh, Chile) | 31,4 kWh; 330 km CLTC (237 km WLTP) | BYD (aproximado) | 3 % | 6,9 % |
 | Chevrolet Onix LT 1.0 | 18.990 | 13,7 / 17,7 km/l (Brasil) | — | Onix (Brasil) | 5 % | 6,9 % |
-| Hyundai HB20 1.0 Comfort | 16.990 | 13,3 / 15,4 km/l (Brasil) | — | `pendiente` | 5 % | 6,9 % |
-| Renault Kwid Evolution 1.0 SCe | 14.500 | `pendiente` | — | `pendiente` | 5 % | 6,9 % |
+| Hyundai HB20 1.0 Comfort | 16.990 | 13,3 / 15,4 km/l (Brasil) | — | Onix (aproximado) | 5 % | 6,9 % |
+| Renault Kwid Evolution 1.0 SCe | 14.500 | 15,4 / 22,7 km/l (Argentina) | — | Onix (aproximado) | 5 % | 6,9 % |
 | Chevrolet Onix usado 2018-2021 | 11.495 | 13,7 / 17,7 km/l (Brasil) | — | Onix (Brasil) | 4,5 % | 10 % |
 
 ## Componentes afectados
@@ -203,7 +206,7 @@ export interface Fuente {
   nombre: string        // "Decreto 339/2025 (IMPO)"
   url: string
   fechaDato: string     // AAAA-MM-DD
-  pais: 'UY' | 'BR'
+  pais: 'UY' | 'BR' | 'AR' | 'CL'
 }
 
 export interface Valor {
@@ -393,7 +396,8 @@ export function recomendar(a: CostoAuto, b: CostoAuto): Recomendacion   // R-09;
 - Sin recorridos: se pide cargar el primero, y la web arranca con uno vacío.
 - 0 km por mes no puede pasar, porque la validación exige km > 0.
 - El mismo auto dos veces: no se puede elegir; el catálogo lo muestra ya elegido.
-- Un auto con un dato `pendiente` que el cálculo necesita: depende de la decisión de "Preguntas abiertas".
+- Un auto con un dato `pendiente` que el cálculo necesita no se puede elegir para un vs y el catálogo dice qué le falta. Hoy
+  ninguno de los siete está así: es para cuando un dato venza o se saque.
 
 ### Tests (dónde)
 
@@ -430,7 +434,7 @@ export function recomendar(a: CostoAuto, b: CostoAuto): Recomendacion   // R-09;
   - `vs-electricos`: Seagull vs Yuan Pro con E-1 (E-10);
   - `vs-carga-publica`: Seagull vs Onix LT con E-1 y carga pública;
   - `vs-no-llega`: Seagull vs Yuan Pro con E-11 (el Seagull no llega);
-  - `vs-parejos`: dos autos a menos de 5 %;
+  - `vs-parejos`: Kwid vs Onix usado con E-1 (E-4, a 2,5 %);
   - `varios-vs`: después de tres vs, con la lista para volver;
   - `error-validacion`: distancia 0.
 - **Criterios de éxito:**
@@ -473,16 +477,15 @@ Borrador. Los resultados esperados se calcularon a mano con las reglas R-01 a R-
 | E-1 | Eléctrico contra nafta | Seagull vs Onix LT. 20 km, ida y vuelta, 5 por semana, ciudad, carga en casa con tarifa simple | 866,67 km/mes. Totales: Seagull 7.838,74 $; Onix LT 14.010,55 $. Recomienda el Seagull | CA-3, CA-4, CA-7, R-01 a R-09 | Cálculo a mano |
 | E-2 | Lugar de carga | E-1 con doble horario y con pública | Energía del Seagull 474,19 $ y 995,67 $; el Onix no cambia | CA-5 | Cálculo a mano |
 | E-3 | Ciudad y ruta | E-1 más 100 km, ida y vuelta, 1 por semana, ruta | 1.733,33 km/mes; Onix 112,22 l/mes; nafta 10.150,71 $ | CA-6 | Cálculo a mano |
-| E-4 | Parejos | Totales inventados a 3 % de distancia | Dice que están parejos | CA-7 | Regla R-09 |
+| E-4 | Parejos | Kwid vs Onix usado con E-1 | Kwid 11.858,73 $; Onix usado 12.154,00 $; diferencia 295,27 $ (2,5 %): dice que están parejos y que el Kwid gana en nafta | CA-7 | Cálculo a mano |
 | E-5 | Entradas inválidas | Distancia 0, 15 veces por semana, sin recorridos | No calcula y dice qué corregir | CA-11 | Criterio |
 | E-6 | Fuentes y avisos | Cualquier cálculo | Cada valor muestra fuente y fecha; los datos de Brasil y los aproximados con aviso | CA-10 | `packages/data` |
 | E-7 | Celular | Viewport de 375 px | Se pueden elegir dos autos, cargar un recorrido y ver los resultados sin scroll horizontal | CA-12 | Inspección (E2E) |
 | E-9 | Galería solo en desarrollo | Build de producción | El build no incluye el código de la galería, y `/galeria` muestra la portada | CA-13 | Criterio |
 | E-10 | Dos eléctricos | Seagull vs Yuan Pro con E-1 | Yuan Pro: energía 1.090,26 $, mantenimiento 226,39 $, patente 2.305,05 $, seguro 1.385,42 $, depreciación 5.634,87 $, total 10.641,99 $. Recomienda el Seagull por 2.803,25 $ al mes; donde más gana es la depreciación. Con pública, energía del Yuan Pro 1.228,04 $ (batería 45,12 kWh) | CA-4, CA-5, CA-7 | Cálculo a mano |
 | E-11 | Viabilidad | Seagull vs Yuan Pro; un recorrido de 160 km, ida y vuelta, 1 por semana, ruta | Recorrido más largo del día: 320 km. El Seagull (300 km CLTC) no llega; el Yuan Pro (380 km NEDC) sí | CA-8, R-10 | Cálculo a mano |
+| E-13 | Autos con datos de otro país | E-1 para el Nammi, el HB20 y el Kwid | Nammi 8.332,52 $ (energía 1.333,82 $). HB20 13.505,49 $ (nafta 5.893,99 $, mantenimiento 473,76 $). Kwid 11.858,73 $ (nafta 5.090,26 $). Cada uno avisa su dato de otro país y su mantenimiento aproximado | CA-4, CA-10 | Cálculo a mano |
 | E-12 | Catálogo y vs | Elegir el Seagull dos veces; armar Seagull vs Onix LT y cambiar el Onix por el HB20 | No deja elegir el mismo auto dos veces; al cambiar de auto los recorridos siguen y el vs anterior queda en la lista | CA-1, CA-2, CA-9 | Criterio |
-
-Los oráculos del HB20, el Nammi y el Kwid se calculan cuando se decida qué hacer con sus datos que faltan.
 
 Mutation testing: aplica a `packages/engine` (reglas R-01 a R-10).
 
@@ -491,22 +494,16 @@ Mutation testing: aplica a `packages/engine` (reglas R-01 a R-10).
 - Entre un eléctrico y un nafta de precio parecido, el eléctrico gana casi siempre: la depreciación empata y el eléctrico gasta mucho
   menos en energía. Es lo que dicen los datos, pero conviene revisarlo con datos verificados.
 - Los valores de Brasil y los aproximados pueden mover los totales. La web los avisa.
+- El consumo del Nammi es homologado y los de los BYD no dicen el ciclo: el Nammi puede salir peor parado de lo que es.
 - La autonomía CLTC y NEDC es optimista: un eléctrico puede no llegar aunque R-10 diga que sí. La web lo avisa.
 - La tarifa de carga pública vence el 31/12/2026: hay que revalidarla en enero.
 - Los precios 0 km cambian seguido: se revisan antes de publicar.
 
 ## Preguntas abiertas
 
-- **Autos con datos que faltan (decide la persona):** el Nammi y el Kwid no tienen consumo con fuente, y el Nammi, el HB20 y el Kwid
-  no tienen mantenimiento. Opciones:
-  1. buscar una vez más el consumo del Nammi y del Kwid, y para el mantenimiento que falta usar el de un auto parecido (BYD para el
-     Nammi, Onix de Brasil para el HB20 y el Kwid), marcado `aproximado` y con aviso;
-  2. dejarlos en el catálogo con "faltan datos" y sin poder elegirlos para un vs hasta tenerlos;
-  3. sacarlos del catálogo del MVP.
-- Mantenimiento del Yuan Pro con el service de BYD: falta que la persona lo confirme.
 - Viabilidad: si se avisa al superar la autonomía declarada o antes (por ejemplo, con un margen). No hay fuente para el margen.
 - Abiertas a propósito (no frenan el desarrollo, la web las avisa):
-  - consumo de los autos a nafta y mantenimiento en Uruguay;
+  - consumo de los autos en Uruguay (los de Brasil, Chile y Argentina) y mantenimiento de cada modelo;
   - autonomía WLTP de los eléctricos;
   - IVA de la tarifa de UTE;
   - exoneraciones de patente de cada intendencia y patente 2027;
