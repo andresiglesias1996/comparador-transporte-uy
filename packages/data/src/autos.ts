@@ -39,6 +39,7 @@ const AUTOBLOG_PRECIOS: Fuente = {
   url: 'https://www.autoblog.com.uy/p/precios-0km.html',
   fechaDato: '2026-12-01',
   pais: 'UY',
+  oficial: false,
 }
 
 const AUTOBLOG_SEAGULL: Fuente = {
@@ -46,6 +47,7 @@ const AUTOBLOG_SEAGULL: Fuente = {
   url: 'https://www.autoblog.com.uy/2024/10/lanzamiento-byd-seagull-my2025.html',
   fechaDato: '2024-10-16',
   pais: 'UY',
+  oficial: false,
 }
 
 const AUTOBLOG_YUAN_PRO: Fuente = {
@@ -53,6 +55,7 @@ const AUTOBLOG_YUAN_PRO: Fuente = {
   url: 'https://www.autoblog.com.uy/2024/08/lanzamiento-byd-yuan-pro.html',
   fechaDato: '2024-08-07',
   pais: 'UY',
+  oficial: false,
 }
 
 const AUTOBLOG_NAMMI: Fuente = {
@@ -60,6 +63,7 @@ const AUTOBLOG_NAMMI: Fuente = {
   url: 'https://www.autoblog.com.uy/2026/05/lanzamiento-dongfeng-nammi-330-314-kwh.html',
   fechaDato: '2026-05-18',
   pais: 'UY',
+  oficial: false,
 }
 
 const FICHA_NAMMI_CHILE: Fuente = {
@@ -67,6 +71,7 @@ const FICHA_NAMMI_CHILE: Fuente = {
   url: 'https://callegari.cl/wp-content/uploads/2025/12/Ficha-Tecnica-Dongfeng-Nammi-Full-Lineup-L.pdf',
   fechaDato: '2025-12-01',
   pais: 'CL',
+  oficial: false,
 }
 
 const INMETRO_PBEV: Fuente = {
@@ -74,6 +79,7 @@ const INMETRO_PBEV: Fuente = {
   url: 'https://static.ndmais.com.br/2026/03/Tabela-PBEV-2026_27_FEV-REV05-2-2.pdf',
   fechaDato: '2026-02-27',
   pais: 'BR',
+  oficial: false,
 }
 
 const RENAULT_ARGENTINA: Fuente = {
@@ -81,6 +87,7 @@ const RENAULT_ARGENTINA: Fuente = {
   url: 'https://www.renault.com.ar/automoviles/kwid-ice/motor.html',
   fechaDato: '2026-12-02',
   pais: 'AR',
+  oficial: false,
 }
 
 const MERCADO_LIBRE_ONIX: Fuente = {
@@ -88,6 +95,7 @@ const MERCADO_LIBRE_ONIX: Fuente = {
   url: 'https://autos.mercadolibre.com.uy/chevrolet/onix/2018-2021/',
   fechaDato: '2026-12-01',
   pais: 'UY',
+  oficial: false,
 }
 
 const SERVICE_BYD: Fuente = {
@@ -95,6 +103,7 @@ const SERVICE_BYD: Fuente = {
   url: 'https://datosuruguay.com/autos-electricos/byd/experiencias/mantenimiento-y-fallas?page=3',
   fechaDato: '2026-12-01',
   pais: 'UY',
+  oficial: false,
 }
 
 const SERVICE_ONIX_BRASIL: Fuente = {
@@ -102,6 +111,7 @@ const SERVICE_ONIX_BRASIL: Fuente = {
   url: 'https://trocandomarcha.com.br/revisao-do-onix-preco/',
   fechaDato: '2026-12-01',
   pais: 'BR',
+  oficial: false,
 }
 
 function valor(

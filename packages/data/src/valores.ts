@@ -5,6 +5,8 @@ export interface Fuente {
   url: string
   fechaDato: string
   pais: 'UY' | 'BR' | 'AR' | 'CL'
+  // Organismo público uruguayo: la web muestra su nombre; las demás fuentes no se nombran.
+  oficial: boolean
 }
 
 export interface Valor {
@@ -38,6 +40,7 @@ const DGI_COTIZACIONES: Fuente = {
   url: 'https://www.gub.uy/direccion-general-impositiva/datos-y-estadisticas/datos/cotizaciones-interbancarias',
   fechaDato: '2026-10-30',
   pais: 'UY',
+  oficial: true,
 }
 
 const UTE_DECRETO: Fuente = {
@@ -45,6 +48,7 @@ const UTE_DECRETO: Fuente = {
   url: 'https://www.impo.com.uy/bases/decretos/339-2025',
   fechaDato: '2026-01-01',
   pais: 'UY',
+  oficial: true,
 }
 
 const UTE_PUBLICA: Fuente = {
@@ -52,6 +56,7 @@ const UTE_PUBLICA: Fuente = {
   url: 'https://www.elobservador.com.uy/ute-aplico-un-nuevo-ajuste-el-precio-la-carga-vehiculos-electricos-la-red-publica-n6030591',
   fechaDato: '2026-01-10',
   pais: 'UY',
+  oficial: false,
 }
 
 const MIEM_PATENTE: Fuente = {
@@ -59,6 +64,7 @@ const MIEM_PATENTE: Fuente = {
   url: 'https://www.gub.uy/ministerio-industria-energia-mineria/politicas-y-gestion/otros-beneficios-aplicables-ve',
   fechaDato: '2026-01-01',
   pais: 'UY',
+  oficial: true,
 }
 
 const CUANTO_ME_CUESTA_SEGURO: Fuente = {
@@ -66,6 +72,7 @@ const CUANTO_ME_CUESTA_SEGURO: Fuente = {
   url: 'https://cuantomecuesta.com/uy/seguro-automotor/',
   fechaDato: '2026-04-01',
   pais: 'UY',
+  oficial: false,
 }
 
 const CUANTO_ME_CUESTA_AUTO: Fuente = {
@@ -73,6 +80,7 @@ const CUANTO_ME_CUESTA_AUTO: Fuente = {
   url: 'https://cuantomecuesta.com/uy/comprar-auto/',
   fechaDato: '2026-04-01',
   pais: 'UY',
+  oficial: false,
 }
 
 export const VALORES: Record<IdValor, Valor & { id: IdValor }> = {
@@ -96,6 +104,7 @@ export const VALORES: Record<IdValor, Valor & { id: IdValor }> = {
       url: 'https://exchangerate.guru/brl/uyu/',
       fechaDato: '2026-11-12',
       pais: 'UY',
+      oficial: false,
     },
     vigenteDesde: '2026-11-12',
     vigenteHasta: null,
@@ -111,6 +120,7 @@ export const VALORES: Record<IdValor, Valor & { id: IdValor }> = {
       url: 'https://www.gub.uy/direccion-general-impositiva',
       fechaDato: '2026-12-03',
       pais: 'UY',
+      oficial: true,
     },
     vigenteDesde: null,
     vigenteHasta: null,
@@ -166,6 +176,7 @@ export const VALORES: Record<IdValor, Valor & { id: IdValor }> = {
       url: 'https://www.gub.uy/presidencia/comunicacion/noticias/combustibles-ejecutivo-continua-estrategia-amortiguacion-fija-precios-debajo',
       fechaDato: '2026-09-30',
       pais: 'UY',
+      oficial: true,
     },
     vigenteDesde: '2026-10-01',
     vigenteHasta: null,

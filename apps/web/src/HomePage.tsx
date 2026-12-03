@@ -149,7 +149,7 @@ function fuente(etiqueta: string, valor: string, v: Valor): FuenteValor {
   return {
     etiqueta,
     valor,
-    fuente: v.fuente?.nombre ?? 'Sin fuente',
+    fuente: v.fuente?.oficial ? v.fuente.nombre : null,
     fecha: v.fuente?.fechaDato ?? 'sin fecha',
     estado: v.estado,
   }

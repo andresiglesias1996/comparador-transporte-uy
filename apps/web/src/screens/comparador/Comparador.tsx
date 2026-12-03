@@ -522,7 +522,8 @@ function Vs({ p }: { p: ComparadorProps }) {
               <ul className="mt-1 space-y-1">
                 {x.fuentes.map((f) => (
                   <li key={f.etiqueta}>
-                    <span className="font-medium">{f.etiqueta}:</span> {f.valor}. {f.fuente},{' '}
+                    <span className="font-medium">{f.etiqueta}:</span> {f.valor}.{' '}
+                    {f.fuente ? `${f.fuente}, ` : ''}
                     {f.fecha}.
                     <Badge
                       variant={f.estado === 'verificado' ? 'secondary' : 'outline'}

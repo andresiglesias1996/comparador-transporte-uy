@@ -31,7 +31,6 @@ interface Def {
   mant: 'BYD' | 'Onix'
   mantEstado: Estado
   consumoEstado: Estado
-  consumoFuente: string
   consumo?: number
   bateria?: number
   autonomia?: number
@@ -40,7 +39,6 @@ interface Def {
   kmlRuta?: number
   consumoTexto: string
   avisos: string[]
-  precioFuente: string
   precioEstado: Estado
 }
 
@@ -56,14 +54,12 @@ const DEFS: Def[] = [
     mant: 'BYD',
     mantEstado: 'secundario',
     consumoEstado: 'secundario',
-    consumoFuente: 'Prensa uruguaya, sin ciclo de consumo',
     consumo: 9.4,
     bateria: 30.08,
     autonomia: 300,
     ciclo: 'CLTC',
     consumoTexto: '9,4 kWh/100 km',
     avisos: ['Consumo de fuente secundaria'],
-    precioFuente: 'Autoblog, 0 km',
     precioEstado: 'verificado',
   },
   {
@@ -77,14 +73,12 @@ const DEFS: Def[] = [
     mant: 'BYD',
     mantEstado: 'aproximado',
     consumoEstado: 'secundario',
-    consumoFuente: 'Prensa uruguaya, sin ciclo de consumo',
     consumo: 12.2,
     bateria: 45.12,
     autonomia: 380,
     ciclo: 'NEDC',
     consumoTexto: '12,2 kWh/100 km',
     avisos: ['Consumo de fuente secundaria', 'Mantenimiento aproximado'],
-    precioFuente: 'Autoblog, 0 km',
     precioEstado: 'verificado',
   },
   {
@@ -98,14 +92,12 @@ const DEFS: Def[] = [
     mant: 'BYD',
     mantEstado: 'aproximado',
     consumoEstado: 'por-revalidar',
-    consumoFuente: 'Ficha homologada de Chile (6,7 km/kWh)',
     consumo: 14.93,
     bateria: 31.4,
     autonomia: 330,
     ciclo: 'CLTC',
     consumoTexto: '14,93 kWh/100 km',
     avisos: ['Consumo de Chile, por revalidar', 'Mantenimiento aproximado'],
-    precioFuente: 'Autoblog, 0 km',
     precioEstado: 'verificado',
   },
   {
@@ -119,12 +111,10 @@ const DEFS: Def[] = [
     mant: 'Onix',
     mantEstado: 'por-revalidar',
     consumoEstado: 'por-revalidar',
-    consumoFuente: 'PBEV 2026 de INMETRO (Brasil)',
     kmlCiudad: 13.7,
     kmlRuta: 17.7,
     consumoTexto: '13,7 / 17,7 km/l',
     avisos: ['Consumo y mantenimiento de Brasil, por revalidar'],
-    precioFuente: 'Autoblog, 0 km',
     precioEstado: 'verificado',
   },
   {
@@ -138,12 +128,10 @@ const DEFS: Def[] = [
     mant: 'Onix',
     mantEstado: 'aproximado',
     consumoEstado: 'por-revalidar',
-    consumoFuente: 'PBEV 2026 de INMETRO (Brasil)',
     kmlCiudad: 13.3,
     kmlRuta: 15.4,
     consumoTexto: '13,3 / 15,4 km/l',
     avisos: ['Consumo de Brasil, por revalidar', 'Mantenimiento aproximado'],
-    precioFuente: 'Autoblog, 0 km',
     precioEstado: 'verificado',
   },
   {
@@ -157,12 +145,10 @@ const DEFS: Def[] = [
     mant: 'Onix',
     mantEstado: 'aproximado',
     consumoEstado: 'por-revalidar',
-    consumoFuente: 'Ficha de Renault Argentina',
     kmlCiudad: 15.4,
     kmlRuta: 22.7,
     consumoTexto: '15,4 / 22,7 km/l',
     avisos: ['Consumo de Argentina, por revalidar', 'Mantenimiento aproximado'],
-    precioFuente: 'Autoblog, 0 km',
     precioEstado: 'verificado',
   },
   {
@@ -176,12 +162,10 @@ const DEFS: Def[] = [
     mant: 'Onix',
     mantEstado: 'por-revalidar',
     consumoEstado: 'por-revalidar',
-    consumoFuente: 'PBEV 2026 de INMETRO (Brasil)',
     kmlCiudad: 13.7,
     kmlRuta: 17.7,
     consumoTexto: '13,7 / 17,7 km/l',
     avisos: ['Consumo y mantenimiento de Brasil, por revalidar', 'Precio: mediana de 48 avisos'],
-    precioFuente: 'Mercado Libre, mediana de 48 avisos',
     precioEstado: 'secundario',
   },
 ]
@@ -247,14 +231,14 @@ function costo(
     {
       etiqueta: 'Precio',
       valor: `USD ${d.precioUsd.toLocaleString('es-UY')}`,
-      fuente: d.precioFuente,
+      fuente: null,
       fecha: d.condicion === 'usado' ? '2026-12-01' : '2026-12',
       estado: d.precioEstado,
     },
     {
       etiqueta: d.tipo === 'electrico' ? 'Consumo' : 'Consumo (ciudad / ruta)',
       valor: d.consumoTexto,
-      fuente: d.consumoFuente,
+      fuente: null,
       fecha: '2026-12-01',
       estado: d.consumoEstado,
     },
@@ -268,14 +252,7 @@ function costo(
     {
       etiqueta: 'Mantenimiento',
       valor: d.mant === 'BYD' ? 'USD 130 cada 20.000 km' : 'R$ 4.524 cada 60.000 km',
-      fuente:
-        d.mant === 'BYD'
-          ? d.mantEstado === 'aproximado'
-            ? 'Service de BYD, usado como parecido'
-            : 'Service de BYD'
-          : d.mantEstado === 'aproximado'
-            ? 'Services del Onix de Brasil, usado como parecido'
-            : 'Services del Onix (Brasil)',
+      fuente: null,
       fecha: '2026-12-01',
       estado: d.mantEstado,
     },
@@ -289,21 +266,21 @@ function costo(
     {
       etiqueta: 'Seguro',
       valor: '$ 16.625 por año',
-      fuente: 'BSE, terceros completo',
+      fuente: null,
       fecha: '2026-12-01',
       estado: 'secundario',
     },
     {
       etiqueta: 'Depreciación',
       valor: `${String(d.tasa * 100).replace('.', ',')} % anual`,
-      fuente: 'Factores del comparador',
+      fuente: null,
       fecha: '2026-12-01',
       estado: 'aproximado',
     },
     {
       etiqueta: 'Dólar',
       valor: '40,188 $',
-      fuente: 'Interbancario',
+      fuente: 'DGI',
       fecha: '2026-10-30',
       estado: 'verificado',
     },

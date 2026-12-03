@@ -44,7 +44,8 @@ export interface ErrorRecorrido {
 export interface FuenteValor {
   etiqueta: string
   valor: string
-  fuente: string
+  /** Nombre de la fuente solo si es un organismo oficial uruguayo. */
+  fuente: string | null
   fecha: string
   estado: Estado
 }
