@@ -57,6 +57,14 @@ export default defineConfig(
     },
   },
 
+  // Sistema de diseño: los componentes vienen de la CLI de shadcn/ui y se mantienen como los genera, para poder actualizarlos.
+  // Sus props y retornos ya están tipados por React y Radix.
+  {
+    files: ['packages/ui/src/components/**/*.tsx'],
+    languageOptions: { globals: globals.browser },
+    rules: { '@typescript-eslint/explicit-module-boundary-types': 'off' },
+  },
+
   // API: Node.js
   {
     files: ['apps/api/**/*.ts'],

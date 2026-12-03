@@ -12,6 +12,16 @@ export default defineConfig({
           environment: 'node',
         },
       },
+      {
+        // Tests de pantalla: renderizan cada estado en un DOM simulado y revisan la accesibilidad con axe.
+        test: {
+          name: 'screen',
+          root: 'apps/web',
+          include: ['src/**/*.screen.test.tsx'],
+          environment: 'jsdom',
+          setupFiles: ['test/setup-screen.ts'],
+        },
+      },
     ],
   },
 })

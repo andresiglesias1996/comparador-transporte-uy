@@ -284,14 +284,27 @@ export function recomendar(costos: readonly CostoAuto[]): Recomendacion   // R-0
 ### Galería `/galeria`
 
 - `apps/web/src/galeria/Galeria.tsx` busca con `import.meta.glob` los `screens/**/*.states.ts`, incluidos los de `_alternatives`,
-  y muestra cada estado en dos marcos, de 375 px y de 1280 px.
+  y muestra cada estado en dos iframes, de 375 px y de 1280 px. Así las clases responsive (`md:`) se aplican de verdad.
+- **Convención:** cada `<Pantalla>.states.ts` exporta
+  `export const galeria: EntradaGaleria<Props> = { titulo, componente, estados }`, con el tipo de `apps/web/src/galeria/tipos.ts`.
+  Cada estado es un juego de props del componente de presentación.
 - Solo se monta si `import.meta.env.DEV` y la ruta es `/galeria`. No se suma un router: `main.tsx` elige entre la galería y la
   portada según `location.pathname`. El build de producción no la incluye.
 
 ### Tests de pantalla
 
-- Proyecto `screen` en `vitest.config.ts` con `environment: 'jsdom'`.
-- Dependencias de desarrollo: `jsdom`, `@testing-library/react`, `@testing-library/jest-dom` y `vitest-axe`.
+- Proyecto `screen` en `vitest.config.ts` (`src/**/*.screen.test.tsx`, `environment: 'jsdom'`, setup en `test/setup-screen.ts`).
+- Dependencias de desarrollo: `jsdom`, `@testing-library/react`, `@testing-library/jest-dom` y `axe-core`. Se usa `axe-core` directo,
+  con el helper `violacionesA11y` de `apps/web/test/axe.ts`, porque `vitest-axe` no se mantiene desde enero de 2025.
+  El contraste no se revisa en jsdom: se revisa en la galería.
+
+**Base ya instalada** en esta rama (opción A que eligió la persona, 2026-12-02), antes de comparar las pantallas:
+- `packages/ui`, con los ocho componentes;
+- Tailwind;
+- la galería;
+- el proyecto `screen`, con un test de la portada;
+- la regla de ESLint que deja los componentes de shadcn como los genera la CLI;
+- `.claude/launch.json` (`web-dev`, para la galería).
 
 ### `apps/web`
 
