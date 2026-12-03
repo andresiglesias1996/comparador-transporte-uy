@@ -3,7 +3,7 @@ titulo: "Costo total mensual del auto en Uruguay: síntesis"
 tipo: investigacion
 area: datos
 tags: [business, investigacion]
-actualizado: 2026-12-01
+actualizado: 2026-12-02
 responsable: sesión principal
 relacionados:
   - "[[2026-12-01-costo-auto-uy-official]]"
@@ -12,6 +12,7 @@ relacionados:
   - "[[2026-12-01-costo-auto-uy-consumption]]"
   - "[[2026-12-01-costo-auto-uy-used]]"
   - "[[2026-12-01-costo-auto-uy-maintenance]]"
+  - "[[2026-12-02-costo-auto-uy-catalog]]"
 ---
 
 # Costo total mensual del auto en Uruguay: síntesis
@@ -49,6 +50,8 @@ conoce como porcentaje del valor de mercado. El consumo del Seagull (9,4 a 9,6 k
 - **Depreciación (estimación):** un usado de 3 a 5 años vale 70 % del 0 km y uno de 6 a 10 años vale 45 %.
 - **Mantenimiento:** service de un BYD cada 20.000 km, unos USD 130 (secundario). Para nafta no hay cifra. Ver [[2026-12-01-costo-auto-uy-practice]].
 - **Dólar:** 40,188 $/US$ (interbancario al 30/10/2026, publicado por DGI).
+
+Los datos de los siete autos del catálogo están en [[2026-12-02-costo-auto-uy-catalog]].
 
 ## En qué coinciden, se contradicen o faltan
 
