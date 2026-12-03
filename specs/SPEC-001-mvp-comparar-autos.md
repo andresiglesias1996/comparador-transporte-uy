@@ -333,7 +333,48 @@ export function recomendar(costos: readonly CostoAuto[]): Recomendacion   // R-0
 
 ## Pantallas
 
-Pendiente (`design-screens`), cuando la persona confirme los supuestos.
+### Brief (igual para todas las alternativas)
+
+- **Historia:** como persona que piensa comprar un auto, cargo mis recorridos de siempre y veo cuál de los tres autos me sale más
+  barato por mes y por qué.
+- **Lo que hace:**
+  - cargar, editar y borrar recorridos (km, ida y vuelta, veces por semana, ciudad o ruta);
+  - elegir dónde carga el eléctrico;
+  - leer el resultado.
+- **Lo que necesita ver:**
+  - los km por mes;
+  - el costo total mensual de cada auto y su desglose en cinco componentes;
+  - el precio de cada auto en USD;
+  - la recomendación y su porqué;
+  - la fuente, la fecha y el estado de cada valor, con los avisos de los no verificados;
+  - el supuesto de 5 años con el auto.
+- **Datos reales:** los de "Reglas de cálculo" y los escenarios E-1 y E-3. No se inventa ningún número.
+- **Pantalla:** `comparador` (`apps/web/src/screens/comparador/`). La pantalla es de presentación: recibe por props los
+  recorridos, los errores, el lugar de carga, los costos y la recomendación, y avisa los cambios con callbacks.
+- **Estados:**
+  - inicial (un recorrido vacío, sin resultados);
+  - con resultado (E-1);
+  - varios recorridos en ciudad y ruta (E-3);
+  - carga pública;
+  - parejos (dos autos a menos de 5 %);
+  - error de validación (distancia 0).
+- **Criterios de éxito:**
+  - **CE-1:** en 375 px, con un recorrido cargado, se ven la recomendación y el total de los tres autos sin desplazarse.
+  - **CE-2:** cargar el recorrido de E-1 lleva como máximo 5 interacciones.
+  - **CE-3:** el desglose se puede comparar componente por componente entre los tres autos.
+  - **CE-4:** el aviso de un valor no verificado se ve junto al número que afecta, no solo al pie.
+  - **CE-5:** cambiar el lugar de carga actualiza el resultado sin perder los recorridos.
+  - **CE-6:** todo se opera con teclado, cada campo tiene su etiqueta y el foco se ve.
+
+### Perfiles propuestos
+
+| | A · Todo en una | B · Paso a paso | C · Tabla comparativa |
+| --- | --- | --- | --- |
+| Arquitectura | Una sola página que se recorre de arriba abajo: recorridos, carga, resultados | Tres pasos: recorridos → carga → resultado | Dos zonas: datos de entrada a un costado y comparación al lado (en celular, arriba y abajo) |
+| Qué va primero | El formulario; el resultado se ve abajo | Cada paso, de a uno; al final la recomendación grande | La recomendación y los totales, siempre visibles |
+| Navegación | Desplazamiento | Botones Siguiente y Atrás, con indicador de paso | Ninguna: todo a la vista; en celular, una barra fija con la recomendación |
+| Interacción | Recalcula en vivo mientras se escribe | Calcula al pasar al paso de resultado | Recalcula en vivo; el desglose se abre por fila |
+| Densidad | Media: tres tarjetas, una por auto | Baja: un auto destacado y los otros resumidos | Alta: tabla con los autos en columnas y los componentes en filas |
 
 ## Plan de pruebas
 
