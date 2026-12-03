@@ -283,8 +283,12 @@ export function recomendar(costos: readonly CostoAuto[]): Recomendacion   // R-0
 
 ### Galería `/galeria`
 
-- `apps/web/src/galeria/Galeria.tsx` busca con `import.meta.glob` los `screens/**/*.states.ts`, incluidos los de `_alternatives`,
-  y muestra cada estado en dos iframes, de 375 px y de 1280 px. Así las clases responsive (`md:`) se aplican de verdad.
+- `apps/web/src/galeria/Galeria.tsx` busca con `import.meta.glob` los `screens/**/*.states.ts`, incluidos los de `_alternatives`.
+  - Compara las alternativas de una pantalla en columnas, con el mismo estado y el mismo tamaño.
+  - Barra fija arriba para elegir la pantalla, el estado, el tamaño (celular de 375 × 720 o compu de 1280 × 800) y el alto
+    ("lo que entra en pantalla" o "página completa").
+  - Cada estado se muestra en un iframe, así las clases responsive (`md:`) se aplican de verdad.
+  - La elección queda en la URL, para compartirla.
 - **Convención:** cada `<Pantalla>.states.ts` exporta
   `export const galeria: EntradaGaleria<Props> = { titulo, componente, estados }`, con el tipo de `apps/web/src/galeria/tipos.ts`.
   Cada estado es un juego de props del componente de presentación.
@@ -351,13 +355,13 @@ export function recomendar(costos: readonly CostoAuto[]): Recomendacion   // R-0
 - **Datos reales:** los de "Reglas de cálculo" y los escenarios E-1 y E-3. No se inventa ningún número.
 - **Pantalla:** `comparador` (`apps/web/src/screens/comparador/`). La pantalla es de presentación: recibe por props los
   recorridos, los errores, el lugar de carga, los costos y la recomendación, y avisa los cambios con callbacks.
-- **Estados:**
-  - inicial (un recorrido vacío, sin resultados);
-  - con resultado (E-1);
-  - varios recorridos en ciudad y ruta (E-3);
-  - carga pública;
-  - parejos (dos autos a menos de 5 %);
-  - error de validación (distancia 0).
+- **Estados** (las claves son las mismas en todas las alternativas, para que la galería las ponga lado a lado):
+  - `inicial`: un recorrido vacío, sin resultados;
+  - `con-resultado`: E-1;
+  - `varios-recorridos`: E-3, en ciudad y ruta;
+  - `carga-publica`: E-1 con carga pública;
+  - `parejos`: dos autos a menos de 5 %;
+  - `error-validacion`: distancia 0.
 - **Criterios de éxito:**
   - **CE-1:** en 375 px, con un recorrido cargado, se ven la recomendación y el total de los tres autos sin desplazarse.
   - **CE-2:** cargar el recorrido de E-1 lleva como máximo 5 interacciones.
