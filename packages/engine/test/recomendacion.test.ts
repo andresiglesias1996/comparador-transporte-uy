@@ -109,4 +109,23 @@ describe('R-09 recomendación', () => {
     const r = recomendar(costo('a', { energia: 3000 }), costo('b', { energia: 1000 }))
     expect(r.diferenciaMes).toBe(2000)
   })
+
+  describe('X-1 componente que más pesa', () => {
+    for (const c of ['mantenimiento', 'patente', 'seguro'] as const) {
+      it(`X-1 R-09 si la mayor ventaja del ganador está en ${c}, lo dice`, () => {
+        const r = recomendar(costo('a', { [c]: 100 }), costo('b', { [c]: 900, energia: 50 }))
+        expect(r.ganador).toBe('a')
+        expect(r.componenteQueMasPesa).toBe(c)
+      })
+    }
+
+    it('X-2 R-09 la ventaja es una resta: un componente grande en los dos autos no pesa', () => {
+      // depreciación 5.000 contra 5.000 no es ventaja; la energía (100 contra 400) sí
+      const r = recomendar(
+        costo('a', { energia: 100, depreciacion: 5000 }),
+        costo('b', { energia: 400, depreciacion: 5000 }),
+      )
+      expect(r.componenteQueMasPesa).toBe('energia')
+    })
+  })
 })

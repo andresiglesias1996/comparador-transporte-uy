@@ -125,4 +125,9 @@ describe('E-5 CA-11 validación de recorridos', () => {
     expect(errores).toHaveLength(1)
     expect(errores[0]?.indice).toBe(2)
   })
+
+  it('X-3 CA-11 pasar de 2000 km dice qué corregir', () => {
+    const errores = validarRecorridos([ciudad(2001, 1)])
+    expect(errores[0]?.mensaje.trim()).not.toBe('')
+  })
 })
