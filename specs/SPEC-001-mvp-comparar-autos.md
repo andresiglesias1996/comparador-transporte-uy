@@ -376,6 +376,28 @@ export function recomendar(costos: readonly CostoAuto[]): Recomendacion   // R-0
 | Interacción | Recalcula en vivo mientras se escribe | Calcula al pasar al paso de resultado | Recalcula en vivo; el desglose se abre por fila |
 | Densidad | Media: tres tarjetas, una por auto | Baja: un auto destacado y los otros resumidos | Alta: tabla con los autos en columnas y los componentes en filas |
 
+### Primera ronda de prototipos (2026-12-02)
+
+| Criterio | A · Todo en una | B · Paso a paso | C · Tabla comparativa |
+| --- | --- | --- | --- |
+| CE-1 | No: el formulario ocupa la primera pantalla en 375 px | Cumple | Cumple (barra fija con los totales) |
+| CE-2 | Cumple | Cumple (4) | Cumple (3) |
+| CE-3 | Parcial: tarjetas apiladas en celular | Parcial: tabla a un clic | Cumple |
+| CE-4 | Cumple | Parcial: el total resume el peor estado | Cumple |
+| CE-5 | Cumple | Parcial: hay que volver al paso 2 | Cumple |
+| CE-6 | Parcial (sin probar) | Cumple (sin lector de pantalla) | Parcial (sin probar) |
+
+El orquestador recomendó C con la tarjeta de recomendación y los mensajes de error de B. La persona no eligió todavía. Antes
+pidió que los prototipos tarden menos y que la galería permita comparar. Por eso se ajustaron el agente de diseño y la galería, y
+se hace una segunda ronda.
+
+Hallazgos que van a la SPEC cuando se elija:
+- la diferencia en porcentaje y en qué componente gana cada auto (para "parejos");
+- el estado de cada componente y de cada total (el peor de sus componentes);
+- los textos de validación, y qué hacer con un campo vacío o con coma decimal;
+- revisar los links de fuentes que armaron los agentes sin abrirlos;
+- la fuente del IVA del 22 %.
+
 ## Plan de pruebas
 
 Borrador. Los resultados esperados se calcularon a mano con las reglas R-01 a R-09.
