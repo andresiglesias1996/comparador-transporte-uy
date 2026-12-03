@@ -70,7 +70,7 @@ shadcn, sin cambiar su estilo. Un componente propio va en `packages/ui` solo si 
 | El más barato | Tarjeta con `border-success bg-success-muted` y total en `text-success-foreground`, más "(menor)" para lectores de pantalla |
 | Recomendación | Bloque arriba del resultado: título "Te conviene el …" y una frase con la diferencia por mes y en qué gana. Si están parejos, "Están parejos" |
 | Error de validación | El campo con `aria-invalid` y el mensaje debajo en `text-destructive text-xs`; no se muestran resultados |
-| Fuentes | Lista desplegable al final: valor, fuente con link, fecha y estado |
+| Fuentes | Lista desplegable al final: valor, fecha y estado. El nombre de la fuente solo si es un organismo oficial uruguayo, sin link |
 | Resumen fijo | Los totales del vs quedan fijos arriba (`sticky top-0 bg-background`) mientras se editan los recorridos |
 
 ## Accesibilidad

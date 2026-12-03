@@ -99,7 +99,8 @@ queda para revisar con la SPEC:
    - el precio en USD;
    - si es eléctrico, si llega a hacer el recorrido más largo sin cargar en el camino.
 6. La web recomienda uno de los dos y explica por qué, en lenguaje simple.
-7. Cada valor usado muestra su fuente, su fecha y su estado. Los `por-revalidar`, `aproximado` y `pendiente` llevan un aviso visible.
+7. Cada valor usado muestra su fecha y su estado. El nombre de la fuente se muestra solo si es un organismo oficial uruguayo (por
+   ejemplo UTE, IMPO, Presidencia, MIEM o DGI), sin link. Los `por-revalidar`, `aproximado` y `pendiente` llevan un aviso visible.
 8. Si la persona cambia los recorridos, el lugar de carga o un auto del vs, todo se recalcula en el momento y los recorridos no se pierden.
 9. La persona puede hacer varios vs en la misma visita, y volver a los anteriores desde una lista corta.
 10. La web tiene su sistema de diseño (`packages/ui` con shadcn/ui y Tailwind) y, solo en desarrollo, la galería `/galeria`
@@ -129,7 +130,7 @@ queda para revisar con la SPEC:
 - [ ] CA-8: si un eléctrico no llega a hacer el recorrido más largo con su autonomía declarada, el vs lo avisa junto a ese auto.
 - [ ] CA-9: cambiar un auto del vs o armar otro mantiene los recorridos y el lugar de carga; los vs anteriores de la visita se
   pueden volver a abrir.
-- [ ] CA-10: cada valor muestra fuente, fecha y estado. Los valores `por-revalidar`, `aproximado` y `pendiente` tienen un aviso visible junto al número que afectan.
+- [ ] CA-10: cada valor muestra fecha y estado; el nombre de la fuente aparece solo si es oficial uruguaya, y ninguna fuente lleva link. Los valores `por-revalidar`, `aproximado` y `pendiente` tienen un aviso visible junto al número que afectan.
 - [ ] CA-11: sin recorridos, o con valores inválidos (distancia ≤ 0, veces por semana fuera de 1 a 14), la web no calcula y dice qué corregir.
 - [ ] CA-12: se usa bien en el celular (375 px) y en la compu.
 - [ ] CA-13: las pantallas usan los componentes de `packages/ui`. En desarrollo, `/galeria` muestra cada estado a 375 px y a
@@ -207,6 +208,7 @@ export interface Fuente {
   url: string
   fechaDato: string     // AAAA-MM-DD
   pais: 'UY' | 'BR' | 'AR' | 'CL'
+  oficial: boolean      // organismo público uruguayo: la web muestra su nombre
 }
 
 export interface Valor {
@@ -492,7 +494,7 @@ ser menor." · "Cargá tu primer recorrido" · "Corregí los recorridos para ver
 (campos como texto, para mostrar vacío o "0"), `errores`, `lugarCarga`, `resultado: ResultadoVs | null`, `anteriores`,
 `anioTenencia`; callbacks `onTocarAuto`, `onSacarLugar`, `onCambiarRecorrido`, `onAgregarRecorrido`, `onQuitarRecorrido`,
 `onCambiarCarga`, `onAbrirAnterior`. Cada costo trae `componentes`, el estado de cada componente, `total`, `viabilidad` y `fuentes`
-(etiqueta, valor, fuente, fecha, estado). La pantalla no calcula: el reemplazo del Auto 2 y la lista de anteriores los maneja la web.
+(etiqueta, valor, fuente, fecha, estado; `fuente` es `null` si no es oficial). La pantalla no calcula: el reemplazo del Auto 2 y la lista de anteriores los maneja la web.
 
 Pendiente para el desarrollo:
 - Ajustar la pantalla a `DESIGN.md`: los colores de paleta (`amber-*`, `emerald-*`, `slate-*`) pasan a los tokens `warning` y
@@ -526,7 +528,7 @@ Borrador. Los resultados esperados se calcularon a mano con las reglas R-01 a R-
 | E-3 | Ciudad y ruta | E-1 más 100 km, ida y vuelta, 1 por semana, ruta | 1.733,33 km/mes; Onix 112,22 l/mes; nafta 10.150,71 $ | CA-6 | Cálculo a mano |
 | E-4 | Parejos | Kwid vs Onix usado con E-1 | Kwid 11.858,73 $; Onix usado 12.154,00 $; diferencia 295,27 $ (2,5 %): dice que están parejos y que el Kwid gana en nafta | CA-7 | Cálculo a mano |
 | E-5 | Entradas inválidas | Distancia 0, 15 veces por semana, sin recorridos | No calcula y dice qué corregir | CA-11 | Criterio |
-| E-6 | Fuentes y avisos | Cualquier cálculo | Cada valor muestra fuente y fecha; los datos de Brasil y los aproximados con aviso | CA-10 | `packages/data` |
+| E-6 | Fuentes y avisos | Cualquier cálculo | Cada valor muestra fecha y estado. La tarifa de UTE y la nafta muestran el nombre de su fuente oficial; el precio de Autoblog y los datos de Brasil, Chile y Argentina no muestran fuente. Ninguna fuente lleva link. Los datos de otro país y los aproximados llevan aviso | CA-10 | `packages/data` |
 | E-7 | Celular | Viewport de 375 px | Se pueden elegir dos autos, cargar un recorrido y ver los resultados sin scroll horizontal | CA-12 | Inspección (E2E) |
 | E-9 | Galería solo en desarrollo | Build de producción | El build no incluye el código de la galería, y `/galeria` muestra la portada | CA-13 | Criterio |
 | E-10 | Dos eléctricos | Seagull vs Yuan Pro con E-1 | Yuan Pro: energía 1.090,26 $, mantenimiento 226,39 $, patente 2.305,05 $, seguro 1.385,42 $, depreciación 5.634,87 $, total 10.641,99 $. Recomienda el Seagull por 2.803,25 $ al mes; donde más gana es la depreciación. Con pública, energía del Yuan Pro 1.228,04 $ (batería 45,12 kWh) | CA-4, CA-5, CA-7 | Cálculo a mano |
@@ -544,6 +546,13 @@ Tests de pantalla (proyecto `screen`, sobre `apps/web/src/screens/comparador/`):
 | E-17 | Avisos junto al número | `vs-resultado` | El total y la nafta del Onix llevan "por revalidar"; ningún valor `secundario` lleva insignia | CE-5 | Criterio |
 
 Mutation testing: aplica a `packages/engine` (reglas R-01 a R-10).
+
+## Cambios durante el desarrollo
+
+| Fecha | Qué cambió | Por qué | Decisión |
+| --- | --- | --- | --- |
+| 2026-12-03 | Las fuentes se muestran sin link, y el nombre solo si es un organismo oficial uruguayo (CA-10, E-6, tipo `Fuente` con `oficial`) | La persona no quiere que la web muestre ni enlace fuentes que no son oficiales | Aprobado por la persona en la sesión; falta el "Aprobada" en el issue |
+| 2026-12-03 | El test de CE-3 elige dos autos antes de mirar el recorrido nuevo | El test contradecía la pantalla aprobada (los recorridos aparecen con los dos lugares llenos) | La persona eligió corregir el test |
 
 ## Riesgos
 
