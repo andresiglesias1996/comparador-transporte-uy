@@ -220,7 +220,7 @@ export const VALORES: Record<IdValor, Valor & { id: IdValor }> = {
     fuente: CUANTO_ME_CUESTA_SEGURO,
     vigenteDesde: null,
     vigenteHasta: null,
-    estado: 'secundario',
+    estado: 'aproximado',
   },
   'depreciacion-0km': {
     id: 'depreciacion-0km',
