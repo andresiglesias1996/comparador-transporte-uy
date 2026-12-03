@@ -10,9 +10,6 @@ reports/
 coverage/
 .stryker-tmp/
 
-# Prototipos alternativos de pantallas: se comparan en local y nunca se commitean; solo se commitea la elegida
-apps/web/src/screens/_alternatives/
-
 # Dogfooding (skill dogfood): informes y capturas locales, no se commitean
 dogfood-report.json
 dogfood-confirm.json
