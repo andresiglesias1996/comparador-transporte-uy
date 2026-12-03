@@ -6,7 +6,8 @@ body:
     attributes:
       value: |
         Antes de crearlo, buscá si ya hay un issue parecido, abierto o cerrado.
-        Si lleva SPEC, la sesión la publica acá y se aprueba con un comentario que empieza con "Aprobada".
+        Todo cambio tiene su issue, también un bug. La sesión propone el tamaño (chico, mediano o grande); si lleva SPEC,
+        la publica acá y se aprueba con un comentario que empieza con "Aprobada".
 
   - type: dropdown
     id: tipo
@@ -26,7 +27,7 @@ body:
     id: problema
     attributes:
       label: Problema
-      description: Qué pasa hoy, a quién le pasa y por qué hay que cambiarlo.
+      description: Qué pasa hoy, a quién le pasa y por qué hay que cambiarlo. Si es un bug, cómo reproducirlo (pasos, datos, qué pasa y qué debería pasar).
     validations:
       required: true
 

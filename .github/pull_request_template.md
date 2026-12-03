@@ -4,13 +4,14 @@
 
 ## Trazabilidad
 
-- Issue: Closes #<!-- n --> <!-- o "No aplica" -->
-- SPEC: SPEC-<!-- NNN --> <!-- o "No aplica" -->
+- Issue: Closes #<!-- n --> <!-- en una fase de un cambio grande que no es la última: "Parte de #n" -->
+- SPEC: SPEC-<!-- NNN --> <!-- y la fase, si es grande; o "No aplica" en un cambio chico -->
 - ADR: <!-- o "No aplica" -->
 
 ## Evidencia de pruebas
 
-Un renglón por escenario del plan de pruebas de la SPEC. Un cambio no está terminado sin evidencia de cada escenario.
+Un renglón por escenario del plan de pruebas de la SPEC (en un cambio chico, por criterio del issue: el test, el check o la
+verificación manual). Un cambio no está terminado sin evidencia de cada uno.
 
 | Escenario | Test automatizado | Resultado | Ejecución |
 | --- | --- | --- | --- |
