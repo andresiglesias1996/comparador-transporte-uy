@@ -129,7 +129,7 @@ queda para revisar con la SPEC:
 - [ ] CA-8: si un eléctrico no llega a hacer el recorrido más largo con su autonomía declarada, el vs lo avisa junto a ese auto.
 - [ ] CA-9: cambiar un auto del vs o armar otro mantiene los recorridos y el lugar de carga; los vs anteriores de la visita se
   pueden volver a abrir.
-- [ ] CA-10: cada valor muestra fuente, fecha y estado. Los valores no verificados tienen un aviso visible junto al número que afectan.
+- [ ] CA-10: cada valor muestra fuente, fecha y estado. Los valores `por-revalidar`, `aproximado` y `pendiente` tienen un aviso visible junto al número que afectan.
 - [ ] CA-11: sin recorridos, o con valores inválidos (distancia ≤ 0, veces por semana fuera de 1 a 14), la web no calcula y dice qué corregir.
 - [ ] CA-12: se usa bien en el celular (375 px) y en la compu.
 - [ ] CA-13: las pantallas usan los componentes de `packages/ui`. En desarrollo, `/galeria` muestra cada estado a 375 px y a
@@ -456,6 +456,47 @@ export function recomendar(a: CostoAuto, b: CostoAuto): Recomendacion   // R-09;
 | Interacción | Elegir con casillas en las tarjetas; recalcula en vivo en el vs | Tocar una tarjeta la pone en el primer lugar libre; recalcula en vivo |
 | Densidad | Media: tarjetas del catálogo con foto genérica por tipo y datos clave | Alta: catálogo en lista compacta, vs en dos columnas con el desglose en filas |
 
+### Segunda ronda de prototipos (2026-12-02 y 2026-12-03)
+
+| Criterio | A · Catálogo y después vs | B · Arena con dos lugares | B con el orden del vs de A (elegida) |
+| --- | --- | --- | --- |
+| CE-1 | Parcial: tarjetas altas, entran 2 o 3 por pantalla | Cumple: lista compacta | Cumple |
+| CE-2 | Cumple (6) | Cumple (4 a 7) | Cumple (4 a 7) |
+| CE-3 | Parcial: al editar los recorridos el resultado sale de vista | Parcial: los recorridos empujan los totales | Cumple: totales fijos junto a la arena |
+| CE-4 | Cumple | Cumple | Cumple |
+| CE-5 | Cumple | Cumple | Cumple |
+| CE-6 | Cumple, pero hay que ir y volver al catálogo | Cumple, con un toque | Cumple |
+| CE-7 | Cumple en código, sin probar con teclado | Cumple en código, sin probar con teclado | Cumple en código, sin probar con teclado |
+
+**Elegida (la persona, 2026-12-03):** B con el orden del vs de A. Una sola página: arena fija con "Auto 1" vs "Auto 2" y los dos
+totales pegados debajo; vs anteriores como fichas arriba; con los dos lugares llenos, recomendación → recorridos → lugar de carga →
+km por mes y viabilidad → tabla de desglose → supuesto de 5 años → fuentes; al final, el catálogo en lista compacta. Se eligió porque
+deja ver el catálogo y los dos elegidos a la vez, cambiar un auto con un toque (lo que pide hacer varios vs) y, con los totales
+fijos, no perder el resultado al editar.
+
+Decisiones que salieron de verla:
+- Con los dos lugares llenos, tocar un tercer auto reemplaza al Auto 2.
+- Llevan insignia junto al número solo los valores `por-revalidar`, `aproximado` y `pendiente`; los `secundario` se ven en las fuentes.
+- El estado de un componente y de un total es el peor de los valores que usa.
+- El recorrido nuevo arranca con ida y vuelta y en ciudad.
+
+**Textos clave:** "¿Qué auto te conviene?" · "Auto 1" / "Auto 2" / "Tocá un auto de la lista" · "Te conviene el … / Te sale $ X menos
+por mes que el … (N %). Donde más gana es en …" · "Están parejos" · "El … no llega sin cargar en el camino… La autonomía real suele
+ser menor." · "Cargá tu primer recorrido" · "Corregí los recorridos para ver el resultado" · "La distancia tiene que ser mayor que 0 km."
+
+**Props** (en `apps/web/src/screens/comparador/tipos.ts`): `catalogo`, `lugares: [IdAuto | null, IdAuto | null]`, `recorridos`
+(campos como texto, para mostrar vacío o "0"), `errores`, `lugarCarga`, `resultado: ResultadoVs | null`, `anteriores`,
+`anioTenencia`; callbacks `onTocarAuto`, `onSacarLugar`, `onCambiarRecorrido`, `onAgregarRecorrido`, `onQuitarRecorrido`,
+`onCambiarCarga`, `onAbrirAnterior`. Cada costo trae `componentes`, el estado de cada componente, `total`, `viabilidad` y `fuentes`
+(etiqueta, valor, fuente, fecha, estado). La pantalla no calcula: el reemplazo del Auto 2 y la lista de anteriores los maneja la web.
+
+Pendiente para el desarrollo:
+- `packages/ui` no tiene grupo de opciones ni casilla: los botones de ciudad o ruta y del lugar de carga están hechos a mano y se
+  pasan a componentes de shadcn.
+- El motor no da el estado por componente: lo arma la web desde `@ctu/data`.
+- En "parejos", la SPEC pide decir en qué gana cada uno y el motor solo da el componente del ganador.
+- Las fechas de varias fuentes (UTE, nafta, seguro, depreciación) no están en la SPEC: el prototipo usa la fecha de la investigación.
+
 ### Primera ronda de prototipos (2026-12-02)
 
 Se probaron tres maneras de comparar tres autos fijos (A · Todo en una, B · Paso a paso, C · Tabla comparativa). La tabla de C, con
@@ -487,6 +528,15 @@ Borrador. Los resultados esperados se calcularon a mano con las reglas R-01 a R-
 | E-13 | Autos con datos de otro país | E-1 para el Nammi, el HB20 y el Kwid | Nammi 8.332,52 $ (energía 1.333,82 $). HB20 13.505,49 $ (nafta 5.893,99 $, mantenimiento 473,76 $). Kwid 11.858,73 $ (nafta 5.090,26 $). Cada uno avisa su dato de otro país y su mantenimiento aproximado | CA-4, CA-10 | Cálculo a mano |
 | E-12 | Catálogo y vs | Elegir el Seagull dos veces; armar Seagull vs Onix LT y cambiar el Onix por el HB20 | No deja elegir el mismo auto dos veces; al cambiar de auto los recorridos siguen y el vs anterior queda en la lista | CA-1, CA-2, CA-9 | Criterio |
 
+Tests de pantalla (proyecto `screen`, sobre `apps/web/src/screens/comparador/`):
+
+| ID | Escenario | Datos de entrada | Resultado esperado | Cubre | Oráculo |
+| --- | --- | --- | --- | --- | --- |
+| E-14 | Cada estado de la galería | Las 10 claves de `Comparador.states.ts` | Cada estado se renderiza sin errores y muestra lo que su clave dice (por ejemplo, `vs-no-llega` muestra el aviso del Seagull) | Brief | Criterio |
+| E-15 | Accesibilidad | Estados `catalogo`, `vs-resultado` y `error-validacion` | Sin violaciones de axe (salvo contraste, que se revisa en la galería); cada campo con su etiqueta | CE-7 | axe-core |
+| E-16 | Tercer auto | Dos lugares llenos y un toque a otro auto | Se llama `onTocarAuto` y la web reemplaza al Auto 2; los recorridos siguen | CE-6 | Criterio |
+| E-17 | Avisos junto al número | `vs-resultado` | El total y la nafta del Onix llevan "por revalidar"; ningún valor `secundario` lleva insignia | CE-5 | Criterio |
+
 Mutation testing: aplica a `packages/engine` (reglas R-01 a R-10).
 
 ## Riesgos
@@ -501,6 +551,7 @@ Mutation testing: aplica a `packages/engine` (reglas R-01 a R-10).
 
 ## Preguntas abiertas
 
+- Cuando un tercer auto reemplaza al Auto 2, si el vs reemplazado queda en la lista de anteriores (propuesta: sí).
 - Viabilidad: si se avisa al superar la autonomía declarada o antes (por ejemplo, con un margen). No hay fuente para el margen.
 - Abiertas a propósito (no frenan el desarrollo, la web las avisa):
   - consumo de los autos en Uruguay (los de Brasil, Chile y Argentina) y mantenimiento de cada modelo;
