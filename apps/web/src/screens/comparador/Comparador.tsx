@@ -5,6 +5,7 @@ import { Card } from '@ctu/ui/components/card'
 import { Input } from '@ctu/ui/components/input'
 import { Label } from '@ctu/ui/components/label'
 import { Switch } from '@ctu/ui/components/switch'
+import { ToggleGroup, ToggleGroupItem } from '@ctu/ui/components/toggle-group'
 import { Plus, X, Zap, Fuel, Check } from 'lucide-react'
 import type { JSX } from 'react'
 import type {
@@ -48,11 +49,26 @@ function Aviso({ estado }: { estado: Estado }) {
   const t = AVISO[estado]
   if (!t) return null
   return (
-    <span className="ml-1 inline-block rounded border border-amber-300 bg-amber-50 px-1 text-[10px] leading-4 font-medium whitespace-nowrap text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+    <Badge
+      variant="outline"
+      className="ml-1 border-warning-border bg-warning px-1 py-0 text-xs text-warning-foreground"
+    >
       {t}
-    </span>
+    </Badge>
   )
 }
+
+const ORDEN_ESTADOS: readonly Estado[] = [
+  'verificado',
+  'secundario',
+  'aproximado',
+  'por-revalidar',
+  'pendiente',
+]
+
+// El estado de un total es el peor de los estados de sus componentes.
+const peor = (estados: readonly Estado[]): Estado =>
+  estados.reduce((a, b) => (ORDEN_ESTADOS.indexOf(b) > ORDEN_ESTADOS.indexOf(a) ? b : a))
 
 function resultadoDe(p: ComparadorProps): ResultadoVs {
   if (!p.resultado) throw new Error('Sin resultado')
@@ -61,9 +77,9 @@ function resultadoDe(p: ComparadorProps): ResultadoVs {
 
 function TipoIcono({ tipo }: { tipo: 'electrico' | 'nafta' }) {
   return tipo === 'electrico' ? (
-    <Zap aria-hidden className="size-3.5 text-emerald-700 dark:text-emerald-400" />
+    <Zap aria-hidden className="size-3.5 text-muted-foreground" />
   ) : (
-    <Fuel aria-hidden className="size-3.5 text-slate-600 dark:text-slate-300" />
+    <Fuel aria-hidden className="size-3.5 text-muted-foreground" />
   )
 }
 
@@ -87,7 +103,7 @@ function Lugar({
   return (
     <div className="flex min-h-14 min-w-0 flex-1 items-center gap-2 rounded-lg border-2 border-primary bg-card px-3 py-1.5">
       <div className="min-w-0 flex-1">
-        <span className="block text-[11px] font-semibold text-muted-foreground">Auto {n}</span>
+        <span className="block text-xs font-semibold text-muted-foreground">Auto {n}</span>
         <span className="block truncate text-sm font-semibold">{auto.nombre}</span>
       </div>
       <Button
@@ -126,7 +142,7 @@ function FilaAuto({
       >
         <span
           aria-hidden
-          className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold ${lugar !== null ? 'border-primary bg-primary text-primary-foreground' : 'text-muted-foreground'}`}
+          className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${lugar !== null ? 'border-primary bg-primary text-primary-foreground' : 'text-muted-foreground'}`}
         >
           {lugar !== null ? lugar + 1 : <Plus className="size-3" />}
         </span>
@@ -147,12 +163,13 @@ function FilaAuto({
           {auto.avisos.length > 0 && (
             <span className="mt-1 flex flex-wrap gap-1">
               {auto.avisos.map((a) => (
-                <span
+                <Badge
                   key={a}
-                  className="rounded border border-amber-300 bg-amber-50 px-1 text-[10px] leading-4 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+                  variant="outline"
+                  className="border-warning-border bg-warning px-1 py-0 text-xs text-warning-foreground"
                 >
                   {a}
-                </span>
+                </Badge>
               ))}
             </span>
           )}
@@ -228,26 +245,30 @@ function Recorridos({ p }: { p: ComparadorProps }) {
                 </div>
                 <fieldset className="pb-0.5">
                   <legend className="sr-only">Tipo de recorrido {i + 1}</legend>
-                  <div className="flex overflow-hidden rounded-md border text-xs">
-                    {(['ciudad', 'ruta'] as const).map((t) => (
-                      <label
-                        key={t}
-                        className={`flex-1 cursor-pointer px-2 py-1.5 text-center has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 ${r.tipo === t ? 'bg-primary text-primary-foreground' : 'bg-card'}`}
-                      >
-                        <input
-                          type="radio"
-                          name={`tipo-${r.id}`}
-                          value={t}
-                          checked={r.tipo === t}
-                          onChange={() => {
-                            p.onCambiarRecorrido(r.id, { tipo: t })
-                          }}
-                          className="sr-only"
-                        />
-                        {t === 'ciudad' ? 'Ciudad' : 'Ruta'}
-                      </label>
-                    ))}
-                  </div>
+                  <ToggleGroup
+                    type="single"
+                    variant="outline"
+                    size="sm"
+                    value={r.tipo}
+                    onValueChange={(t) => {
+                      // Tocar la opción activa la desmarcaría: el tipo siempre tiene un valor.
+                      if (t === 'ciudad' || t === 'ruta') p.onCambiarRecorrido(r.id, { tipo: t })
+                    }}
+                    className="w-full text-xs"
+                  >
+                    <ToggleGroupItem
+                      value="ciudad"
+                      className="text-xs data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                    >
+                      Ciudad
+                    </ToggleGroupItem>
+                    <ToggleGroupItem
+                      value="ruta"
+                      className="text-xs data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                    >
+                      Ruta
+                    </ToggleGroupItem>
+                  </ToggleGroup>
                 </fieldset>
                 <Button
                   type="button"
@@ -292,26 +313,28 @@ function Carga({ valor, onCambiar }: { valor: LugarCarga; onCambiar: (l: LugarCa
   return (
     <fieldset className="space-y-1">
       <legend className="text-sm font-semibold">Dónde cargás el eléctrico</legend>
-      <div className="flex flex-wrap gap-1.5">
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        size="sm"
+        value={valor}
+        onValueChange={(l) => {
+          // Tocar la opción activa la desmarcaría: el lugar de carga siempre tiene un valor.
+          const elegido = CARGAS.find((c) => c.id === l)
+          if (elegido) onCambiar(elegido.id)
+        }}
+        className="w-full flex-wrap"
+      >
         {CARGAS.map((c) => (
-          <label
+          <ToggleGroupItem
             key={c.id}
-            className={`cursor-pointer rounded-md border px-2.5 py-1.5 text-xs has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 ${valor === c.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-card'}`}
+            value={c.id}
+            className="text-xs data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
           >
-            <input
-              type="radio"
-              name="carga"
-              value={c.id}
-              checked={valor === c.id}
-              onChange={() => {
-                onCambiar(c.id)
-              }}
-              className="sr-only"
-            />
             {c.etiqueta}
-          </label>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
     </fieldset>
   )
 }
@@ -364,11 +387,11 @@ function Totales({ p, compacto }: { p: ComparadorProps; compacto?: boolean }) {
       {r.autos.map((x) => (
         <li
           key={x.id}
-          className={`min-w-0 rounded-md border px-2 py-1 ${x.id === menor ? 'border-emerald-700 bg-emerald-50 dark:bg-emerald-950' : 'bg-card'}`}
+          className={`min-w-0 rounded-md border px-2 py-1 ${x.id === menor ? 'border-success bg-success-muted' : 'bg-card'}`}
         >
-          <span className="block truncate text-[11px] text-muted-foreground">{x.nombre}</span>
+          <span className="block truncate text-xs text-muted-foreground">{x.nombre}</span>
           <span className={`block font-bold tabular-nums ${compacto ? 'text-sm' : 'text-lg'}`}>
-            {pesos(x.total)} <span className="text-[11px] font-normal">por mes</span>
+            {pesos(x.total)} <span className="text-xs font-normal">por mes</span>
           </span>
         </li>
       ))}
@@ -459,11 +482,12 @@ function Vs({ p }: { p: ComparadorProps }) {
               {[a, b].map((x) => (
                 <td
                   key={x.id}
-                  className={`px-1 py-1.5 text-right text-sm font-bold tabular-nums sm:text-base ${x.id === menorTotal ? 'text-emerald-800 dark:text-emerald-300' : ''}`}
+                  className={`px-1 py-1.5 text-right text-sm font-bold tabular-nums sm:text-base ${x.id === menorTotal ? 'text-success-foreground' : ''}`}
                 >
                   {pesos(x.total)}
+                  <Aviso estado={peor(Object.values(x.estados))} />
                   {x.id === menorTotal && (
-                    <span className="block text-[10px] font-medium">
+                    <span className="block text-xs font-medium">
                       {r.recomendacion.parejos ? 'apenas menor' : 'el más barato'}
                     </span>
                   )}
@@ -502,7 +526,7 @@ function Vs({ p }: { p: ComparadorProps }) {
                     {f.fecha}.
                     <Badge
                       variant={f.estado === 'verificado' ? 'secondary' : 'outline'}
-                      className="ml-1 text-[10px]"
+                      className="ml-1 text-xs"
                     >
                       {f.estado}
                     </Badge>

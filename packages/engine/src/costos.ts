@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- esqueleto: los parámetros se usan al implementar */
 import type { KmMes } from './recorridos'
 
 export type LugarCarga = 'casa-simple' | 'casa-doble' | 'publica'
@@ -52,49 +51,81 @@ export interface CostoAuto {
   total: number
 }
 
+const MESES_POR_ANIO = 12
+
+// R-02
 export function energiaElectrico(
-  _kwhMes: number,
-  _lugar: LugarCarga,
-  _bateriaKwh: number,
-  _p: Parametros,
+  kwhMes: number,
+  lugar: LugarCarga,
+  bateriaKwh: number,
+  p: Parametros,
 ): number {
-  throw new Error('no implementado')
+  switch (lugar) {
+    case 'casa-simple':
+      return kwhMes * p.kwhSimple * p.iva
+    case 'casa-doble':
+      return kwhMes * p.kwhDobleFueraPunta * p.iva
+    case 'publica':
+      // Una carga por cada batería llena: el cargo base se paga por carga.
+      return kwhMes * p.kwhPublica + (kwhMes / bateriaKwh) * p.cargoBasePublica
+  }
 }
 
+// R-03
 export function costoNafta(
-  _km: KmMes,
-  _kmPorLitroCiudad: number,
-  _kmPorLitroRuta: number,
-  _p: Parametros,
+  km: KmMes,
+  kmPorLitroCiudad: number,
+  kmPorLitroRuta: number,
+  p: Parametros,
 ): number {
-  throw new Error('no implementado')
+  const litrosMes = km.ciudad / kmPorLitroCiudad + km.ruta / kmPorLitroRuta
+  return litrosMes * p.naftaLitro
 }
 
-export function mantenimiento(_kmTotal: number, _m: MantenimientoMotor): number {
-  throw new Error('no implementado')
+// R-04
+export function mantenimiento(kmTotal: number, m: MantenimientoMotor): number {
+  return ((kmTotal * m.monto) / m.cadaKm) * m.cotizacion
 }
 
-export function patente(_precioUsd: number, _alicuota: number, _p: Parametros): number {
-  throw new Error('no implementado')
+// R-05: la alícuota se aplica sobre el precio sin IVA.
+export function patente(precioUsd: number, alicuota: number, p: Parametros): number {
+  return ((precioUsd / p.iva) * alicuota * p.dolar) / MESES_POR_ANIO
 }
 
-export function seguro(_p: Parametros): number {
-  throw new Error('no implementado')
+// R-06
+export function seguro(p: Parametros): number {
+  return p.seguroAnual / MESES_POR_ANIO
 }
 
-export function depreciacion(_precioUsd: number, _tasa: number, _p: Parametros): number {
-  throw new Error('no implementado')
+// R-07: caída anual compuesta repartida en los meses de tenencia.
+export function depreciacion(precioUsd: number, tasa: number, p: Parametros): number {
+  const mesesTenencia = p.aniosTenencia * MESES_POR_ANIO
+  return ((precioUsd * (1 - (1 - tasa) ** p.aniosTenencia)) / mesesTenencia) * p.dolar
 }
 
-export function costoAuto(
-  _auto: AutoMotor,
-  _km: KmMes,
-  _lugar: LugarCarga,
-  _p: Parametros,
-): CostoAuto {
-  throw new Error('no implementado')
+// R-08
+export function costoAuto(auto: AutoMotor, km: KmMes, lugar: LugarCarga, p: Parametros): CostoAuto {
+  const energia =
+    auto.tipo === 'electrico'
+      ? energiaElectrico((km.total * auto.consumoKwh100) / 100, lugar, auto.bateriaKwh, p)
+      : costoNafta(km, auto.kmPorLitroCiudad, auto.kmPorLitroRuta, p)
+  const componentes: Record<Componente, number> = {
+    energia,
+    mantenimiento: mantenimiento(km.total, auto.mantenimiento),
+    patente: patente(auto.precioUsd, auto.alicuota, p),
+    seguro: seguro(p),
+    depreciacion: depreciacion(auto.precioUsd, auto.tasa, p),
+  }
+  const total =
+    componentes.energia +
+    componentes.mantenimiento +
+    componentes.patente +
+    componentes.seguro +
+    componentes.depreciacion
+  return { auto: auto.id, componentes, total }
 }
 
-export function llegaSinCargar(_kmDiaMax: number, _autonomiaKm: number): boolean {
-  throw new Error('no implementado')
+// R-10
+export function llegaSinCargar(kmDiaMax: number, autonomiaKm: number): boolean {
+  return kmDiaMax <= autonomiaKm
 }
