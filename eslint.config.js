@@ -42,6 +42,15 @@ export default defineConfig(
       '@typescript-eslint/consistent-type-imports': 'error',
       eqeqeq: ['error', 'always'],
       'no-console': ['warn', { allow: ['warn', 'error'] }],
+      // Un TODO o un esqueleto del trabajo de tests que llega al PR es código sin terminar que los tests pueden no recorrer.
+      'no-warning-comments': ['error', { terms: ['todo', 'fixme'], location: 'start' }],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "NewExpression[callee.name='Error'] > Literal[value='no implementado']",
+          message: 'Esqueleto sin implementar: el desarrollo lo completa antes del PR.',
+        },
+      ],
     },
   },
 
@@ -93,6 +102,17 @@ export default defineConfig(
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/explicit-module-boundary-types': 'off',
+      // Un test salteado o enfocado da verde sin probar nada; .only además apaga el resto de la suite.
+      'no-restricted-properties': [
+        'error',
+        ...['it', 'test', 'describe'].flatMap((object) =>
+          ['skip', 'only', 'todo'].map((property) => ({
+            object,
+            property,
+            message: 'Un test que no corre no prueba nada: arreglalo o borralo.',
+          })),
+        ),
+      ],
     },
   },
 
