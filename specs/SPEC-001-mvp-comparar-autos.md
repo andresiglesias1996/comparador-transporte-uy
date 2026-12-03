@@ -552,6 +552,7 @@ Mutation testing: aplica a `packages/engine` (reglas R-01 a R-10).
 | Fecha | Qué cambió | Por qué | Decisión |
 | --- | --- | --- | --- |
 | 2026-12-03 | Las fuentes se muestran sin link, y el nombre solo si es un organismo oficial uruguayo (CA-10, E-6, tipo `Fuente` con `oficial`) | La persona no quiere que la web muestre ni enlace fuentes que no son oficiales | Aprobado por la persona en la sesión; falta el "Aprobada" en el issue |
+| 2026-12-03 | Las tarifas residenciales de UTE quedan `verificado`, sin aviso, aunque sigue sin confirmar si el decreto incluye IVA. El seguro pasa a `aproximado`, como en la investigación | La fuente es el decreto oficial; la persona prefirió no mostrar el aviso en la energía de cada eléctrico | Decisión de la persona en la sesión; falta el "Aprobada" en el issue |
 | 2026-12-03 | El test de CE-3 elige dos autos antes de mirar el recorrido nuevo | El test contradecía la pantalla aprobada (los recorridos aparecen con los dos lugares llenos) | La persona eligió corregir el test |
 
 ## Riesgos
@@ -568,9 +569,9 @@ Mutation testing: aplica a `packages/engine` (reglas R-01 a R-10).
 
 - Cuando un tercer auto reemplaza al Auto 2, si el vs reemplazado queda en la lista de anteriores (propuesta: sí).
 - Viabilidad: si se avisa al superar la autonomía declarada o antes (por ejemplo, con un margen). No hay fuente para el margen.
-- Abiertas a propósito (no frenan el desarrollo, la web las avisa):
+- Abiertas a propósito (no frenan el desarrollo; la web avisa las que tienen un valor `por-revalidar` o `aproximado`):
   - consumo de los autos en Uruguay (los de Brasil, Chile y Argentina) y mantenimiento de cada modelo;
   - autonomía WLTP de los eléctricos;
-  - IVA de la tarifa de UTE;
+  - IVA de la tarifa de UTE: las tarifas residenciales quedan `verificado` y sin aviso (decisión de la persona, 2026-12-03);
   - exoneraciones de patente de cada intendencia y patente 2027;
   - cotización del real del BCU.
