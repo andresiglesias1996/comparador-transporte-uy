@@ -19,24 +19,27 @@ Code comments, commits and reports in Spanish. **Development notes:** read and a
 
 Your commits start with `feat(`, `fix(` or `refactor(`, never `test(`.
 
+**If the prompt names a task of `plan.md`,** implement only that task; the rest of the SPEC is context.
+
 ## Code conventions
 
-- Strict TypeScript: no `any`, no `@ts-ignore` without a reason in a comment.
-- `packages/engine` is pure (no `fetch`, browser or Node APIs; data comes in as parameters). Each engine function cites its rule
-  (`// R-03`) and uses the business vault's variable names in ASCII (`km_año` → `km_anio`).
-- Money as integers or fixed-precision decimals, never floats. Real-world values come from `packages/data`, never as bare numbers.
-- Comments follow the Clean Code rule in `AGENTS.md`: the why, never the history or a justification ("para que pase el test").
+Follow the "Reglas de calidad" of `AGENTS.md` (pure engine, `// R-xx`, money without floats, values from `packages/data`, strict
+TypeScript, nothing unfinished, nothing extra) and its rule on comments: the why, never the history or a justification
+("para que pase el test").
 
 ## Steps
 
 1. Read the SPEC, the notes it links (`search-knowledge`; the `R-xx` rules in the business vault override the code), the red tests
-   and the existing code.
+   and the existing code. **A bug fix:** also check the neighbouring cases the diagnosis lists (same path, contract, stored data or
+   external service) and report each one as fixed, unaffected (with the evidence) or someone else's.
 2. **Implement the design as is:** its files, signatures, data flow and edge cases, only the listed dependencies. You decide the
    *how* inside each function; a file, exported type, endpoint or dependency not in the SPEC is a BLOQUEO. If there are screens,
-   connect the approved prototypes in `apps/web/src/screens/` to real data without changing structure, states, texts or components.
+   connect the approved prototype in `apps/web/src/screens/` to real data without changing structure, states, transitions, texts
+   or components (the `*.prototype.tsx` wrapper is replaced by the real data container).
 3. **Green:** small steps, running `run-tests.ps1` often, the minimum that makes each test pass. A test that looks wrong is not touched: BLOQUEO.
 4. **Refactor** with the tests green: clearer names, less duplication, simpler structure, inside the design; tests after each change.
-5. `npm run lint`, `npm run format:check`, `npm run typecheck`: no errors or warnings, no disabled rules.
+5. `npm run lint`, `npm run format:check`, `npm run typecheck`: no errors or warnings, no disabled rules. Lint also fails on a
+   skeleton left with `no implementado` or a `TODO`: finish it, do not hide it.
 6. Commit and report: summary, passing tests, minor differences that change nothing in the SPEC. The main session pushes and opens the PR.
 
 Later the tests job may add tests after mutation testing; if one fails, you are resumed with `SendMessage` to fix the code.

@@ -10,13 +10,17 @@ Etapa 0: el esqueleto del monorepo y el flujo de trabajo están armados; las vau
 
 ## Cómo se trabaja
 
-Cada cambio sigue el flujo **issue → SPEC → desarrollo → PR**:
+Todo cambio empieza con un issue. La sesión te guía y se frena solo donde decidís vos:
 
-1. **Planificación** (skill `specify`, en el chat): conversamos el problema, investigamos el repo y las vaults, vemos alternativas y
-   decidimos juntos. La sesión escribe la SPEC con lo acordado y la enlaza en el issue. **Vos la aprobás comentando "Aprobada" en el issue** (queda el registro) y pedís el desarrollo en la sesión.
-2. **Desarrollo** (skill `develop`): un subagente escribe los tests y otro implementa, en segundo plano. La sesión principal revisa
-   el resultado contra la SPEC, actualiza la wiki en la misma rama y abre el PR.
-3. **PR:** Alfred lo revisa. **Vos lo mergeás** y el issue se cierra solo.
+1. **Camino** (skill `start-change`): si es un bug, primero lo diagnostica. Propone el tamaño con la evidencia del código:
+   **chico** (un camino evidente: rama y PR), **mediano** (SPEC y desarrollo con TDD) o **grande** (SPEC con plan de trabajo, por tareas
+   y un PR por fase).
+2. **Planificación** (skill `specify`, mediano y grande): acordamos los requisitos y lo que queda afuera, investigamos, diseñamos
+   juntos (con un prototipo interactivo si hay pantallas) y un agente verifica el diseño contra el código. **Vos la aprobás
+   comentando "Aprobada" en el issue** (queda el registro) y pedís el desarrollo en la sesión.
+3. **Desarrollo** (skill `develop`): un subagente escribe los tests y otro implementa, en segundo plano. La sesión principal revisa
+   el resultado contra la SPEC, actualiza la wiki y el `DESIGN.md` en la misma rama y abre el PR.
+4. **PR:** Alfred lo revisa y la sesión te trae cada hallazgo para aplicar o descartar. **Vos lo mergeás** y el issue se cierra solo.
 
 ## Primera vez en GitHub
 
@@ -54,21 +58,22 @@ CONTRIBUTING.md                   ← cómo se agrega algo al repo: git flow, ra
 .claude/
 ├── agents/                       ← subagentes de los trabajos en segundo plano (tests, desarrollo, diseño, investigación)
 └── skills/                       ← las instrucciones de cada tarea
-    ├── start-change/             ← decide cómo entra un cambio (con o sin SPEC, qué rama)
+    ├── start-change/             ← issue, diagnóstico de bugs y tamaño del cambio (chico, mediano o grande)
     ├── issues/                   ← buscar, crear, actualizar y cerrar issues (con su plantilla)
     ├── open-pr/                  ← abre el PR como lo espera el repo
     ├── search-knowledge/         ← search.ps1: le pasás la pregunta y devuelve notas
     ├── research/                 ← lanza 3 investigadores Haiku
-    ├── specify/                  ← diseña el cambio conversando y arma la SPEC por rondas (con su plantilla)
-    ├── design-screens/           ← brief + 2 o 3 prototipos alternativos en paralelo; se elige uno
-    ├── develop/                  ← TDD: trabajo de tests (rojo) y después desarrollo (verde)
+    ├── specify/                  ← diseña el cambio conversando y arma la SPEC por rondas (plantillas de SPEC y de plan)
+    ├── design-screens/           ← estados y transiciones + un prototipo interactivo que sigue el DESIGN.md
+    ├── develop/                  ← TDD: trabajo de tests (rojo) y después desarrollo (verde); por tareas en los grandes
     ├── testing/                  ← cómo diseñar, escribir, mutar y mejorar tests (la sigue el trabajo de tests)
     ├── review-pr/                ← la usa la Action review para comentar cada PR
     └── dogfood/                  ← usuario nuevo con Playwright CLI: local, PR y producción (publish.ps1 publica)
 scripts/
 └── create-labels.ps1             ← crea las etiquetas de tipo, prioridad y origen en GitHub
-specs/                            ← una SPEC por archivo (SPEC-NNN-<slug>.md); la plantilla está en la skill specify
-apps/  packages/                  ← código (todavía vacío): web, API, motor y datos
+specs/                            ← registro de cada cambio mediano o grande (SPEC-NNN-<slug>/spec.md y plan.md)
+DESIGN.md                         ← sistema visual de la web (todavía no existe: es un cambio propio)
+apps/  packages/                  ← código: web, motor y datos (la API todavía no existe)
 testing.config.json               ← comandos y umbrales de tests, E2E, cobertura y mutation testing
 eslint.config.js · .prettierrc.json · tsconfig.base.json · .editorconfig   ← lint, formato y TypeScript
 vaults/

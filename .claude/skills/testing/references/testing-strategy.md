@@ -1,6 +1,6 @@
 # Testing strategy
 
-How to cover each scenario in this project. When TDD applies and the stages are in the `testing` skill. Background (risks, golden
+How to cover each scenario in this project. Which tests each size needs, when TDD applies and the stages are in the `testing` skill. Background (risks, golden
 set, properties of the calculation) is in the knowledge base (`search-knowledge`).
 
 ## From scenario to test
@@ -27,13 +27,14 @@ Record the mapping scenario → tests in your report.
 | Full business cases | `regression` (golden set) | Golden-set profiles end to end |
 | Screen states | `screen` (Vitest + Testing Library + axe) on `<Pantalla>.states.ts` | One case per state: what it shows and accessibility. On the approved prototype they may pass from the start |
 | Own components in `packages/ui` | `unit`, only with logic | A component that only renders is covered by the `screen` tests |
+| Screen transitions | `screen` on the screen with its real data container | The transitions that matter (submit → loading → result or error); the `states` tests do not prove the wiring to real data |
 | Critical flows | `e2e` (Playwright), few | One per critical flow, not per criterion; screenshots as evidence, not comparison |
 
 Many unit, some integration, few E2E.
 
 **No test** (the scenario says who checks it): `ci` when a CI job proves it (name the job, e.g. `Lint`), `manual` when only a person
 can (a deploy, an account setting). "The ESLint config bans `fetch` in the engine" is `ci`, not a test. Not tested either:
-shadcn/ui components, Tailwind, the alternatives' prototypes; and a screenshot is never a test.
+shadcn/ui components, Tailwind, the prototype's interactive wrapper; and a screenshot is never a test.
 
 ## Mutation testing, selective
 

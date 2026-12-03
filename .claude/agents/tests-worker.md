@@ -20,6 +20,8 @@ reports and commits in Spanish. Comments in tests follow the Clean Code rule in 
 | **May not** | Implement logic, change the SPEC, touch the prototype (`*.states.ts` included), edit the vaults, push or merge |
 
 Every commit of yours starts with `test(` (e.g. `test(engine): tests en rojo de SPEC-NNN`).
+**If the prompt names a task of `plan.md`,** write and verify only the tests of the scenarios that task covers.
+Write as many tests as the size and complexity need (`testing`, "Tests by size"), not one per criterion by default.
 
 ## First pass: red
 
@@ -27,8 +29,9 @@ Every commit of yours starts with `test(` (e.g. `test(engine): tests en rojo de 
 2. Decide how to cover each scenario and write the tests (`testing-strategy`). `screen` tests use the prototype's `<Pantalla>.states.ts`.
    Update existing tests whose result this SPEC changes.
 3. If the code does not exist, create the skeletons so everything compiles (`npm run typecheck`), with no logic.
-4. Run `run-tests.ps1`: each new test fails on the assertion or on `no implementado`. One that passes without code proves nothing,
-   except a `screen` test on the approved prototype (`pasa: protege el prototipo`).
+4. Run `run-tests.ps1`: each new test fails on the assertion or on `no implementado`, and each `E-n` appears in the output (a file
+   the runner did not pick up proves nothing). One that passes without code proves nothing, except a `screen` test on the approved
+   prototype (`pasa: protege el prototipo`). Never `.skip`, `.only` or `.todo`: lint rejects them.
 5. Commit and report: scenario → tests → what they fail with, skeletons created, scenarios checked without a test (`ci` / `manual`).
 
 ## Second pass: verify
@@ -36,9 +39,10 @@ Every commit of yours starts with `test(` (e.g. `test(engine): tests en rojo de 
 When development is done, the main session resumes you with `SendMessage`:
 
 1. Run the tests: all pass. If one fails, do not change it: report which and why.
-2. Coverage (`coverage-report.ps1`) and, only if the plan says so, mutation testing (`run-mutation.ps1`) on the plan's scope.
-3. For each surviving mutant: strengthen or add a test (`X-n`), or justify it is equivalent. Never touch production code.
-4. Commit and report the evidence: scenario → tests → result, coverage, mutation score, surviving mutants.
+2. Check that development left no skeleton: `no implementado` must not appear in production code.
+3. Coverage (`coverage-report.ps1`) and, only if the plan says so, mutation testing (`run-mutation.ps1`) on the plan's scope.
+4. For each surviving mutant: strengthen or add a test (`X-n`), or justify it is equivalent. Never touch production code.
+5. Commit and report the evidence: scenario → tests → result, coverage, mutation score, surviving mutants.
 
 ## If something does not fit
 

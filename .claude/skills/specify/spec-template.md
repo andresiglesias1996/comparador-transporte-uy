@@ -2,6 +2,7 @@
 id: SPEC-000
 titulo: Título corto del cambio
 issue: "#0"
+tamano: mediano # mediano | grande (el grande lleva plan.md en esta misma carpeta)
 creada: AAAA-MM-DD
 ---
 
@@ -12,7 +13,7 @@ creada: AAAA-MM-DD
 > persona las revise. Su comentario "Aprobada" en el issue deja el registro de la versión aprobada; el desarrollo arranca cuando la
 > persona lo pide en la sesión. Si la SPEC cambia después, se vuelve a aprobar.
 > Se completa por rondas, a medida que avanza la conversación; al final se consolida en un solo documento.
-> Las secciones que no aplican se borran o dicen "No aplica".
+> Las secciones que no aplican se borran o dicen "No aplica". Esta carpeta es el registro del cambio: después del merge no se actualiza.
 
 ## Problema
 
@@ -45,7 +46,7 @@ Cómo encaja en la arquitectura actual, en dos o tres líneas.
 
 1. El sistema va a…
 
-**Fuera de alcance:** …
+**Fuera de alcance:** lo que la persona dejó afuera, con sus palabras (o "Nada").
 
 ## Criterios de aceptación
 
@@ -60,6 +61,8 @@ archivos a crear o cambiar, tipos y firmas, flujo de datos, errores y casos bord
 Cada decisión técnica que importe lleva una línea en palabras simples: qué se eligió y qué implica.
 Si al desarrollar falta una decisión, el agente se para y se consulta. Una decisión de arquitectura nueva va además como ADR en la vault técnica.
 
+**Verificado contra el código** (commit `<hash>`): diferencias encontradas y cómo se resolvieron, o "Sin diferencias".
+
 ```ts
 // export interface ...
 // export function ...(...): ...
@@ -67,22 +70,22 @@ Si al desarrollar falta una decisión, el agente se para y se consulta. Una deci
 
 ## Pantallas
 
-Solo si cambia algo que la persona ve en la web (skill `design-screens`): qué tiene que poder hacer y ver, qué alternativas se
-miraron y cuál se eligió.
+Solo si cambia algo que la persona ve en la web (skill `design-screens`): qué tiene que poder hacer y ver, los estados y las
+transiciones entre ellos, los criterios de éxito `CE-n`, el prototipo interactivo (carpeta) y lo que se ajustó al usarlo.
 
 ## Plan de pruebas
 
 Lo arman el orquestador y la persona a partir de los criterios. Son **escenarios de aceptación**: qué entra y qué tiene que salir.
 Cómo se reparten entre tests unitarios, de integración o E2E lo decide el agente de tests; no todo criterio necesita su test propio.
-Los escenarios de lógica y comportamiento van con TDD (el test antes del código). Configuración y documentación no llevan test:
-se verifican con un check del CI o a mano (guía: `.claude/skills/testing/references/testing-strategy.md`, "When TDD applies").
+Cuántos escenarios y qué tipo de prueba depende del tamaño y la complejidad (skill `testing`, "Tests by size"): la lógica y el
+comportamiento van con TDD (el test antes del código); configuración y documentación se verifican con un check del CI o a mano.
 El oráculo se acuerda con la persona: si está mal, los tests pasan igual y el resultado sale mal.
 
 | ID | Escenario | Datos de entrada | Resultado esperado | Cubre | De dónde sale el resultado (oráculo) |
 | --- | --- | --- | --- | --- | --- |
 | E-1 | | | | CA-1 | |
 
-Mutation testing: aplica a … (reglas, cálculos o lógica crítica del cambio) · o no aplica: <motivo>
+Mutation testing: aplica a … (reglas `R-xx`, cálculos o lógica crítica del cambio) · o no aplica: <motivo>
 
 ## Riesgos
 
