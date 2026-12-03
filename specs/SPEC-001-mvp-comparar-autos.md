@@ -17,6 +17,11 @@ dispersas y cambian según el auto. La web todavía no muestra nada útil: este 
 
 - **Repo:** monorepo con `apps/web` (React 19 + Vite, solo una portada con título y versiones), `packages/engine` y
   `packages/data` (solo exportan su versión). Tests: `apps/web/test/build.test.ts` (E-6, build) y `e2e/home.e2e.ts` (E-8, portada).
+  El flujo de pantallas y de tests (skills `design-screens` y `testing`) necesita cosas que el repo todavía no tiene, así que
+  entran en esta SPEC:
+  - el sistema de diseño: `packages/ui` con shadcn/ui y Tailwind;
+  - la galería de prototipos en `/galeria`;
+  - los tests de pantalla con Testing Library y axe.
 - **Vaults:** no había reglas de cálculo ni valores cargados.
 - **Afuera:** [[2026-12-01-costo-auto-uy-synthesis]] (vault business), con sus seis notas. Con fuente están:
   - las tarifas de UTE: simple, doble horario y carga pública;
@@ -74,6 +79,8 @@ del eléctrico: ya está en R-05 (3 % contra 5 % en 0 km). Las exoneraciones de 
 5. La web recomienda un auto y explica por qué, en lenguaje simple.
 6. Cada valor usado muestra su fuente, su fecha y su estado. Los `por-revalidar`, `aproximado` y `pendiente` llevan un aviso visible.
 7. Si la persona cambia los recorridos o el lugar de carga, todo se recalcula en el momento.
+8. La web pasa a tener su sistema de diseño (`packages/ui` con shadcn/ui y Tailwind) y, solo en desarrollo, la galería `/galeria`
+   con cada estado de cada pantalla a 375 px y a 1280 px.
 
 **Fuera de alcance:**
 - Otros medios de transporte: ómnibus, bici, monopatín y moto.
@@ -93,6 +100,8 @@ del eléctrico: ya está en R-05 (3 % contra 5 % en 0 km). Las exoneraciones de 
 - [ ] CA-6: cada valor muestra fuente, fecha y estado. Los valores no verificados (consumo y mantenimiento del Onix, de Brasil) tienen un aviso visible.
 - [ ] CA-7: sin recorridos, o con valores inválidos (distancia ≤ 0, veces por semana fuera de 1 a 14), la web no calcula y dice qué corregir.
 - [ ] CA-8: se usa bien en el celular (375 px) y en la compu.
+- [ ] CA-9: la pantalla usa los componentes de `packages/ui`. En desarrollo, `/galeria` muestra cada estado a 375 px y a 1280 px,
+  y no aparece en el build de producción.
 
 ## Reglas de cálculo
 
@@ -122,7 +131,8 @@ El dólar es 40,188 $ (interbancario al 30/10/2026).
 | --- | --- | --- |
 | `packages/data` | Valores con fuente, fecha, vigencia y estado | Ninguno |
 | `packages/engine` | Reglas R-01 a R-09 como funciones puras | Ninguno |
-| `apps/web` | Formulario de recorridos, elección de carga, resultados y fuentes | E-8 (`e2e/home.e2e.ts`): la portada cambia y el test se actualiza |
+| `packages/ui` (nuevo) | Sistema de diseño: shadcn/ui, Tailwind y componentes base (botón, campo, select, tarjeta, aviso) | Ninguno |
+| `apps/web` | Formulario de recorridos, elección de carga, resultados y fuentes; Tailwind; galería `/galeria` solo en desarrollo; entorno de tests de pantalla | E-8 (`e2e/home.e2e.ts`): la portada cambia y el test se actualiza. E-6 (build): se suma que `/galeria` no esté en producción |
 | Vault business | Nota de valores vigentes y una nota por regla, al cerrar el desarrollo | Ninguno |
 
 Todo corre en el navegador: es una web estática, sin servidor ni base de datos.
@@ -261,6 +271,28 @@ export function recomendar(costos: readonly CostoAuto[]): Recomendacion   // R-0
 
 `src/index.ts` reexporta todo y mantiene `ENGINE_VERSION`.
 
+### `packages/ui` (sistema de diseño)
+
+- Paquete `@ctu/ui` con shadcn/ui (configuración de monorepo: `components.json` en `packages/ui` y en `apps/web`), Tailwind CSS v4
+  con `@tailwindcss/vite`, y las utilidades `cn` (`clsx` + `tailwind-merge`) y `class-variance-authority`.
+- Componentes base, sacados de shadcn/ui sin cambiar su estilo: `Button`, `Input`, `Label`, `Select`, `Card`, `Alert`, `Badge`
+  y `Switch`.
+- Estilo: el tema por defecto de shadcn/ui (base `neutral`). No hay identidad visual propia en este MVP.
+- Dependencias nuevas de producción: las que pide shadcn/ui (Radix, `lucide-react`, `clsx`, `tailwind-merge`,
+  `class-variance-authority`, `tailwindcss`). Cada versión se fija exacta, como en el resto del repo.
+
+### Galería `/galeria`
+
+- `apps/web/src/galeria/Galeria.tsx` busca con `import.meta.glob` los `screens/**/*.states.ts`, incluidos los de `_alternatives`,
+  y muestra cada estado en dos marcos, de 375 px y de 1280 px.
+- Solo se monta si `import.meta.env.DEV` y la ruta es `/galeria`. No se suma un router: `main.tsx` elige entre la galería y la
+  portada según `location.pathname`. El build de producción no la incluye.
+
+### Tests de pantalla
+
+- Proyecto `screen` en `vitest.config.ts` con `environment: 'jsdom'`.
+- Dependencias de desarrollo: `jsdom`, `@testing-library/react`, `@testing-library/jest-dom` y `vitest-axe`.
+
 ### `apps/web`
 
 - `src/HomePage.tsx` pasa a ser la pantalla del comparador: formulario de recorridos, lugar de carga, resultados, recomendación y
@@ -302,6 +334,7 @@ Borrador. Los resultados esperados se calcularon a mano con las reglas R-01 a R-
 | E-4 | Parejos | Totales inventados a 3 % de distancia | Dice que están parejos | CA-5 | Regla R-09 |
 | E-5 | Entradas inválidas | Distancia 0, 15 veces por semana, sin recorridos | No calcula y dice qué corregir | CA-7 | Criterio |
 | E-6 | Fuentes y avisos | Cualquier cálculo | Cada valor muestra fuente y fecha; consumo y mantenimiento del Onix con aviso | CA-6 | `packages/data` |
+| E-9 | Galería solo en desarrollo | Build de producción | El build no incluye el código de la galería, y `/galeria` muestra la portada | CA-9 | Criterio |
 | E-7 | Celular | Viewport de 375 px | Se puede cargar un recorrido y ver los resultados sin scroll horizontal | CA-8 | Inspección (E2E) |
 
 Mutation testing: aplica a `packages/engine` (reglas R-01 a R-09).
@@ -315,7 +348,8 @@ Mutation testing: aplica a `packages/engine` (reglas R-01 a R-09).
 
 ## Preguntas abiertas
 
-- Pantallas: pendiente de `design-screens`.
+- Pantallas: pendiente de `design-screens`. Los prototipos necesitan que `packages/ui` y `/galeria` ya existan. Falta decidir con
+  la persona el orden: primero se construye esa base y después se comparan las pantallas.
 - Abiertas a propósito (no frenan el desarrollo, la web las avisa):
   - consumo del Onix y mantenimiento a nafta en Uruguay;
   - IVA de la tarifa de UTE;
