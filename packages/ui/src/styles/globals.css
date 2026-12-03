@@ -29,6 +29,12 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
+  --warning: oklch(0.987 0.022 95.277);
+  --warning-foreground: oklch(0.414 0.112 45.904);
+  --warning-border: oklch(0.879 0.169 91.605);
+  --success: oklch(0.508 0.118 165.612);
+  --success-muted: oklch(0.979 0.021 166.113);
+  --success-foreground: oklch(0.432 0.095 166.913);
 }
 
 .dark {
@@ -50,6 +56,12 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
+  --warning: oklch(0.279 0.077 45.635);
+  --warning-foreground: oklch(0.962 0.059 95.617);
+  --warning-border: oklch(0.555 0.163 48.998);
+  --success: oklch(0.765 0.177 163.223);
+  --success-muted: oklch(0.262 0.051 172.552);
+  --success-foreground: oklch(0.845 0.143 164.978);
 }
 
 @theme inline {
@@ -75,6 +87,12 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-border: var(--warning-border);
+  --color-success: var(--success);
+  --color-success-muted: var(--success-muted);
+  --color-success-foreground: var(--success-foreground);
 }
 
 @layer base {

@@ -14,7 +14,8 @@ branch before launching prototypes (with the person's OK). Never open a separate
 
 ## Steps
 
-1. **Read** the SPEC draft and the design system and established patterns in the technical vault (`search-knowledge`).
+1. **Read** the SPEC draft, `DESIGN.md` (the source of truth for visual decisions) and established patterns in the technical vault
+   (`search-knowledge`).
 2. **Agree the brief** with the person and write it in the SPEC ("Pantallas"). It is what does not change between alternatives:
    user story, what the person does, what they need to see, which data really exists, capabilities the screen must allow, the
    **states with their keys** (e.g. `inicial`, `con-resultado`, `error-validacion`: every alternative uses the same keys so the

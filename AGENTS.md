@@ -37,6 +37,7 @@ Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `op
 | --- | --- |
 | Negocio: factores, perfiles, reglas de cálculo, valores y fuentes | `vaults/business/` (vacía por ahora: solo la plantilla) |
 | Técnico: arquitectura, formato de los datos, ADR y testing | `vaults/technical/` (vacía por ahora: solo la plantilla) |
+| Decisiones visuales: principios, tokens, componentes y patrones | `DESIGN.md` |
 | SPEC (una por archivo; la plantilla está en la skill `specify`) | `specs/` |
 | Skills | `.claude/skills/` |
 | Subagentes de los trabajos en segundo plano (modelo y skills precargadas) | `.claude/agents/` |
@@ -47,6 +48,9 @@ Cómo entra cada tipo de cambio (camino, rama y PR): skills `start-change` y `op
 - **La seguridad la decide la persona:** cualquier acción sobre la seguridad del proyecto se consulta antes con la persona y se hace
   solo con su sí. Por ejemplo, cambiar la protección de un despliegue, exponer un endpoint, abrir o cerrar accesos, permisos,
   claves, secretos o CORS. Un agente no la relaja por recomendación propia, aunque parezca segura.
+- **Frontend: manda `DESIGN.md`.** Antes de cada cambio de frontend se lee `DESIGN.md`, que es la fuente de verdad de las decisiones
+  visuales. Se usan los tokens y los componentes que ya existen; un estilo visual nuevo no entra sin justificarlo y sumarlo a
+  `DESIGN.md` con el OK de la persona. El cambio no está terminado hasta revisar cómo se ve en el navegador.
 - **Comentarios en el código: el porqué, no la historia** (Clean Code). Un comentario explica por qué el código es así cuando el
   código no lo dice: una regla de negocio, una restricción externa o una trampa. Nada de bitácora (qué se hizo o cambió, la SPEC o
   el issue), comentarios redundantes ni justificaciones para quien revisa: eso va en el commit, la SPEC o las notas de desarrollo.

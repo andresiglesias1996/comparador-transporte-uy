@@ -21,8 +21,10 @@ once, and report. The person and the main session review the rest in the gallery
 ## Read
 
 1. The SPEC draft: the brief, what is done and, if present, the technical design (props come from there; if not, propose them).
-2. The design system and established patterns in the technical vault (`search-knowledge`).
+2. `DESIGN.md`: the source of truth for visual decisions (tokens, components, patterns). Use its tokens, never Tailwind palette
+   colours or arbitrary values; a new visual style needs a reason, and goes to "Patrones que contradice".
 3. The components in `packages/ui` and shadcn/ui: use them before creating one.
+4. Established patterns in the technical vault (`search-knowledge`).
 
 ## Fixed vs yours
 

@@ -34,6 +34,8 @@ Your commits start with `feat(`, `fix(` or `refactor(`, never `test(`.
 2. **Implement the design as is:** its files, signatures, data flow and edge cases, only the listed dependencies. You decide the
    *how* inside each function; a file, exported type, endpoint or dependency not in the SPEC is a BLOQUEO. If there are screens,
    connect the approved prototypes in `apps/web/src/screens/` to real data without changing structure, states, texts or components.
+   Read `DESIGN.md` first and use its tokens and components (replace any Tailwind palette colour or arbitrary value the prototype
+   left); check the result in the gallery at 375 and 1280 px before reporting.
 3. **Green:** small steps, running `run-tests.ps1` often, the minimum that makes each test pass. A test that looks wrong is not touched: BLOQUEO.
 4. **Refactor** with the tests green: clearer names, less duplication, simpler structure, inside the design; tests after each change.
 5. `npm run lint`, `npm run format:check`, `npm run typecheck`: no errors or warnings, no disabled rules.

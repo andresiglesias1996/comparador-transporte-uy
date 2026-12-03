@@ -376,7 +376,11 @@ export function recomendar(a: CostoAuto, b: CostoAuto): Recomendacion   // R-09;
 - la galería;
 - el proyecto `screen`, con un test de la portada;
 - la regla de ESLint que deja los componentes de shadcn como los genera la CLI;
-- `.claude/launch.json` (`web-dev`, para la galería).
+- `.claude/launch.json` (`web-dev`, para la galería);
+- `DESIGN.md` (pedido de la persona, 2026-12-03): fuente de verdad de las decisiones visuales, con los tokens `warning` y `success`
+  sumados al tema para el estado del dato y el más barato del vs. Las reglas de frontend (leerlo antes de cada cambio, usar tokens y
+  componentes existentes, no sumar estilos sin justificar, revisar cómo se ve) están en `AGENTS.md` y en las skills de diseño y
+  desarrollo. Sin imagen de referencia: la identidad visual queda para una SPEC aparte.
 
 ### `apps/web`
 
@@ -491,6 +495,8 @@ ser menor." · "Cargá tu primer recorrido" · "Corregí los recorridos para ver
 (etiqueta, valor, fuente, fecha, estado). La pantalla no calcula: el reemplazo del Auto 2 y la lista de anteriores los maneja la web.
 
 Pendiente para el desarrollo:
+- Ajustar la pantalla a `DESIGN.md`: los colores de paleta (`amber-*`, `emerald-*`, `slate-*`) pasan a los tokens `warning` y
+  `success` (los íconos de tipo, a `text-muted-foreground`), y los tamaños `text-[10px]` y `text-[11px]` a `text-xs`.
 - `packages/ui` no tiene grupo de opciones ni casilla: los botones de ciudad o ruta y del lugar de carga están hechos a mano y se
   pasan a componentes de shadcn.
 - El motor no da el estado por componente: lo arma la web desde `@ctu/data`.
