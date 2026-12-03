@@ -305,11 +305,41 @@ describe('E-6 CA-10 avisos con los datos reales', () => {
     expect(celdasDe(/Mantenimiento/)[0]).toHaveTextContent('aproximado')
   })
 
-  it('las fuentes muestran la fuente y la fecha de cada valor del vs', () => {
+  const detalleDe = () =>
+    screen.getByText('Fuente, fecha y estado de cada valor').closest('details')!
+
+  it('E-6 CA-10 las fuentes oficiales muestran su nombre y todas muestran la fecha', () => {
     armarVs(SEAGULL, ONIX)
-    const detalle = screen.getByText('Fuente, fecha y estado de cada valor').closest('details')!
-    expect(within(detalle).getAllByText(/UTE/).length).toBeGreaterThan(0)
-    expect(detalle.textContent).toMatch(/URSEA|ANCAP/)
+    const detalle = detalleDe()
+    expect(detalle.textContent).toMatch(/UTE/)
+    expect(detalle.textContent).toMatch(/Presidencia/)
     expect(detalle.textContent).toMatch(/\d{4}-\d{2}-\d{2}/)
+  })
+
+  it('E-6 CA-10 el precio de Autoblog y los datos de Brasil no muestran el nombre de su fuente', () => {
+    armarVs(SEAGULL, ONIX)
+    const texto = detalleDe().textContent
+    for (const nombre of ['Autoblog', 'INMETRO', 'PBEV', 'Trocando Marcha', 'datosuruguay']) {
+      expect(texto, nombre).not.toContain(nombre)
+    }
+  })
+
+  it('E-6 CA-10 los datos de Chile, Argentina y Mercado Libre tampoco muestran su fuente', () => {
+    armarVs('Dongfeng Nammi 330', KWID)
+    const texto = detalleDe().textContent
+    for (const nombre of ['Callegari', 'Renault Argentina', 'Autoblog']) {
+      expect(texto, nombre).not.toContain(nombre)
+    }
+    fireEvent.click(screen.getByRole('button', { name: `Sacar ${KWID} del lugar 2` }))
+    tocar(USADO)
+    expect(detalleDe().textContent).not.toContain('Mercado Libre')
+  })
+
+  it('E-6 CA-10 ninguna fuente lleva link', () => {
+    armarVs(SEAGULL, ONIX)
+    const detalle = detalleDe()
+    expect(detalle.querySelectorAll('a')).toHaveLength(0)
+    expect(detalle.textContent).not.toMatch(/https?:|www[.]/)
+    expect(document.body.querySelectorAll('a[href]')).toHaveLength(0)
   })
 })

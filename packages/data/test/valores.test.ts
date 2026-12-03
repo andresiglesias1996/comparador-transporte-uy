@@ -109,3 +109,41 @@ describe('E-1 valores de las reglas de cálculo', () => {
     expect(VALORES.dolar.fuente?.fechaDato).toBe('2026-10-30')
   })
 })
+
+describe('E-6 CA-10 fuentes oficiales', () => {
+  const comoOficial = (id: IdValor) => (VALORES[id].fuente as { oficial?: unknown } | null)?.oficial
+
+  it('toda fuente dice si es oficial con un booleano', () => {
+    for (const id of IDS) {
+      if (VALORES[id].estado === 'pendiente') continue
+      expect(typeof comoOficial(id), id).toBe('boolean')
+    }
+  })
+
+  it('la tarifa de UTE, la nafta, el dólar y la patente son de un organismo oficial', () => {
+    for (const id of [
+      'ute-simple-kwh',
+      'ute-doble-fuera-punta-kwh',
+      'nafta-super-litro',
+      'dolar',
+      'patente-electrico-0km',
+    ] as const) {
+      expect(comoOficial(id), id).toBe(true)
+    }
+  })
+
+  it('una fuente oficial es siempre uruguaya y una de otro país nunca lo es', () => {
+    for (const id of IDS) {
+      const f = VALORES[id].fuente
+      if (!f) continue
+      if (comoOficial(id) === true) expect(f.pais, id).toBe('UY')
+      if (f.pais !== 'UY') expect(comoOficial(id), id).toBe(false)
+    }
+  })
+
+  it('la prensa y los sitios de seguros no son fuente oficial', () => {
+    expect(comoOficial('seguro-anual')).toBe(false)
+    expect(comoOficial('depreciacion-0km')).toBe(false)
+    expect(comoOficial('ute-publica-ac-kwh')).toBe(false)
+  })
+})

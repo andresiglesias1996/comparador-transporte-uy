@@ -225,3 +225,19 @@ describe('R-05 R-07 patente y depreciación de cada auto', () => {
     }
   })
 })
+
+describe('E-6 CA-10 las fuentes de los autos no son oficiales', () => {
+  const oficial = (v: { fuente: unknown }) => (v.fuente as { oficial?: unknown } | null)?.oficial
+
+  it('precios de Autoblog y Mercado Libre, y datos de Brasil, Chile y Argentina: oficial false', () => {
+    expect(CATALOGO).toHaveLength(7)
+    for (const a of CATALOGO) {
+      const m = 'monto' in a.mantenimiento ? a.mantenimiento.monto : a.mantenimiento
+      const valores =
+        a.tipo === 'electrico'
+          ? [a.precioUsd, a.bateriaKwh, a.consumoKwh100, a.autonomiaKm, m]
+          : [a.precioUsd, a.kmPorLitroCiudad, a.kmPorLitroRuta, m]
+      for (const v of valores) expect(oficial(v), a.id).toBe(false)
+    }
+  })
+})
