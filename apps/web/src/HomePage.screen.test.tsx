@@ -100,6 +100,8 @@ describe('E-1 CA-3 CA-4 CA-7 eléctrico contra nafta', () => {
 
   it('CE-3 el recorrido nuevo arranca con ida y vuelta y en ciudad', () => {
     render(<HomePage />)
+    tocar(SEAGULL)
+    tocar(ONIX)
     expect(screen.getByRole('switch', { name: 'Ida y vuelta' })).toBeChecked()
     expect(screen.getByRole('radio', { name: 'Ciudad' })).toBeChecked()
   })
